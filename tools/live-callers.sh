@@ -82,13 +82,22 @@ stamp=$(date -u +%Y%m%dT%H%M%SZ)
 dir="${BASE}/callers-${stamp}${label:+-${label}}"
 mkdir -p "${dir}" || die "cannot create ${dir}"
 
+# One watch at a time: two would share the trace buffer, and the first
+# to end would take it away from the other (it happened in step P1.9a).
+PID_FILE=/run/dawos-callers.pid
+other=$(cat "${PID_FILE}" 2> /dev/null)
+if [ -n "${other}" ] && kill -0 "${other}" 2> /dev/null; then
+	die "another watch is running (process ${other}): wait for it, or end it with 'kill ${other}'"
+fi
 rmdir "${INSTANCE}" 2> /dev/null
 mkdir "${INSTANCE}" || die "cannot make a trace buffer of my own (${INSTANCE})"
+echo $$ > "${PID_FILE}"
 event="${INSTANCE}/events/csd/csd_queue_cpu"
 finish() {
 	echo 0 > "${event}/enable" 2> /dev/null
 	echo '!stacktrace' > "${event}/trigger" 2> /dev/null
 	rmdir "${INSTANCE}" 2> /dev/null
+	rm -f "${PID_FILE}"
 }
 trap finish EXIT
 trap 'exit 1' INT TERM

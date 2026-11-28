@@ -629,10 +629,30 @@ Gli strumenti hanno sbagliato due volte, e tutte e due per colpa mia. Il traffic
 
 Quanto alla domanda da cui il passo era partito, se portare nel nostro kernel la serie di patch: quella serie rinvierebbe una sola delle tre interruzioni, e qui quella viene da uno strumento di misura. La decisione è dell'utente.
 
+### P1.9b: togliere alla fonte
+
+_28 novembre: consegnato, in attesa della misura._ Con i tre nomi in mano l'utente ha deciso: **la serie di patch non si adotta**. È la seconda volta in tre giorni che una strada lunga, prevista dal primo giorno del progetto, si chiude con una misura: prima il driver audio nostro, ora le patch al kernel. Le due decisioni stanno ognuna nel suo registro (ADR 0026 e 0027), con scritto quando andrebbero riaperte.
+
+Ciò che resta da fare è piccolo e preciso: togliere ogni interruzione là dove nasce.
+
+| Interruzione | Dove nasce | Rimedio |
+| --- | --- | --- |
+| Memoria restituita | Nel motore | All'avvio il motore dice alla libreria C: la memoria che liberi tienila, non renderla |
+| Codice del kernel riscritto | Nel modo in cui la campagna lancia `fio` | La campagna tiene un anello `io_uring` aperto per tutta la sua durata |
+| Previsioni dei salti dimenticate | Nelle connessioni SSH dei nostri strumenti | Il traffico su una connessione sola (questa volta nei due versi) |
+
+La previsione che ne viene è la più netta scritta finora: **un'ora sotto carico in cui ai core live non arriva nulla**. Zero. Se qualcosa arriva, lo strumento di P1.9a dice di chi è.
+
+Il primo rimedio è l'unico pezzo di codice «pericoloso» del sottopasso: per parlare con la libreria C serve una chiamata che Rust non sa controllare, e il progetto ha una regola per questo. Quel genere di chiamate sta in un solo modulo, e ognuna ha scritto accanto perché è sicura.
+
+Prima di consegnare ho voluto vedere i due rimedi funzionare, e tutti e due si sono lasciati vedere. Per la memoria, due motori, quello di ieri e quello di oggi, fatti girare senza scheda con lo scambio del grafo, guardando dove finisce il loro mucchio: quello di ieri lo abbassa al secondo 56, quello di oggi mai. Per l'anello, nella macchina virtuale, con lo strumento di P1.9a acceso: senza l'anello ogni lavoro di `fio` fa riscrivere il codice due volte; con l'anello aperto, due lavori di fila e nessuna riscrittura.
+
+Ci sono voluti tre tentativi per il primo confronto. Nella macchina virtuale emulata lo scambio del grafo si ferma subito, è troppo lenta. Con i due motori insieme sul mio PC uno ha fatto 214 scambi e l'altro 34: avrei potuto scrivere «quello nuovo non abbassa il mucchio» ed era vero, ma non aveva nemmeno avuto il tempo di farlo. Un confronto vale se i due lati hanno fatto lo stesso lavoro, e quello va controllato prima di guardare il risultato.
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| P1.9 | Il kernel: la misura di P1.9a (chi chiama i core live), poi la stima sulla serie di patch, o la sua chiusura (A-49, A-75, A-76) |
+| P1.9 | Il kernel: l'ora di verifica di P1.9b (nessuna interruzione sui core live), poi la chiusura del passo |
 | P1.10 | La campagna della Fase 1 |
 | P1.11 | La chiusura |

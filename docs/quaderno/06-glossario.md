@@ -12,6 +12,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **Accelerazione** (_speed-up_) | Quante volte più in fretta finisce il ciclo su N thread rispetto a uno | Cap. 2, Il grafo |
 | **ALSA** | L'interfaccia di Linux verso le schede audio | Cap. 2, La scheda audio |
 | **Anello** (_ring buffer_) | Una coda di lunghezza fissa in cui uno scrive e un altro legge senza lucchetti. È dove finisce il registro dei cicli | Cap. 2, Il motore |
+| **Anello** (di `io_uring`) | La struttura con cui un programma chiede al kernel letture e scritture senza una chiamata per ognuna. Il primo anello della macchina e l'ultimo fanno riscrivere al kernel un pezzo del proprio codice: chi lo usa ne tiene uno aperto finché lavora | Cap. 4, P1.9a e P1.9b |
 | **Anticipo** (del controller USB) | Quanto prima della partenza un trasferimento va consegnato al controller: 2,0–2,5 ms sul 285K con il kernel di serie, 0,1 con l'interruttore `iso_asap` acceso | Cap. 2, La scheda audio |
 | **Assegnazione statica** | Ogni nodo del grafo ha il suo thread, deciso alla compilazione (D-10) | Cap. 2, Il grafo |
 | **Assestamento** (_settle_) | I secondi che l'interfaccia impiega a stabilizzarsi dopo un cambio di frequenza | Cap. 2, La scheda audio |
@@ -69,6 +70,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **Mediana** | Il valore sotto cui sta metà delle misure | Cap. 3, Il registro dei cicli |
 | **Memoria dell'interfaccia** | La piccola coda di campioni che l'interfaccia tiene tra il bus USB e il convertitore. Assorbe un ritardo sul bus senza cambiare la latenza, finché non si svuota | Cap. 2, La scheda audio; cap. 4, P1.8e |
 | **Microframe** | L'unità di tempo del bus USB veloce: 125 µs | Cap. 2, La scheda audio |
+| **Mucchio** (_heap_) | La memoria che la libreria C tiene per il programma e gli dà a pezzi. Se la restituisce al sistema, il kernel avvisa ogni processore su cui il programma gira | Cap. 4, P1.9a e P1.9b |
 | **Nodo** | Un elemento del grafo: ingresso, uscita, guadagno, somma, bus, ritardo, generatore, misuratore, carico | Cap. 2, Il grafo |
 | **Nodo abbandonato** | Un nodo in cui un thread si è bloccato: silenzio da subito, poi tolto dal grafo | Cap. 2, Il grafo |
 | **Passa-tutto** (_all-pass_) | Un filtro che cambia la fase e non il livello | Cap. 2, Il calcolo |

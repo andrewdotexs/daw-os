@@ -99,6 +99,19 @@ pub fn lock_memory() -> io::Result<()> {
     sys::lock_memory()
 }
 
+/// Tell the allocator of the C library never to give memory back to the
+/// kernel, so that freeing memory on one thread never interrupts the
+/// live ones (open point A-75). To call once, early, before the memory
+/// is locked. `false` if the library refused: nothing else changes.
+///
+/// The price is memory: what the process has used at its fullest stays
+/// its own until it ends. The engine asks for what it needs at its
+/// start and for a graph at a time after that.
+#[must_use]
+pub fn keep_the_heap() -> bool {
+    sys::keep_the_heap()
+}
+
 /// The CPU the calling thread is running on, if the kernel tells.
 #[must_use]
 pub fn current_cpu() -> Option<usize> {
@@ -121,6 +134,19 @@ pub fn flush_denormals(on: bool) -> bool {
 #[cfg(test)]
 mod tests {
     #[cfg(target_arch = "x86_64")]
+    #[test]
+    fn the_allocator_takes_the_order_to_keep_its_memory() {
+        assert!(keep_the_heap());
+        // And goes on working: a large block, used and freed, twice.
+        for _ in 0..2 {
+            let block = vec![1_u8; 8 << 20];
+            assert_eq!(
+                block.iter().map(|byte| u64::from(*byte)).sum::<u64>(),
+                8 << 20
+            );
+        }
+    }
+
     #[test]
     fn denormals_are_flushed_on_the_thread_that_asks() {
         // The smallest number in the normal form, halved: with the

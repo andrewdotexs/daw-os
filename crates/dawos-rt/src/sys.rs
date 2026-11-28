@@ -93,6 +93,26 @@ pub(crate) fn set_fifo_priority(priority: u8) -> io::Result<()> {
     }
 }
 
+/// Tell the allocator of the C library never to give memory back to the
+/// kernel: not the top of the heap when enough of it is free, and not a
+/// large block of its own, which it would otherwise map and unmap by
+/// itself. `true` if the library took both settings.
+///
+/// Memory given back is taken out of the address space of the process,
+/// and the kernel then interrupts every CPU the process runs on, the
+/// live ones too, to have them forget those pages. Measured in step
+/// P1.9a: three times an hour, from the thread that frees a graph after
+/// a swap, in the middle of a compute phase.
+pub(crate) fn keep_the_heap() -> bool {
+    // SAFETY: mallopt takes two integers and changes two settings of the
+    // allocator, under the allocator's own lock; it touches no memory of
+    // ours.
+    let never_trim = unsafe { libc::mallopt(libc::M_TRIM_THRESHOLD, libc::c_int::MAX) };
+    // SAFETY: as above.
+    let never_map = unsafe { libc::mallopt(libc::M_MMAP_MAX, 0) };
+    never_trim == 1 && never_map == 1
+}
+
 /// Keep every page of the process in memory, now and in the future: a
 /// page fault on a live thread is an entry into the kernel.
 pub(crate) fn lock_memory() -> io::Result<()> {

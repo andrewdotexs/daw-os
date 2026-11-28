@@ -162,6 +162,8 @@ pub struct Outcome {
     pub threads: usize,
     pub realtime: bool,
     pub memory_locked: bool,
+    /// Whether the allocator was told never to give memory back.
+    pub heap_kept: bool,
     /// Whether the kernel stops the system calls of the compute phase.
     pub dispatch: Watched,
     pub options: RunOptions,
@@ -511,6 +513,9 @@ pub fn execute(options: &RunOptions) -> Result<Outcome, String> {
         Some(Err(error)) => (false, Some(error.to_string())),
     };
 
+    // Before the memory is locked and before any other thread: what the
+    // process frees stays its own.
+    let heap_kept = cpu::keep_the_heap();
     let memory_locked = match cpu::lock_memory() {
         Ok(()) => true,
         Err(error) if options.realtime == Realtime::Required => {
@@ -1182,6 +1187,7 @@ pub fn execute(options: &RunOptions) -> Result<Outcome, String> {
         realtime: options.realtime != Realtime::Off
             && common.without_realtime.load(Ordering::Acquire) == 0,
         memory_locked,
+        heap_kept,
         dispatch: {
             let refused = handler_refused.or_else(|| {
                 common
@@ -1793,8 +1799,13 @@ fn print(outcome: &Outcome) {
         println!("scheduling: normal (the kernel refused the real-time priority: figures below are not those of a live CPU)");
     }
     println!(
-        "memory_locked: {}",
-        if outcome.memory_locked { "yes" } else { "no" }
+        "memory_locked: {}; memory freed is {}",
+        if outcome.memory_locked { "yes" } else { "no" },
+        if outcome.heap_kept {
+            "kept, never given back to the kernel"
+        } else {
+            "given back to the kernel as the C library sees fit (it refused to keep it)"
+        }
     );
     println!(
         "syscall_dispatch: {}",
