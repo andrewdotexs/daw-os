@@ -30,6 +30,7 @@ Un file per decisione. Un ADR non si riscrive: se una decisione cambia, se ne ag
 | [0024](0024-interfaccia-fcp-server-e-firmware.md) | L'interfaccia di quarta generazione: `fcp-support` e firmware nell'immagine | P1.12, D-28 | Accettata il 24 novembre 2026; da confermare con le misure sul 285K |
 | [0025](0025-grafo-assegnazione-statica.md) | Il grafo: ogni nodo ha il suo core, deciso alla compilazione | D-10, P1.7 | Accettata il 25 novembre 2026; il compilatore è in P1.7a, la misura in P1.7d |
 | [0026](0026-driver-audio-di-serie-con-iso-asap.md) | Driver audio di serie, con l'uscita consegnata «appena possibile»; `dawos-uac` non si scrive in Fase 1 | Q-14, A-50, A-69, P1.8 | Accettata il 26 novembre 2026, in prova fino alla campagna di 24 ore (P1.10); dal 27 novembre la patch vale solo per i flussi a retroazione implicita |
+| [0027](0027-nessuna-serie-sul-rinvio-degli-interrupt.md) | La serie sul rinvio degli interrupt tra core non si adotta: gli ingressi sui core live si tolgono alla fonte | Q-13, A-49, A-75, A-76, P1.9 | Accettata il 28 novembre 2026 |
 
 ## Corrispondenza con il documento di progetto
 

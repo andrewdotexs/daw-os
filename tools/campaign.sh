@@ -811,8 +811,54 @@ prepare_disk() {
 	fi
 }
 
+# One io_uring ring kept open from the start of the campaign to its end
+# (step P1.9b). The kernel has a switch in its own code that says whether
+# any ring of the classic kind exists: it rewrites that code when the
+# first ring is made and, a second after, when the last is gone, and
+# every rewrite interrupts every CPU, the live ones too. The disk load
+# starts and stops at every cycle, and its ring with it: 36 interrupts a
+# live CPU an hour that came from how the load is started, not from the
+# load (measured in step P1.9a). With a ring that stays, the switch does
+# not move. It is the rule a program that uses io_uring has to follow on
+# this machine: one ring for as long as it works.
+#
+# The ring is held by a fio of its own, under another name so that the
+# end of a phase, which stops every fio, leaves it alone: it reads four
+# kibibytes of the load file every ten seconds.
+hold_a_ring() {
+	ring_pid=
+	[ "${disk}" = yes ] || return 0
+	holder="${RUN}/dawos-ring"
+	if ! ln -sf "$(command -v fio)" "${holder}" 2> /dev/null; then
+		echo "note: no ring held open for the campaign: could not name a fio of its own" >> "${dir}/notes.txt"
+		return 0
+	fi
+	taskset -c "${io_cpus}" "${holder}" --output-format=terse --name=hold \
+		--filename="${load_file}" --readonly --ioengine=io_uring --direct=1 --rw=randread \
+		--bs=4k --iodepth=1 --thinktime=10s --time_based --runtime=30d \
+		> "${RUN}/ring.txt" 2>&1 &
+	ring_pid=$!
+	sleep 2
+	if kill -0 "${ring_pid}" 2> /dev/null; then
+		echo "note: one io_uring ring held open for the whole campaign, since $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${dir}/notes.txt"
+	else
+		echo "note: no ring held open for the campaign: the fio that had to hold it ended at once ($(tail -n 1 "${RUN}/ring.txt" 2> /dev/null))" >> "${dir}/notes.txt"
+		ring_pid=
+	fi
+}
+
 finish() {
 	stop_children
+	if [ -n "${ring_pid:-}" ]; then
+		if kill -0 "${ring_pid}" 2> /dev/null; then
+			kill "${ring_pid}" 2> /dev/null
+			wait "${ring_pid}" 2> /dev/null
+		else
+			echo "note: the ring held open for the campaign was gone before the campaign ended" >> "${dir}/notes.txt"
+		fi
+		pkill -x dawos-ring 2> /dev/null
+		rm -f "${RUN}/dawos-ring"
+	fi
 	# shellcheck disable=SC2086 # process numbers, or nothing
 	[ -n "${monitors:-}" ] && kill ${monitors} 2> /dev/null
 	if [ -n "${tool_pid:-}" ]; then
@@ -854,12 +900,14 @@ run_campaign() {
 	mounted_here=no
 	monitors=
 	tool_pid=
+	ring_pid=
 
 	mkdir -p "${RUN}"
 	rm -f "${RUN}/stop"
 	trap 'finish' EXIT
 	trap 'exit 1' INT TERM HUP
 	prepare_disk
+	hold_a_ring
 
 	number=0
 	for item in ${plan}; do

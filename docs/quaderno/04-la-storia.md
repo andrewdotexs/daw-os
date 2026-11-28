@@ -601,7 +601,7 @@ Le previsioni sbagliate del passo sono state più di quelle giuste, e quasi tutt
 
 ### P1.9a: chi chiama i core live
 
-_27 novembre: consegnato, in attesa della misura._ Il passo sul kernel aveva, dal progetto iniziale, una risposta pronta e pesante: portare nel nostro kernel una serie di patch che altri stanno ancora discutendo, per rinviare certe interruzioni dei core live. L'utente ha scelto di cominciare da un'altra parte: **sapere da dove vengono** quelle interruzioni.
+_27 novembre: consegnato. 27 e 28 novembre: misurato, due volte._ Il passo sul kernel aveva, dal progetto iniziale, una risposta pronta e pesante: portare nel nostro kernel una serie di patch che altri stanno ancora discutendo, per rinviare certe interruzioni dei core live. L'utente ha scelto di cominciare da un'altra parte: **sapere da dove vengono** quelle interruzioni.
 
 Il motore le vede arrivare, e da qualche passo le sa anche nominare. Sono di tre tipi: il kernel che ha riscritto un pezzo del proprio codice; un programma BPF «classico» caricato da qualcuno, per cui ogni processore deve dimenticare le sue previsioni dei salti; un processo che ha restituito memoria. Costano due microsecondi l'una. E a macchina ferma, senza nessuno collegato, **sono zero**.
 
@@ -611,10 +611,48 @@ Le ipotesi, scritte prima: il BPF lo carica `sshd` a ogni connessione, e le conn
 
 Nella macchina virtuale lo strumento ha già detto una cosa vera che non cercavo: tra chi fa riscrivere il codice al kernel c'è anche `dawos-tune`, il nostro programma di regolazione, all'avvio. Lì va bene, è prima di tutto. Ma è esattamente il tipo di risposta che serve.
 
+**Com'è andata.** La misura è stata fatta due volte, la sera e la mattina dopo, e le due ore dicono la stessa cosa al ciclo. Lo strumento ha messo un nome accanto a ogni interruzione.
+
+| Che cosa arriva ai core live | Chi lo manda | Perché |
+| --- | --- | --- |
+| «Dimentica le previsioni dei salti» | `sshd`, a ogni connessione | Installa un filtro di sicurezza, e il kernel per prudenza avvisa tutti i processori |
+| «Ho riscritto il mio codice» | `fio`, il carico di disco della campagna | Usa `io_uring`; al primo anello che nasce e all'ultimo che muore il kernel gira un interruttore nel proprio codice |
+| «Ho tolto memoria dalla tua mappa» | Il motore stesso | La libreria C restituisce al sistema un pezzo di memoria liberata |
+
+Tre ipotesi, tre conferme sul «chi»; sul «come», una sola l'avevo vista giusta. Che il primo fosse `sshd` lo pensavo da giorni, e con il traffico su una connessione sola il conto è andato da 116 a **zero**. Che il secondo fosse uno strumento della campagna lo pensavo, ma il meccanismo no: non sapevo che aprire il primo anello `io_uring` di una macchina facesse riscrivere al kernel un pezzo di sé. Che il terzo fosse il motore lo pensavo, ma con un'altra chiamata.
+
+Il terzo ha il dettaglio più bello della misura: le tre restituzioni di memoria arrivano **agli stessi secondi nelle due ore**, 531 e 565 e 583 dall'avvio, al millesimo. Non c'entra il carico, non c'entra il caso: è il motore che a quel punto ha chiesto e reso esattamente quella memoria. Un difetto che si ripete uguale è un difetto che si toglie.
+
+E il secondo lascia una regola per il futuro che nessuna lettura mi avrebbe dato: quando la DAW userà `io_uring` per leggere dal disco, dovrà tenere un anello aperto dall'inizio alla fine della sessione. Finché ce n'è uno aperto, l'interruttore non si muove.
+
+Gli strumenti hanno sbagliato due volte, e tutte e due per colpa mia. Il traffico «su una connessione» è passato in un verso solo: 123 GiB in uscita, niente in entrata, per una regola delle shell che credevo di conoscere e che non avevo provato. E la connessione che teneva in vita lo strumento nuovo è caduta dopo un'ora di silenzio: la mattina il rapporto era salvo, la sera prima era andato perso, e l'ho ricostruito dalla traccia. Ora lo strumento finisce il lavoro anche da solo, e scrive prima di parlare.
+
+Quanto alla domanda da cui il passo era partito, se portare nel nostro kernel la serie di patch: quella serie rinvierebbe una sola delle tre interruzioni, e qui quella viene da uno strumento di misura. La decisione è dell'utente.
+
+### P1.9b: togliere alla fonte
+
+_28 novembre: consegnato, in attesa della misura._ Con i tre nomi in mano l'utente ha deciso: **la serie di patch non si adotta**. È la seconda volta in tre giorni che una strada lunga, prevista dal primo giorno del progetto, si chiude con una misura: prima il driver audio nostro, ora le patch al kernel. Le due decisioni stanno ognuna nel suo registro (ADR 0026 e 0027), con scritto quando andrebbero riaperte.
+
+Ciò che resta da fare è piccolo e preciso: togliere ogni interruzione là dove nasce.
+
+| Interruzione | Dove nasce | Rimedio |
+| --- | --- | --- |
+| Memoria restituita | Nel motore | All'avvio il motore dice alla libreria C: la memoria che liberi tienila, non renderla |
+| Codice del kernel riscritto | Nel modo in cui la campagna lancia `fio` | La campagna tiene un anello `io_uring` aperto per tutta la sua durata |
+| Previsioni dei salti dimenticate | Nelle connessioni SSH dei nostri strumenti | Il traffico su una connessione sola (questa volta nei due versi) |
+
+La previsione che ne viene è la più netta scritta finora: **un'ora sotto carico in cui ai core live non arriva nulla**. Zero. Se qualcosa arriva, lo strumento di P1.9a dice di chi è.
+
+Il primo rimedio è l'unico pezzo di codice «pericoloso» del sottopasso: per parlare con la libreria C serve una chiamata che Rust non sa controllare, e il progetto ha una regola per questo. Quel genere di chiamate sta in un solo modulo, e ognuna ha scritto accanto perché è sicura.
+
+Prima di consegnare ho voluto vedere i due rimedi funzionare, e tutti e due si sono lasciati vedere. Per la memoria, due motori, quello di ieri e quello di oggi, fatti girare senza scheda con lo scambio del grafo, guardando dove finisce il loro mucchio: quello di ieri lo abbassa al secondo 56, quello di oggi mai. Per l'anello, nella macchina virtuale, con lo strumento di P1.9a acceso: senza l'anello ogni lavoro di `fio` fa riscrivere il codice due volte; con l'anello aperto, due lavori di fila e nessuna riscrittura.
+
+Ci sono voluti tre tentativi per il primo confronto. Nella macchina virtuale emulata lo scambio del grafo si ferma subito, è troppo lenta. Con i due motori insieme sul mio PC uno ha fatto 214 scambi e l'altro 34: avrei potuto scrivere «quello nuovo non abbassa il mucchio» ed era vero, ma non aveva nemmeno avuto il tempo di farlo. Un confronto vale se i due lati hanno fatto lo stesso lavoro, e quello va controllato prima di guardare il risultato.
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| P1.9 | Il kernel: la misura di P1.9a (chi chiama i core live), poi la stima sulla serie di patch, o la sua chiusura (A-49, A-75, A-76) |
+| P1.9 | Il kernel: l'ora di verifica di P1.9b (nessuna interruzione sui core live), poi la chiusura del passo |
 | P1.10 | La campagna della Fase 1 |
 | P1.11 | La chiusura |
