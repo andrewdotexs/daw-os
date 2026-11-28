@@ -631,7 +631,7 @@ Quanto alla domanda da cui il passo era partito, se portare nel nostro kernel la
 
 ### P1.9b: togliere alla fonte
 
-_28 novembre: consegnato, in attesa della misura._ Con i tre nomi in mano l'utente ha deciso: **la serie di patch non si adotta**. È la seconda volta in tre giorni che una strada lunga, prevista dal primo giorno del progetto, si chiude con una misura: prima il driver audio nostro, ora le patch al kernel. Le due decisioni stanno ognuna nel suo registro (ADR 0026 e 0027), con scritto quando andrebbero riaperte.
+_28 novembre: consegnato e misurato._ Con i tre nomi in mano l'utente ha deciso: **la serie di patch non si adotta**. È la seconda volta in tre giorni che una strada lunga, prevista dal primo giorno del progetto, si chiude con una misura: prima il driver audio nostro, ora le patch al kernel. Le due decisioni stanno ognuna nel suo registro (ADR 0026 e 0027), con scritto quando andrebbero riaperte.
 
 Ciò che resta da fare è piccolo e preciso: togliere ogni interruzione là dove nasce.
 
@@ -649,10 +649,34 @@ Prima di consegnare ho voluto vedere i due rimedi funzionare, e tutti e due si s
 
 Ci sono voluti tre tentativi per il primo confronto. Nella macchina virtuale emulata lo scambio del grafo si ferma subito, è troppo lenta. Con i due motori insieme sul mio PC uno ha fatto 214 scambi e l'altro 34: avrei potuto scrivere «quello nuovo non abbassa il mucchio» ed era vero, ma non aveva nemmeno avuto il tempo di farlo. Un confronto vale se i due lati hanno fatto lo stesso lavoro, e quello va controllato prima di guardare il risultato.
 
+**Com'è andata.** Zero.
+
+| Ingressi non richiesti sui core live, in un'ora sotto carico | Prima | Dopo |
+| --- | --- | --- |
+| Nel calcolo | 27 | **0** |
+| Nell'attesa | 128 | **0** |
+| Nella consegna e nel risveglio | 1 | **0** |
+
+Sette milioni e duecentomila cicli, quattro processori, un'ora con il disco, la rete e gli altri venti processori al lavoro, il grafo che cambia ogni secondo: nessuno ha chiesto nulla a un core live. Lo strumento che guarda chi manda ha, tra l'avvio del motore e la sua fine, una pagina bianca.
+
+È il risultato più pulito del progetto finora, e arriva dopo una fila di previsioni sbagliate, cosa che non è un caso. I tre rimedi sono piccoli (una chiamata alla libreria C, un programma che tiene aperta una cosa, una connessione invece di tre) perché prima c'è stata la misura che ha dato un nome a ogni interruzione. Senza quei nomi la risposta sarebbe stata la serie di patch: settimane di lavoro per rinviare una sola delle tre.
+
+Una previsione sbagliata c'è anche qui: il traffico di rete su una connessione è andato a 52 GiB per verso invece dei 60 scritti, la metà di quello a giri. Avevo scritto «ci credo poco», ed era giusto crederci poco.
+
+### P1.9, a conti fatti
+
+Il passo è durato un giorno e mezzo e due sottopassi. Era nel piano come «il kernel»; il kernel non è stato toccato.
+
+- Le interruzioni dei core live avevano **tre cause, tutte fuori dal kernel**: lo strumento di misura, uno strumento della campagna, il nostro programma.
+- La serie di patch **non si adotta** (ADR 0027).
+- Tolte le cause, **un'ora sotto carico senza un'interruzione**.
+- Resta una regola per chi scriverà la DAW: un anello `io_uring` si apre una volta e si tiene.
+
+Con P1.8 e P1.9 il criterio 8 della fase, che chiedeva una risposta scritta sulle due strade lunghe del progetto, il driver audio nostro e le patch al kernel, è raggiunto: **nessuna delle due serve**, ed è scritto perché, con che numeri, e quando ripensarci.
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| P1.9 | Il kernel: l'ora di verifica di P1.9b (nessuna interruzione sui core live), poi la chiusura del passo |
 | P1.10 | La campagna della Fase 1 |
 | P1.11 | La chiusura |
