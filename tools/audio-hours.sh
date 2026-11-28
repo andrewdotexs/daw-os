@@ -54,6 +54,8 @@
 # after its start and fifteen before its end, and the summary says by
 # how much the two differ (step P1.8f). It is shown, not judged. The
 # second reading falls in the judged time: BUS_LOOK=0 leaves both out.
+# A case of more than an hour reads the bus once an hour as well, or
+# every BUS_EVERY seconds (step P1.10a).
 #
 # A case passes when: the engine says "audio: PASS" and "compute: PASS";
 # no xrun; no slip of the count; no sample of it out of place; the same
@@ -94,6 +96,9 @@ SWITCH=/sys/module/snd_usb_audio/parameters/iso_asap
 # Whether the USB bus is read for two seconds near the start and near
 # the end of each case (step P1.8f). 0: not read.
 BUS_LOOK=${BUS_LOOK:-1}
+# Seconds between two readings of the bus inside a long case (an hour;
+# less, to try the readings in a case of an hour).
+BUS_EVERY=${BUS_EVERY:-3600}
 
 usage() {
 	cat << USAGE
@@ -106,7 +111,8 @@ In the environment of --start: RATE (default 96000), SECONDS_JUDGED
 (default 3600), CASES (default "passthrough loaded"; also "swap"),
 REQUIRE_CAMPAIGN (set: do not start unless the campaign is running),
 ASAP (0 or 1: the switch iso_asap of the USB driver, for these hours),
-BUS_LOOK (0: do not read the USB bus near the start and the end).
+BUS_LOOK (0: do not read the USB bus near the start and the end),
+BUS_EVERY (seconds between two readings of the bus inside a case, 3600).
 USAGE
 }
 
@@ -281,7 +287,7 @@ bus_lines() {
 
 # What a case says, for the summary.
 lines_of() {
-	grep -E '^(syscall_dispatch|syscalls_stopped_in_compute|card_xruns|card_recoveries|card_short_writes|card_start_top_ups|card_first_start_[0-9]+|card_followers|slips_on_input_3|count_on_input_[0-9]+|count_slips_on_input_[0-9]+|count_samples_on_input_[0-9]+|graph_file|graph_swap_file|graph_changes|graph_change_[a-z_]+|graph_changes_seen|graph_refused|graph_critical_path_measured_us|graph: |record_of_every_cycle|record, |  period, off|  wake-up +[0-9]|  input and patch|  nodes |  output |  compute, whole|  first awake|  wake_up_bands|  least_margin_us|  card_frames|  periods_gone_by|cycles_to_look_at|card_told_late_by_minute|audio: |compute: )' "$1"
+	grep -E '^(syscall_dispatch|syscalls_stopped_in_compute|card_xruns|card_recoveries|card_short_writes|card_start_top_ups|card_told_late_by_hour|card_first_start_[0-9]+|card_followers|slips_on_input_3|count_on_input_[0-9]+|count_slips_on_input_[0-9]+|count_samples_on_input_[0-9]+|graph_file|graph_swap_file|graph_changes|graph_change_[a-z_]+|graph_changes_seen|graph_refused|graph_critical_path_measured_us|graph: |record_of_every_cycle|record, |  period, off|  wake-up +[0-9]|  input and patch|  nodes |  output |  compute, whole|  first awake|  wake_up_bands|  least_margin_us|  card_frames|  periods_gone_by|cycles_to_look_at|card_told_late_by_minute|audio: |compute: )' "$1"
 	# Every slip of the count with its instant, the first twenty: with
 	# the switch iso_asap on they tell when the output fell behind.
 	grep -E '^ *count slip on input ' "$1" | head -n 20
@@ -356,11 +362,21 @@ run_all() {
 		# fifteen before the end.
 		looker=
 		rm -f "${dir}/${name}-bus-start.txt" "${dir}/${name}-bus-end.txt"
+		rm -f "${dir}/${name}-bus-hourly.txt"
 		if [ "${BUS_LOOK}" != 0 ] && [ -z "${DEVICE_OPTIONS}" ] && [ "$((SECONDS_JUDGED + WARM_UP))" -ge 60 ]; then
 			(
+				total=$((SECONDS_JUDGED + WARM_UP))
 				sleep 20
 				bus_look "${card}" > "${dir}/${name}-bus-start.txt"
-				sleep "$((SECONDS_JUDGED + WARM_UP - 20 - 2 - 15))"
+				at=22
+				# A run of hours: once an hour too, so that a
+				# microframe gone has an hour, not only a total.
+				while [ "$((at + BUS_EVERY))" -lt "$((total - 60))" ]; do
+					sleep "$((BUS_EVERY - 2))"
+					at=$((at + BUS_EVERY))
+					echo "at $((at - 2)) s: $(bus_look "${card}")" >> "${dir}/${name}-bus-hourly.txt"
+				done
+				sleep "$((total - at - 2 - 15))"
 				bus_look "${card}" > "${dir}/${name}-bus-end.txt"
 			) &
 			looker=$!
@@ -387,6 +403,9 @@ run_all() {
 			echo "smi_count: ${before} before, ${after} after"
 			echo "case_verdict: ${verdict}"
 			bus_lines "${dir}/${name}-bus-start.txt" "${dir}/${name}-bus-end.txt"
+			if [ -s "${dir}/${name}-bus-hourly.txt" ]; then
+				echo "bus_output_with_the_controller_hour_by_hour (half, us): $(sed -n 's/^at \([0-9]*\) s: half \([0-9]*\) us.*/\1s=\2/p' "${dir}/${name}-bus-hourly.txt" | tr '\n' ' ')"
+			fi
 			lines_of "${dir}/${name}.txt"
 			[ -s "${dir}/${name}.err" ] && sed 's/^/stderr: /' "${dir}/${name}.err" | head -n 12
 		} >> "${dir}/summary.txt"
@@ -475,6 +494,10 @@ if [ -n "${REQUIRE_CAMPAIGN}" ] && ! systemctl is-active --quiet dawos-campaign;
 	die "the campaign is not running, and REQUIRE_CAMPAIGN asks for it: start it with 'make campaign' first"
 fi
 command -v "${ENGINE}" > /dev/null || die "${ENGINE} is not in this image"
+case "${BUS_EVERY}" in
+'' | *[!0-9]*) die "BUS_EVERY is a number of seconds" ;;
+esac
+[ "${BUS_EVERY}" -ge 60 ] || die "BUS_EVERY=${BUS_EVERY}: 60 seconds at the least"
 case "${ASAP}" in
 '') ;;
 0 | 1) [ -w "${SWITCH}" ] || die "this kernel has no switch iso_asap (${SWITCH}): it comes with step P1.8c" ;;
@@ -529,7 +552,7 @@ systemd-run --quiet --unit="${UNIT}" --collect \
 	--description="dawOS engine, acceptance hours (P1.6e)" \
 	--setenv=RATE="${RATE}" --setenv=SECONDS_JUDGED="${SECONDS_JUDGED}" --setenv=CASES="${CASES}" \
 	--setenv=WARM_UP="${WARM_UP}" --setenv=DEVICE_OPTIONS="${DEVICE_OPTIONS}" --setenv=ASAP="${ASAP}" \
-	--setenv=BUS_LOOK="${BUS_LOOK}" \
+	--setenv=BUS_LOOK="${BUS_LOOK}" --setenv=BUS_EVERY="${BUS_EVERY}" \
 	/bin/sh "${copy}" --run "${dir}" ||
 	die "could not start the hours"
 

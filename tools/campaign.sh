@@ -145,6 +145,11 @@ Options of --start:
   --trace-us N        save a trace above N us (default ${TRACE_US}; the first ${MAX_TRACES})
   --threshold-us N    for trials only: the limit, instead of ${THRESHOLD_US} us
   --any-uptime        do not wait for the fifth minute after power-on
+  --net-min-mib-h N   a step fails unless N MiB an hour went through the
+                      network in each direction, on average (default 0:
+                      not judged). The traffic comes from the development
+                      PC (tools/campaign-net.sh): without this a campaign
+                      whose traffic never started passes all the same
 USAGE
 }
 
@@ -757,9 +762,20 @@ judge() {
 
 	# The verdict. What the machine cannot report (a virtual machine has
 	# no SMI counter) is said, and does not fail the step by itself.
-	awk -v limit="${threshold_us}" -v target="${TARGET_US}" -F ': ' '
+	# The least traffic asked for, from the campaign the step belongs to
+	# (nothing in the campaigns made before step P1.10: not judged).
+	net_min=$(field "${result_dir}/../meta.txt" network_min_mib_h)
+	awk -v limit="${threshold_us}" -v target="${TARGET_US}" -v net_min="${net_min:-0}" -F ': ' '
 		{ value[$1] = $2 }
 		END {
+			if (net_min + 0 > 0 && value["seconds"] + 0 > 0) {
+				if (value["link_changes"] == "unknown") reason = reason " the network traffic is not known, and " net_min " MiB an hour each way were asked for;"
+				else {
+					received = value["network_received_mib"] * 3600 / value["seconds"]
+					sent = value["network_sent_mib"] * 3600 / value["seconds"]
+					if (received < net_min || sent < net_min) reason = reason sprintf(" network traffic %d MiB an hour in and %d out, under the %d asked for each way;", received, sent, net_min)
+				}
+			}
 			if (value["samples"] != "-" && value["samples"] + 0 == 0) reason = reason " no samples;"
 			if (value["tool_exit_status"] + 0 != 0) reason = reason " the tool ended with status " value["tool_exit_status"] ";"
 			if (value["usr_max_us"] + 0 > limit) reason = reason " delay " value["usr_max_us"] " us above " limit " us;"
@@ -1215,6 +1231,7 @@ threshold_us=${THRESHOLD_US}
 trace_us=${TRACE_US}
 [ "${preset}" = pause ] && trace_us=${TRACE_PAUSE_US}
 any_uptime=no
+net_min=0
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--label)
@@ -1261,6 +1278,10 @@ while [ $# -gt 0 ]; do
 		any_uptime=yes
 		shift
 		;;
+	--net-min-mib-h)
+		net_min=${2:-}
+		shift 2
+		;;
 	*)
 		die "unknown option '$1' (try --help)"
 		;;
@@ -1278,6 +1299,7 @@ echo "${write_mbps}" | grep -Eq '^[0-9]+$' || die "bad --write-mbps '${write_mbp
 echo "${file_mb}" | grep -Eq '^[0-9]+$' || die "bad --file-mb '${file_mb}'"
 echo "${threshold_us}" | grep -Eq '^[0-9]+$' || die "bad --threshold-us '${threshold_us}'"
 echo "${trace_us}" | grep -Eq '^[0-9]+$' || die "bad --trace-us '${trace_us}'"
+echo "${net_min}" | grep -Eq '^[0-9]+$' || die "bad --net-min-mib-h '${net_min}'"
 [ "${trace_us}" -le "${threshold_us}" ] || trace_us=${threshold_us}
 [ "${vm_bytes}" = none ] || echo "${vm_bytes}" | grep -Eq '^[0-9]+[MG]$' || die "bad --vm-bytes '${vm_bytes}' (examples: 512M, 2G)"
 [ "${preset}" = trial ] && [ "${cycle}" = default ] && cycle=${CYCLE_TRIAL}
@@ -1353,6 +1375,7 @@ mkdir -p "${dir}" || die "could not create ${dir}"
 	echo "cycle: ${cycle}"
 	echo "script_sha256: $(sha256sum < "${SELF}" | cut -d ' ' -f 1)"
 	echo "threshold_us: ${threshold_us}"
+	echo "network_min_mib_h: ${net_min}"
 	echo "trace_us: ${trace_us}"
 	echo "timerlat_period_us: ${PERIOD_US}"
 	echo "cyclictest_period_us: ${CYCLICTEST_PERIOD_US}"

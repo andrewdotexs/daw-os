@@ -674,9 +674,28 @@ Il passo è durato un giorno e mezzo e due sottopassi. Era nel piano come «il k
 
 Con P1.8 e P1.9 il criterio 8 della fase, che chiedeva una risposta scritta sulle due strade lunghe del progetto, il driver audio nostro e le patch al kernel, è raggiunto: **nessuna delle due serve**, ed è scritto perché, con che numeri, e quando ripensarci.
 
+### P1.10a: la prova generale
+
+La campagna è la misura che chiude la fase: 24 ore sulla scheda mentre la macchina lavora, più un'ora a 48 kHz, una a 192 kHz e la prova d'urto della protezione. Finora ogni risultato vale per un'ora. Ventiquattro ore dicono tre cose che un'ora non può dire: ciò che si accumula (la riserva dell'interfaccia sul bus, la memoria che il motore non restituisce più), ciò che è raro (una consegna USB oltre il margine, stimata a una al giorno), e ciò che dipende dall'ora, se c'è.
+
+Prima di partire, tre decisioni prese con l'utente.
+
+- **La forma del buffer è quella misurata**, `192:3`. Il piano della fase, scritto quando il motore non esisteva, diceva «256 campioni»: nessuna misura è stata fatta così, e il giro sarebbe salito al limite del requisito. Un piano scritto prima delle misure si corregge con le misure, e si scrive che lo si è fatto.
+- **Le 24 ore sono un giro solo.** Ventiquattro giri da un'ora sarebbero stati più comodi (un guasto costa un'ora, non un giorno), ma ciò che si accumula in ore non si vedrebbe: ed è la prima delle tre cose che si vanno a cercare.
+- **Il traffico di rete passa da due connessioni fisse, con una soglia.** Una connessione dà la metà del traffico di prima; i giri di connessioni nuove ne danno il doppio ma interrompono i core live. Due connessioni tenute aperte dovrebbero dare quasi il traffico di prima senza le interruzioni. E la campagna, che finora non guardava quanto traffico c'era stato, ora fallisce sotto i 40 GiB l'ora per verso.
+
+Nel chiedere la terza decisione ho dato due numeri sbagliati: «52 GiB l'ora» per una connessione e «98» per i giri. Erano i **totali di una campagna di 70 minuti**; all'ora sono 44,5 e 84,5. Il rapporto tra i due non cambia e la decisione regge, ma la soglia di 40 era stata proposta credendo di avere un margine di 12 GiB sotto il valore di una connessione sola, e ne aveva 4,5. L'errore è nel capitolo 5, con la regola che ne viene.
+
+**Perché una prova generale.** Un giro di 24 ore che fallisce alla ventesima per un difetto dello strumento costa un giorno. Le due ore a 48 e a 192 kHz sono comunque da fare: si fanno prima, sotto la stessa campagna e con tutti gli strumenti delle 24 ore accesi (la soglia sul traffico, le due connessioni, chi chiama i core live, il bus letto a intervalli, qui ogni quarto d'ora invece che ogni ora). Sono misure dell'accettazione e insieme il collaudo degli strumenti.
+
+Le previsioni, scritte prima: tutte e due le ore passano, senza un'interruzione sui core live; il giro a 48 kHz è uno dei quattro valori già visti con un thread solo; il traffico con due connessioni sta tra 65 e 90 GiB l'ora per verso («ci credo poco»: dipende dal PC); la prova d'urto dà cinque casi su cinque.
+
+_In attesa dei risultati._
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| P1.10 | La campagna della Fase 1 |
+| P1.10b | Le 24 ore a 96 kHz |
+| P1.10c | Il rapporto sui criteri 2–6 |
 | P1.11 | La chiusura |

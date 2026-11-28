@@ -53,8 +53,12 @@ const KEPT: usize = 6;
 const KEPT_EARLY: usize = 2;
 
 /// Minutes of a run for which the periods the card told late are counted
-/// one minute at a time.
-const MINUTES: usize = 180;
+/// one minute at a time: a day and two hours. A run longer than
+/// [`MINUTES_SHOWN`] minutes shows them summed hour by hour.
+const MINUTES: usize = 26 * 60;
+const MINUTES_SHOWN: usize = 180;
+// The table holds a day, its warm-up and room to spare.
+const _: () = assert!(MINUTES > 24 * 60 + 1);
 
 /// Cycles in course the meter can hold while it waits for every thread
 /// to have written its record of them: the rings are emptied one after
@@ -862,6 +866,27 @@ fn print_notable(notable: &Notable, start_ns: u64, period_ns: u64, card: bool, f
     }
 }
 
+/// The line of the periods the card told late: minute by minute for a
+/// run of up to [`MINUTES_SHOWN`] minutes, summed hour by hour beyond.
+fn card_late_line(by_minute: &[u32]) -> String {
+    if by_minute.len() <= MINUTES_SHOWN {
+        let counts: Vec<String> = by_minute.iter().map(u32::to_string).collect();
+        format!(
+            "card_told_late_by_minute: {} (from the first period, the warm-up too)",
+            counts.join(" ")
+        )
+    } else {
+        let counts: Vec<String> = by_minute
+            .chunks(60)
+            .map(|hour| hour.iter().sum::<u32>().to_string())
+            .collect();
+        format!(
+            "card_told_late_by_hour: {} (from the first period, the warm-up too; the last hour may be a part of one)",
+            counts.join(" ")
+        )
+    }
+}
+
 /// The part of the report of a run that comes from the record of every
 /// cycle.
 pub fn print(report: &MeterReport, start_ns: u64, period_ns: u64) {
@@ -959,15 +984,7 @@ pub fn print(report: &MeterReport, start_ns: u64, period_ns: u64) {
         counts_in_words(&report.early_counts)
     );
     if report.card {
-        let by_minute: Vec<String> = report
-            .card_late_by_minute
-            .iter()
-            .map(u32::to_string)
-            .collect();
-        println!(
-            "card_told_late_by_minute: {} (from the first period, the warm-up too)",
-            by_minute.join(" ")
-        );
+        println!("{}", card_late_line(&report.card_late_by_minute));
     }
     for notable in &report.kept {
         print_notable(notable, start_ns, period_ns, report.card, report.frames);
@@ -1336,5 +1353,26 @@ mod tests {
         let report = handle.join().expect("the meter ended badly");
         assert_eq!(report.threads[0].cycles, 300);
         assert_eq!(report.threads[0].dropped, 0);
+    }
+
+    #[test]
+    fn a_long_run_tells_its_late_periods_hour_by_hour() {
+        // Three hours and less: minute by minute, as before.
+        let mut short = vec![0_u32; MINUTES_SHOWN];
+        short[1] = 2;
+        let line = card_late_line(&short);
+        assert!(line.starts_with("card_told_late_by_minute: 0 2 0 "));
+        assert_eq!(line.split(' ').filter(|word| *word == "0").count(), 179);
+
+        // A day and its warm-up, 1441 minutes: 25 sums, the last of one
+        // minute only.
+        let mut day = vec![0_u32; 24 * 60 + 1];
+        day[0] = 1;
+        day[59] = 2;
+        day[60] = 4;
+        day[24 * 60] = 8;
+        let line = card_late_line(&day);
+        let wanted = format!("card_told_late_by_hour: 3 4 {}8 (from", "0 ".repeat(22));
+        assert!(line.starts_with(&wanted), "{line}");
     }
 }
