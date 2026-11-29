@@ -206,13 +206,13 @@ campaign: ## Step P0.7 on a real machine: make campaign HOST=<address> DO="--sta
 	@ssh -o ConnectTimeout=10 root@$(HOST) sh /var/lib/dawos/campaign.sh $(or $(DO),--status)
 
 .PHONY: campaign-net
-campaign-net: ## Network traffic for the campaign, from this PC, until the campaign ends: make campaign-net HOST=<address> [ONE=1: through one SSH connection]
+campaign-net: ## Network traffic for the campaign, from this PC, until the campaign ends: make campaign-net HOST=<address> [ONE=N: through N fixed SSH connections]
 	@$(if $(ONE),ONE=$(ONE)) tools/campaign-net.sh $(HOST)
 
 .PHONY: audio-hours
-audio-hours: ## Steps P1.6e and P1.7g on a real machine: the engine on the sound card for hours, in the background: make audio-hours HOST=<address> DO="--start LABEL" [CASES="swap"] [RATE=48000] [REQUIRE_CAMPAIGN=1] [ASAP=1] [BUS_LOOK=0] (or DO=--stop; nothing: the status)
+audio-hours: ## Steps P1.6e and P1.7g on a real machine: the engine on the sound card for hours, in the background: make audio-hours HOST=<address> DO="--start LABEL" [CASES="swap"] [RATE=48000] [REQUIRE_CAMPAIGN=1] [ASAP=1] [BUS_LOOK=0] [BUS_EVERY=900] [SECONDS_JUDGED=86400] (or DO=--stop; nothing: the status)
 	@ssh -o ConnectTimeout=10 root@$(HOST) 'mkdir -p /var/lib/dawos && cat > /var/lib/dawos/audio-hours.sh.new && mv /var/lib/dawos/audio-hours.sh.new /var/lib/dawos/audio-hours.sh' < tools/audio-hours.sh
-	@ssh -o ConnectTimeout=10 root@$(HOST) $(if $(CASES),CASES='"$(CASES)"') $(if $(RATE),RATE=$(RATE)) $(if $(SECONDS_JUDGED),SECONDS_JUDGED=$(SECONDS_JUDGED)) $(if $(REQUIRE_CAMPAIGN),REQUIRE_CAMPAIGN=$(REQUIRE_CAMPAIGN)) $(if $(ASAP),ASAP=$(ASAP)) $(if $(BUS_LOOK),BUS_LOOK=$(BUS_LOOK)) sh /var/lib/dawos/audio-hours.sh $(or $(DO),--status)
+	@ssh -o ConnectTimeout=10 root@$(HOST) $(if $(CASES),CASES='"$(CASES)"') $(if $(RATE),RATE=$(RATE)) $(if $(SECONDS_JUDGED),SECONDS_JUDGED=$(SECONDS_JUDGED)) $(if $(REQUIRE_CAMPAIGN),REQUIRE_CAMPAIGN=$(REQUIRE_CAMPAIGN)) $(if $(ASAP),ASAP=$(ASAP)) $(if $(BUS_LOOK),BUS_LOOK=$(BUS_LOOK)) $(if $(BUS_EVERY),BUS_EVERY=$(BUS_EVERY)) sh /var/lib/dawos/audio-hours.sh $(or $(DO),--status)
 
 .PHONY: lint
 lint: engine-lint ## Run shellcheck, markdownlint, rustfmt and clippy, and look for addresses that must not be committed

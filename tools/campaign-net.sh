@@ -2,7 +2,7 @@
 # Network traffic for the measurement campaign of step P0.7.
 #
 # Usage: campaign-net.sh HOST [MIB]
-#        ONE=1 campaign-net.sh HOST
+#        ONE=N campaign-net.sh HOST
 #
 # It runs on the development PC while tools/campaign.sh runs on the
 # machine. The frozen image has no iperf3, so the traffic is made with
@@ -17,9 +17,12 @@
 # The machine counts what really passed: this script only reports what
 # it saw from its side, and never prints the address.
 #
-# With ONE=1 the whole traffic goes through a single SSH connection,
-# opened once and kept until the campaign ends: zeros to the machine on
-# its input, zeros from the machine on its output. The rounds above open
+# With ONE=N the whole traffic goes through N SSH connections (ONE=1:
+# a single one), opened once and kept until the campaign ends: zeros to
+# the machine on the input of each, zeros from the machine on its
+# output. One connection carried 52 GiB an hour each way in step P1.9b,
+# half of what the rounds carry: one process ciphers both streams. Two
+# fixed connections are the traffic of the campaign of step P1.10. The rounds above open
 # three connections each. Every new connection makes sshd load a filter
 # of system calls (a classic BPF program), and on the processor of the
 # reference machine the kernel then has every CPU forget its branch
@@ -44,7 +47,11 @@ now() {
 }
 
 if [[ -n ${ONE:-} ]]; then
-	echo "$(now) traffic for the campaign: one connection, both directions, until the campaign ends; stop with Ctrl-C"
+	if [[ ! ${ONE} =~ ^[1-8]$ ]]; then
+		echo "ONE=${ONE}: the number of fixed connections, from 1 to 8" >&2
+		exit 1
+	fi
+	echo "$(now) traffic for the campaign: ${ONE} fixed connection(s), both directions, until the campaign ends; stop with Ctrl-C"
 	started=$(date +%s)
 	# On the machine: zeros out in the background, and whatever comes in
 	# thrown away by the command in front: in a shell without job control
@@ -53,26 +60,39 @@ if [[ -n ${ONE:-} ]]; then
 	# step P1.9a nothing went to the machine). A third command looks
 	# every ten seconds whether the campaign is still there, and ends the
 	# other two.
-	# shellcheck disable=SC2016 # the variables are for the shell of the machine
-	dd if=/dev/zero bs=1M status=none |
-		ssh "${ssh_options[@]}" "root@${host}" '
-			systemctl is-active --quiet dawos-campaign || { echo "no campaign is running on the machine" >&2; exit 3; }
-			dd if=/dev/zero bs=1M 2> /dev/null &
-			down=$!
-			(
-				while systemctl is-active --quiet dawos-campaign; do sleep 10; done
-				kill "${down}" 2> /dev/null
-				pkill -P "$$" -x cat 2> /dev/null
-			) < /dev/null > /dev/null 2>&1 &
-			cat > /dev/null
-			exit 0' > /dev/null
-	status=${PIPESTATUS[1]}
+	one_connection() {
+		# shellcheck disable=SC2016 # the variables are for the shell of the machine
+		dd if=/dev/zero bs=1M status=none |
+			ssh "${ssh_options[@]}" "root@${host}" '
+				systemctl is-active --quiet dawos-campaign || { echo "no campaign is running on the machine" >&2; exit 3; }
+				dd if=/dev/zero bs=1M 2> /dev/null &
+				down=$!
+				(
+					while systemctl is-active --quiet dawos-campaign; do sleep 10; done
+					kill "${down}" 2> /dev/null
+					pkill -P "$$" -x cat 2> /dev/null
+				) < /dev/null > /dev/null 2>&1 &
+				cat > /dev/null
+				exit 0' > /dev/null 2>&1
+		return "${PIPESTATUS[1]}"
+	}
+	connections=()
+	for ((number = 1; number <= ONE; number++)); do
+		one_connection &
+		connections+=($!)
+	done
+	worst=0
+	for pid in "${connections[@]}"; do
+		status=0
+		wait "${pid}" || status=$?
+		[[ ${status} -gt ${worst} ]] && worst=${status}
+	done
 	elapsed=$(($(date +%s) - started))
-	case "${status}" in
-	0) echo "$(now) the campaign ended: one connection for ${elapsed} s" ;;
+	case "${worst}" in
+	0) echo "$(now) the campaign ended: ${ONE} connection(s) for ${elapsed} s" ;;
 	3) echo "$(now) no campaign is running on the machine: nothing sent" ;;
-	255) echo "$(now) the connection broke after ${elapsed} s: the machine cannot be reached, or went away" ;;
-	*) echo "$(now) the connection ended after ${elapsed} s with status ${status}" ;;
+	255) echo "$(now) a connection broke after ${elapsed} s: the machine cannot be reached, or went away" ;;
+	*) echo "$(now) a connection ended after ${elapsed} s with status ${worst}" ;;
 	esac
 	exit 0
 fi

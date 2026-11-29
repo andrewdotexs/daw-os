@@ -144,6 +144,7 @@ Lo strumento che misura è codice anche lui, e sbaglia.
 | P1.7b | La regola del bilancio decisa insieme era incompleta: in sovraccarico il ritardo sarebbe cresciuto a ogni ciclo | Trovato scrivendo la prova, prima della consegna: aggiunto un terzo limite |
 | P1.7d | L'immagine compilava il motore con un livello di ottimizzazione e dei controlli diversi da quelli dichiarati nei sorgenti | Deciso con l'utente: vale ciò che è scritto nei sorgenti |
 | P1.7e | Un difetto nella funzione che libera il grafo vecchio: dopo un tentativo fallito non ci avrebbe più riprovato | Trovato rileggendo il codice, prima della consegna |
+| P1.10a | **Un totale citato come un ritmo**: nel proporre la soglia sul traffico di rete ho scritto «52 GiB l'ora» e «98», che erano i totali di una campagna di 70 minuti (all'ora: 44,5 e 84,5). La soglia di 40 sembrava avere 12 GiB di margine sotto una connessione sola, e ne aveva 4,5 | Trovato rifacendo il conto per scrivere la guida, prima della misura. La decisione regge (si usano due connessioni); regola 19 |
 
 ## Che cosa ha mostrato solo l'hardware
 
@@ -173,6 +174,7 @@ Per giustizia, e perché dicono dove le stime sono affidabili.
 - **Il costo dello stato C1E** (P0.6b): stimato e misurato concordano.
 - **Tre gesti incerti che hanno funzionato**: trovare la radice per etichetta dentro la riga di comando del kernel (P0.5b), spostare da fuori un thread real-time che non cede (P1.3), il driver grafico caricato all'avvio che si comporta come quello caricato a mano (P1.0).
 - **Il silenzio restituito all'avvio** (P1.8g): provocando l'avvio in cui il primo periodo non entra, il giro è quello degli avvii normali, e a rimedio spento un periodo più corto. Tutte le previsioni scritte, al campione, a quattro frequenze; quella di 44,1 kHz reggeva solo con la regola corretta sulla carta il giorno stesso.
+- **Nessuna interruzione sui core live** (P1.9b): tolte le tre cause trovate in P1.9a, un'ora sotto carico senza un ingresso non richiesto, in nessuna fase. Era la previsione più netta scritta fino a lì; reggeva perché ogni causa aveva già un nome e un rimedio provato a parte.
 
 Ciò che hanno in comune: sono conti fatti su **meccanismi nostri**, di cui si conosce ogni passaggio. Le stime sbagliate riguardano quasi tutte ciò che fanno il processore, il driver, il firmware e l'interfaccia.
 
@@ -196,3 +198,4 @@ Ciò che hanno in comune: sono conti fatti su **meccanismi nostri**, di cui si c
 16. **Ciò che si dà per dimostrato si scrive tra le previsioni lo stesso.** Una frase senza «prevedo» davanti non viene controllata da nessuno, nemmeno da chi l'ha scritta.
 17. **Una misura deve poter fallire.** Per un caso raro si costruisce un modo di provocarlo e un modo di spegnere il rimedio: se con il rimedio spento il numero non cambia, è la misura che non vede.
 18. **In un confronto si guarda prima il lavoro fatto, poi il risultato.** Se un lato ha lavorato un sesto dell'altro, la differenza non dice nulla, anche quando è quella attesa.
+19. **Un numero si cita con la durata della sua misura.** «52 GiB» in 70 minuti non sono 52 GiB l'ora. Quando da un numero dipende una soglia, il conto si rifà dal file della misura, non dalla memoria.
