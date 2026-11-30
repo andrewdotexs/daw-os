@@ -51,7 +51,7 @@ if [[ -n ${ONE:-} ]]; then
 		echo "ONE=${ONE}: the number of fixed connections, from 1 to 8" >&2
 		exit 1
 	fi
-	echo "$(now) traffic for the campaign: ${ONE} fixed connection(s), both directions, until the campaign ends; stop with Ctrl-C"
+	echo "$(now) traffic for the campaign: ${ONE} fixed connection(s), both directions, until the campaign ends; a connection that breaks is opened again; stop with Ctrl-C"
 	started=$(date +%s)
 	# On the machine: zeros out in the background, and whatever comes in
 	# thrown away by the command in front: in a shell without job control
@@ -68,7 +68,8 @@ if [[ -n ${ONE:-} ]]; then
 				dd if=/dev/zero bs=1M 2> /dev/null &
 				down=$!
 				(
-					while systemctl is-active --quiet dawos-campaign; do sleep 10; done
+					while systemctl is-active --quiet dawos-campaign && kill -0 "$$" 2> /dev/null; do sleep 10; done
+					kill -0 "$$" 2> /dev/null || exit 0
 					kill "${down}" 2> /dev/null
 					pkill -P "$$" -x cat 2> /dev/null
 				) < /dev/null > /dev/null 2>&1 &
@@ -76,9 +77,60 @@ if [[ -n ${ONE:-} ]]; then
 				exit 0' > /dev/null 2>&1
 		return "${PIPESTATUS[1]}"
 	}
+	# A connection that breaks is opened again, until the campaign ends:
+	# in 24 hours a network goes away for a while (twice, in step P1.10b,
+	# and each time the traffic stopped for good). Every time is said,
+	# with the hour. The machine counts what really passed, and the
+	# threshold of the campaign judges it. A connection opened again is a
+	# new connection, with its cost on the live CPUs (open point A-76):
+	# that is why each one is said.
+	RETRY_SECONDS=${RETRY_SECONDS:-15}
+	keep_one() {
+		local number=$1 status began lasted note worked=0 breaks=0 down_since=0 away=0
+		while :; do
+			began=$(date +%s)
+			status=0
+			# After a break: say so once the connection has held.
+			note=
+			if [[ ${down_since} -gt 0 ]]; then
+				(
+					sleep 31
+					echo "$(now) connection ${number}: back since $(date -d "@${began}" +%H:%M:%S), after $((began - down_since)) s"
+				) &
+				note=$!
+			fi
+			one_connection || status=$?
+			[[ -n ${note} ]] && kill "${note}" 2> /dev/null
+			lasted=$(($(date +%s) - began))
+			# It carried traffic if it lasted longer than a failed
+			# attempt to connect can: the time before it was time away.
+			if [[ ${status} -eq 0 || ${lasted} -gt 30 ]]; then
+				worked=1
+				if [[ ${down_since} -gt 0 ]]; then
+					away=$((away + began - down_since))
+					down_since=0
+				fi
+			fi
+			if [[ ${status} -eq 0 ]]; then
+				echo "$(now) connection ${number}: the campaign ended; broken ${breaks} time(s), ${away} s without traffic"
+				return 0
+			fi
+			if [[ ${status} -eq 3 ]]; then
+				[[ ${worked} -eq 1 ]] || return 3
+				echo "$(now) connection ${number}: the campaign ended while the machine could not be reached; broken ${breaks} time(s)"
+				return 0
+			fi
+			if [[ ${down_since} -eq 0 ]]; then
+				down_since=$(date +%s)
+				breaks=$((breaks + 1))
+				echo "$(now) connection ${number}: broke after ${lasted} s (status ${status}), ${breaks} time(s) so far: trying again every ${RETRY_SECONDS} s"
+			fi
+			sleep "${RETRY_SECONDS}"
+		done
+	}
 	connections=()
 	for ((number = 1; number <= ONE; number++)); do
-		one_connection &
+		keep_one "${number}" &
 		connections+=($!)
 	done
 	worst=0
@@ -91,7 +143,6 @@ if [[ -n ${ONE:-} ]]; then
 	case "${worst}" in
 	0) echo "$(now) the campaign ended: ${ONE} connection(s) for ${elapsed} s" ;;
 	3) echo "$(now) no campaign is running on the machine: nothing sent" ;;
-	255) echo "$(now) a connection broke after ${elapsed} s: the machine cannot be reached, or went away" ;;
 	*) echo "$(now) a connection ended after ${elapsed} s with status ${worst}" ;;
 	esac
 	exit 0

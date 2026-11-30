@@ -146,6 +146,7 @@ Lo strumento che misura è codice anche lui, e sbaglia.
 | P1.7d | L'immagine compilava il motore con un livello di ottimizzazione e dei controlli diversi da quelli dichiarati nei sorgenti | Deciso con l'utente: vale ciò che è scritto nei sorgenti |
 | P1.7e | Un difetto nella funzione che libera il grafo vecchio: dopo un tentativo fallito non ci avrebbe più riprovato | Trovato rileggendo il codice, prima della consegna |
 | P1.10a | **Un totale citato come un ritmo**: nel proporre la soglia sul traffico di rete ho scritto «52 GiB l'ora» e «98», che erano i totali di una campagna di 70 minuti (all'ora: 44,5 e 84,5). La soglia di 40 sembrava avere 12 GiB di margine sotto una connessione sola, e ne aveva 4,5 | Trovato rifacendo il conto per scrivere la guida, prima della misura. La decisione regge (si usano due connessioni); regola 19 |
+| P1.10b | **Uno strumento scritto per un'ora, usato per 24.** Il traffico di rete su connessioni fisse, alla prima connessione rotta, smetteva. In un'ora la rete non era mai caduta; in 24 è caduta due volte, e due volte la misura è stata fatta ripartire | Lo strumento riapre le connessioni finché la campagna dura, e dice quando e per quanto sono mancate. Regola 20 |
 
 ## Che cosa ha mostrato solo l'hardware
 
@@ -201,3 +202,4 @@ Ciò che hanno in comune: sono conti fatti su **meccanismi nostri**, di cui si c
 17. **Una misura deve poter fallire.** Per un caso raro si costruisce un modo di provocarlo e un modo di spegnere il rimedio: se con il rimedio spento il numero non cambia, è la misura che non vede.
 18. **In un confronto si guarda prima il lavoro fatto, poi il risultato.** Se un lato ha lavorato un sesto dell'altro, la differenza non dice nulla, anche quando è quella attesa.
 19. **Un numero si cita con la durata della sua misura.** «52 GiB» in 70 minuti non sono 52 GiB l'ora. Quando da un numero dipende una soglia, il conto si rifà dal file della misura, non dalla memoria.
+20. **Uno strumento per una misura lunga deve sopravvivere a ciò che in una misura lunga succede.** La rete cade, una connessione si chiude, un PC si addormenta. Prima di allungare una misura di 24 volte ci si chiede, per ogni strumento, che cosa fa quando perde il contatto: deve aspettare, dirlo e riprendere, e ciò che è mancato va contato, non nascosto.

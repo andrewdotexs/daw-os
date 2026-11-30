@@ -715,6 +715,8 @@ Le previsioni dicono dove credo poco. Che il giro passi, abbastanza. Che in 24 o
 
 Ho riletto i contatori del motore per un giro 24 volte più lungo (sono a 64 bit, e le liste hanno un tetto). È una lettura, non una prova: un giro di 24 ore si prova solo facendolo.
 
+**Due partenze a vuoto.** Le 24 ore sono ripartite due volte perché la rete di casa è caduta. La macchina continuava a misurare; lo strumento che manda il traffico dal PC, alla prima connessione rotta, usciva. L'avevo scritto per un'ora, e in un'ora la rete non cade. Avevo riletto i contatori del motore per le 24 ore, e non gli strumenti intorno: l'errore è lì. Ora lo strumento riapre le connessioni, dice quando sono mancate e per quanto. Il prezzo è scritto: ogni connessione riaperta interrompe una volta i core live, e il rapporto delle 24 ore avrà quelle interruzioni con il loro nome. Una misura di un giorno su una rete di casa non è una misura senza incidenti: è una misura in cui gli incidenti sono contati.
+
 _In attesa dei risultati._
 
 ### Che cosa viene dopo
