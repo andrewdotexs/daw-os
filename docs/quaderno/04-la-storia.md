@@ -690,12 +690,39 @@ Nel chiedere la terza decisione ho dato due numeri sbagliati: «52 GiB l'ora» p
 
 Le previsioni, scritte prima: tutte e due le ore passano, senza un'interruzione sui core live; il giro a 48 kHz è uno dei quattro valori già visti con un thread solo; il traffico con due connessioni sta tra 65 e 90 GiB l'ora per verso («ci credo poco»: dipende dal PC); la prova d'urto dà cinque casi su cinque.
 
+**L'esito.** Undici previsioni su dodici hanno retto.
+
+| | 48 kHz | 192 kHz |
+| --- | --- | --- |
+| Verdetto | `PASS`, zero xrun | `PASS`, zero xrun |
+| Giro | 369 campioni, 7,69 ms | 1449 campioni, 7,55 ms |
+| Risveglio peggiore | 14,89 µs | 15,53 µs |
+| Margine minimo | 788 µs | 784 µs |
+| Interruzioni non richieste | zero | zero |
+| Uscita presso il controller, cinque letture | 1115–1120 µs | 1100 µs, sempre |
+
+La prova d'urto: cinque casi su cinque. La campagna: `PASS`.
+
+Quella sbagliata è il traffico di rete: avevo scritto tra 65 e 90 GiB l'ora, e sono stati 109 e 111. Due connessioni hanno dato due volte e mezza il traffico di una, non «quasi il doppio». Non so perché, e l'ho scritto come ipotesi, non come spiegazione. È un errore dal lato comodo, ma è un errore: di come il PC divide il lavoro tra le connessioni sapevo meno di quanto la forbice lasciava credere.
+
+Lo strumento che guarda chi chiama i core live ha mostrato, per la prima volta per intero, **che cosa succede quando un motore finisce**: i thread restituiscono la memoria, la traccia si spegne e il kernel riscrive il proprio codice, e mezzo secondo dopo arriva una chiamata di un tipo mai visto, di un thread del kernel che aspetta che nessuno stia più leggendo la traccia. Tutto dopo l'ultimo ciclo: lo spegnimento è rumoroso quanto l'avvio, e come l'avvio sta fuori dalla musica.
+
+### P1.10b: le 24 ore
+
+Nessun file nuovo: gli strumenti sono quelli della prova generale, e la macchina non cambia immagine. Cambia la durata, e con la durata ciò che si può chiedere a chi esegue: il PC che resta sveglio un giorno intero, perché il traffico di rete parte da lì; nessun comando verso la macchina per 24 ore, perché ogni connessione è un'interruzione; e se qualcosa si rompe a metà, i dati si copiano prima di ripartire.
+
+Le previsioni dicono dove credo poco. Che il giro passi, abbastanza. Che in 24 ore non salti nemmeno un microframe sul bus, poco: la stima di P1.8e era uno al giorno. Che in 172 milioni di cicli non compaia un'interruzione di un tipo nuovo, poco: un'ora ne ha 7 milioni. Sono le due cose che questa misura esiste per vedere, e scrivere «zero, ma ci credo poco» è il modo onesto di dire che la previsione è una scommessa.
+
+Ho riletto i contatori del motore per un giro 24 volte più lungo (sono a 64 bit, e le liste hanno un tetto). È una lettura, non una prova: un giro di 24 ore si prova solo facendolo.
+
+**Due partenze a vuoto.** Le 24 ore sono ripartite due volte perché la rete di casa è caduta. La macchina continuava a misurare; lo strumento che manda il traffico dal PC, alla prima connessione rotta, usciva. L'avevo scritto per un'ora, e in un'ora la rete non cade. Avevo riletto i contatori del motore per le 24 ore, e non gli strumenti intorno: l'errore è lì. Ora lo strumento riapre le connessioni, dice quando sono mancate e per quanto. Il prezzo è scritto: ogni connessione riaperta interrompe una volta i core live, e il rapporto delle 24 ore avrà quelle interruzioni con il loro nome. Una misura di un giorno su una rete di casa non è una misura senza incidenti: è una misura in cui gli incidenti sono contati.
+
 _In attesa dei risultati._
 
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| P1.10b | Le 24 ore a 96 kHz |
 | P1.10c | Il rapporto sui criteri 2–6 |
+| P1.11 | La chiusura della fase |
 | P1.11 | La chiusura |

@@ -1,0 +1,240 @@
+watched for 87600 s; events lost by the trace buffer: 0
+functions asked of the live CPUs, and the program that asked (times; seconds since the boot of the first and of the last):
+  __bpf_arch_ibpb | sshd-auth: 10 times, from 313.233596 to 17759.895936
+  flush_tlb_func | dawos-engine: 2 times, from 329.799327 to 86792.338833
+  do_sync_core | dawos-engine: 327 times, from 329.853495 to 329.855705
+  do_flush_tlb_all | kworker/9:2: 1 times, from 16480.574061 to 16480.574061
+  do_flush_tlb_all | kworker/20:0: 2 times, from 29890.807035 to 68803.704646
+  do_flush_tlb_all | kworker/18:1: 1 times, from 42671.819945 to 42671.819945
+  do_flush_tlb_all | kworker/12:0: 1 times, from 55456.972792 to 55456.972792
+  do_flush_tlb_all | kworker/1:4: 1 times, from 82222.316927 to 82222.316927
+  flush_tlb_func | live-2: 2 times, from 86790.861997 to 86790.862052
+  flush_tlb_func | live-3: 2 times, from 86790.862032 to 86790.862055
+  flush_tlb_func | live-1: 1 times, from 86790.862053 to 86790.862053
+  do_sync_core | meter: 327 times, from 86790.967233 to 86790.969123
+  trc_read_check_handler | rcu_tasks_trace: 1 times, from 86791.491630 to 86791.491630
+
+in all, on every live CPU together:
+  trc_read_check_handler: 4
+  do_sync_core: 2616
+  __bpf_arch_ibpb: 40
+  flush_tlb_func: 23
+  do_flush_tlb_all: 24
+
+where in the kernel they came from (each way a program took, at most four, with its times):
+  __bpf_arch_ibpb | sshd-auth, 10 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      bpf_prog_pack_alloc
+      bpf_jit_binary_pack_alloc
+      bpf_int_jit_compile
+      bpf_prog_select_runtime
+      bpf_prepare_filter
+      bpf_prog_create_from_user
+      do_seccomp
+      __do_sys_prctl
+      do_syscall_64
+      entry_SYSCALL_64_after_hwframe
+  flush_tlb_func | dawos-engine, 2 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      flush_tlb_mm_range
+      tlb_finish_mmu
+      exit_mmap
+      mmput
+      do_exit
+      do_group_exit
+      __x64_sys_exit_group
+      x64_sys_call
+      do_syscall_64
+      entry_SYSCALL_64_after_hwframe
+  do_sync_core | dawos-engine, 255 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      smp_text_poke_batch_finish
+      __static_call_transform
+      arch_static_call_transform
+      __static_call_update
+      tracepoint_add_func
+      tracepoint_probe_register
+      __ftrace_event_enable_disable
+      event_enable_write
+      vfs_write
+      ksys_write
+      do_syscall_64
+      entry_SYSCALL_64_after_hwframe
+  do_sync_core | dawos-engine, 72 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      smp_text_poke_batch_finish
+      arch_jump_label_transform_apply
+      static_key_enable_cpuslocked
+      static_key_enable
+      tracepoint_add_func
+      tracepoint_probe_register
+      __ftrace_event_enable_disable
+      event_enable_write
+      vfs_write
+      ksys_write
+      do_syscall_64
+      entry_SYSCALL_64_after_hwframe
+  do_flush_tlb_all | kworker/9:2, 1 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      flush_tlb_kernel_range
+      __purge_vmap_area_lazy
+      drain_vmap_area_work
+      process_one_work
+      worker_thread
+      kthread
+      ret_from_fork
+      ret_from_fork_asm
+  do_flush_tlb_all | kworker/20:0, 2 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      flush_tlb_kernel_range
+      __purge_vmap_area_lazy
+      drain_vmap_area_work
+      process_one_work
+      worker_thread
+      kthread
+      ret_from_fork
+      ret_from_fork_asm
+  do_flush_tlb_all | kworker/18:1, 1 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      flush_tlb_kernel_range
+      __purge_vmap_area_lazy
+      drain_vmap_area_work
+      process_one_work
+      worker_thread
+      kthread
+      ret_from_fork
+      ret_from_fork_asm
+  do_flush_tlb_all | kworker/12:0, 1 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      flush_tlb_kernel_range
+      __purge_vmap_area_lazy
+      drain_vmap_area_work
+      process_one_work
+      worker_thread
+      kthread
+      ret_from_fork
+      ret_from_fork_asm
+  do_flush_tlb_all | kworker/1:4, 1 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      flush_tlb_kernel_range
+      __purge_vmap_area_lazy
+      drain_vmap_area_work
+      process_one_work
+      worker_thread
+      kthread
+      ret_from_fork
+      ret_from_fork_asm
+  flush_tlb_func | live-2, 1 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      flush_tlb_mm_range
+      tlb_finish_mmu
+      vms_clear_ptes
+      vms_complete_munmap_vmas
+      do_vmi_align_munmap
+      do_vmi_munmap
+      __vm_munmap
+      __x64_sys_munmap
+      do_syscall_64
+      entry_SYSCALL_64_after_hwframe
+  flush_tlb_func | live-2, 1 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      flush_tlb_mm_range
+      tlb_finish_mmu
+      do_madvise
+      __x64_sys_madvise
+      do_syscall_64
+      entry_SYSCALL_64_after_hwframe
+  flush_tlb_func | live-3, 1 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      flush_tlb_mm_range
+      tlb_finish_mmu
+      vms_clear_ptes
+      vms_complete_munmap_vmas
+      do_vmi_align_munmap
+      do_vmi_munmap
+      __vm_munmap
+      __x64_sys_munmap
+      do_syscall_64
+      entry_SYSCALL_64_after_hwframe
+  flush_tlb_func | live-3, 1 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      flush_tlb_mm_range
+      tlb_finish_mmu
+      do_madvise
+      __x64_sys_madvise
+      do_syscall_64
+      entry_SYSCALL_64_after_hwframe
+  flush_tlb_func | live-1, 1 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      flush_tlb_mm_range
+      tlb_finish_mmu
+      vms_clear_ptes
+      vms_complete_munmap_vmas
+      do_vmi_align_munmap
+      do_vmi_munmap
+      __vm_munmap
+      __x64_sys_munmap
+      do_syscall_64
+      entry_SYSCALL_64_after_hwframe
+  do_sync_core | meter, 72 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      smp_text_poke_batch_finish
+      arch_jump_label_transform_apply
+      static_key_disable_cpuslocked
+      static_key_disable
+      tracepoint_probe_unregister
+      trace_event_reg
+      __ftrace_event_enable_disable
+      __ftrace_set_clr_event_nolock
+      event_trace_del_tracer
+      __remove_instance
+      instance_rmdir
+      tracefs_syscall_rmdir
+      vfs_rmdir
+      do_rmdir
+  do_sync_core | meter, 255 times:
+      smp_call_function_many_cond
+      on_each_cpu_cond_mask
+      smp_text_poke_batch_finish
+      __static_call_transform
+      arch_static_call_transform
+      __static_call_update
+      tracepoint_probe_unregister
+      trace_event_reg
+      __ftrace_event_enable_disable
+      __ftrace_set_clr_event_nolock
+      event_trace_del_tracer
+      __remove_instance
+      instance_rmdir
+      tracefs_syscall_rmdir
+      vfs_rmdir
+      do_rmdir
+  trc_read_check_handler | rcu_tasks_trace, 1 times:
+      __smp_call_single_queue
+      generic_exec_single
+      smp_call_function_single
+      trc_wait_for_one_reader.part.0
+      check_all_holdout_tasks_trace
+      rcu_tasks_wait_gp
+      rcu_tasks_one_gp
+      rcu_tasks_kthread
+      kthread
+      ret_from_fork
+      ret_from_fork_asm
+
+finished_utc: 2026-12-01T13:39:45Z
