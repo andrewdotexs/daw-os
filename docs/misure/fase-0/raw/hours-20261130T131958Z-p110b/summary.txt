@@ -1,0 +1,234 @@
+
+== loaded: 96000 Hz, four live threads, 60 % busy, 86400 s after 60 s of warm-up ==
+from 2026-11-30T13:20:07Z to 2026-12-01T13:21:09Z; uptime_s at the end: 86791
+campaign: running at the start, running at the end
+iso_asap: Y
+smi_count: 389 before, 389 after
+case_verdict: PASS
+bus_output_with_the_controller: at the start half 1110 us (least 1090, most 1127, 1999 transfers in two seconds); at the end half 1105 us (least 1082, most 1122, 1998 transfers in two seconds)
+bus_output_later_by: -5 us from the start to the end, 0 microframes (shown, not judged)
+bus_output_with_the_controller_hour_by_hour (half, us): 3620s=1110 7220s=1110 10820s=1110 14420s=1110 18020s=1105 21620s=1105 25220s=1110 28820s=1110 32420s=1110 36020s=1110 39620s=1110 43220s=1110 46820s=1105 50420s=1105 54020s=1105 57620s=1105 61220s=1100 64820s=1105 68420s=1105 72020s=1105 75620s=1105 79220s=1100 82820s=1105 
+syscall_dispatch: on (every thread of the cycle tried it at its start)
+syscalls_stopped_in_compute: 0
+card_xruns: 0 (0 of them in the warm-up)
+card_recoveries: 0 (longest 0.00 ms)
+card_short_writes: 0 (0 of them in the warm-up)
+card_start_top_ups: 0 (0 frames let go at a start, where the output was still full of the first silence: played as silence, 0 frames of it written, 0 not given back)
+card_first_start_1: at 1.249 ms; 192 frames ready, 384 to play; 192 of 192 written, 0 let go, 0 of silence before
+card_first_start_2: at 3.248 ms; 192 frames ready, 384 to play; 192 of 192 written, 0 let go, 0 of silence before
+card_first_start_3: at 5.247 ms; 192 frames ready, 384 to play; 192 of 192 written, 0 let go, 0 of silence before
+card_first_start_4: at 7.246 ms; 192 frames ready, 384 to play; 192 of 192 written, 0 let go, 0 of silence before
+card_followers: 129691344 cycles after a tick of the card, 0 of them with periods gone by, 0 wake-ups with no cycle; timers of the card opened 3, refused 0
+count_on_input_5: way round 728 samples (7.583 ms), found at 0.008 s; at the end 728 samples (7.583 ms)
+count_slips_on_input_5: 0 (largest 0 samples); in the warm-up 0 (largest 0)
+count_samples_on_input_5: 8300245032 in place, 0 out of place
+slips_on_input_3: 0 (largest 0.00 samples); in the warm-up 0 (largest 0.00)
+record_of_every_cycle: 172921788 cycles read, 0 dropped (rings of 4096 records, the fullest held 12)
+record, slot 0: 43200447 cycles after the warm-up, 30000 in it (0 without a card); microseconds:
+  period, off the nominal       0.00      3.06      1.50     16.75     21.50     23.75   1015.46
+  wake-up                       2.42      3.87      3.75      8.75      9.25     13.75     18.54
+  input and patch               1.70      2.22      2.25      3.25      3.25      3.50     11.58
+  nodes                      1201.98   1202.47   1203.44   1203.44   1203.44   1203.44   1203.44
+  output                        0.67      1.04      1.00      1.75      1.75      2.00      6.04
+  compute, whole             1204.79   1205.72   1210.00   1210.00   1210.00   1210.00   1218.47
+  wake_up_bands: under 5 us 40491008, 5 to 10 2695530, 10 to 20 13720, 20 to 50 0, 50 and over 0
+  least_margin_us: 781.53
+  card_frames_at_the_wake_up: ready 192 to 288, to play 288 to 384
+  periods_gone_by: 0; cycles cut by the budget: 0; cycles without the patch: 0; system calls stopped in the compute phase: 0; worst wake-up of the warm-up: 11.20 us
+record, slot 1: 43200447 cycles after the warm-up, 30000 in it (0 without a card); microseconds:
+  period, off the nominal       0.00      3.06      1.50     16.75     21.50     23.75   1015.46
+  wake-up                       3.44      4.29      4.25      8.75      9.25     13.75     18.68
+  input and patch               0.03      0.08      0.25      0.50      0.50      0.50      1.09
+  nodes                      1202.00   1202.43   1205.74   1205.74   1205.74   1205.74   1205.74
+  output                        0.01      0.01      0.25      0.25      0.25      0.25      0.72
+  compute, whole             1202.07   1202.52   1205.82   1205.82   1205.82   1205.82   1205.82
+  wake_up_bands: under 5 us 40442124, 5 to 10 2744012, 10 to 20 14122, 20 to 50 0, 50 and over 0
+  least_margin_us: 794.18
+  card_frames_at_the_wake_up: ready 0 to 0, to play 0 to 0
+  periods_gone_by: 0; cycles cut by the budget: 0; cycles without the patch: 0; system calls stopped in the compute phase: 0; worst wake-up of the warm-up: 11.34 us
+record, slot 2: 43200447 cycles after the warm-up, 30000 in it (0 without a card); microseconds:
+  period, off the nominal       0.00      3.06      1.50     16.75     21.50     23.75   1015.46
+  wake-up                       2.72      3.95      3.75      8.75      9.25     13.75     18.67
+  input and patch               0.03      0.14      0.25      0.50      0.50      0.50      2.84
+  nodes                      1201.99   1202.45   1203.96   1203.96   1203.96   1203.96   1203.96
+  output                        0.01      0.01      0.25      0.25      0.25      0.25      0.99
+  compute, whole             1202.14   1202.61   1205.41   1205.41   1205.41   1205.41   1205.41
+  wake_up_bands: under 5 us 40477635, 5 to 10 2708637, 10 to 20 13986, 20 to 50 0, 50 and over 0
+  least_margin_us: 794.59
+  card_frames_at_the_wake_up: ready 0 to 0, to play 0 to 0
+  periods_gone_by: 0; cycles cut by the budget: 0; cycles without the patch: 0; system calls stopped in the compute phase: 0; worst wake-up of the warm-up: 11.25 us
+record, slot 3: 43200447 cycles after the warm-up, 30000 in it (0 without a card); microseconds:
+  period, off the nominal       0.00      3.06      1.50     16.75     21.50     23.75   1015.46
+  wake-up                       3.13      3.97      3.75      8.75      9.25     13.75     18.57
+  input and patch               0.03      0.14      0.25      0.50      0.50      0.50      2.72
+  nodes                      1202.02   1202.52   1204.80   1204.80   1204.80   1204.80   1204.80
+  output                        0.01      0.01      0.25      0.25      0.25      0.25      0.73
+  compute, whole             1202.12   1202.67   1205.40   1205.40   1205.40   1205.40   1205.40
+  wake_up_bands: under 5 us 40477495, 5 to 10 2708772, 10 to 20 13991, 20 to 50 0, 50 and over 0
+  least_margin_us: 794.60
+  card_frames_at_the_wake_up: ready 0 to 0, to play 0 to 0
+  periods_gone_by: 0; cycles cut by the budget: 0; cycles without the patch: 0; system calls stopped in the compute phase: 0; worst wake-up of the warm-up: 11.24 us
+record, the 4 threads together: 43200447 cycles after the warm-up that all of them took; microseconds:
+  first awake to last           0.01      0.42      0.50      1.00      1.00      1.50      4.21
+cycles_to_look_at: 756 after the warm-up (756 began behind, the period was due before the cycle before ended); 0 in it (none)
+card_told_late_by_hour: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 (from the first period, the warm-up too; the last hour may be a part of one)
+audio: PASS (no xrun; the tone is on input 3; the count comes back on input 5 after 728 samples)
+compute: PASS (no system call in the compute phase)
+  slot 0 cycle 298986 at 597.966 s: began behind, the period was due before the cycle before ended, 999.87 us after the period before (0.50 periods); periods gone by 0
+      it: began, without a sleep, 209.45 us after the period was due; input 2.03, nodes 1202.43 (50 of them), output 0.90 us; ended 794.65 us before the instant it had to end by; card: 192 frames ready, 384 to play
+      the one before: woke 3.75 us after the period was due; input 2.21, nodes 1202.36 (50 of them), output 0.88 us; ended 794.55 us before the instant it had to end by; card: 288 frames ready, 288 to play
+  slot 1 cycle 298986 at 597.966 s: began behind, the period was due before the cycle before ended, 999.87 us after the period before (0.50 periods); periods gone by 0
+      it: began, without a sleep, 209.48 us after the period was due; input 0.11, nodes 1202.43 (50 of them), output 0.01 us; ended 797.45 us before the instant it had to end by; card: 0 frames ready, 0 to play
+      the one before: woke 3.93 us after the period was due; input 0.10, nodes 1202.41 (50 of them), output 0.02 us; ended 797.47 us before the instant it had to end by; card: 0 frames ready, 0 to play
+  slot 3 cycle 298986 at 597.966 s: began behind, the period was due before the cycle before ended, 999.87 us after the period before (0.50 periods); periods gone by 0
+      it: began, without a sleep, 209.49 us after the period was due; input 0.13, nodes 1202.43 (50 of them), output 0.01 us; ended 797.43 us before the instant it had to end by; card: 0 frames ready, 0 to play
+      the one before: woke 3.82 us after the period was due; input 0.19, nodes 1202.40 (50 of them), output 0.04 us; ended 797.37 us before the instant it had to end by; card: 0 frames ready, 0 to play
+  slot 2 cycle 298986 at 597.966 s: began behind, the period was due before the cycle before ended, 999.87 us after the period before (0.50 periods); periods gone by 0
+      it: began, without a sleep, 209.49 us after the period was due; input 0.16, nodes 1202.32 (50 of them), output 0.01 us; ended 797.51 us before the instant it had to end by; card: 0 frames ready, 0 to play
+      the one before: woke 3.81 us after the period was due; input 0.17, nodes 1202.33 (50 of them), output 0.12 us; ended 797.38 us before the instant it had to end by; card: 0 frames ready, 0 to play
+  slot 0 cycle 552082 at 1104.153 s: began behind, the period was due before the cycle before ended, 1010.42 us after the period before (0.51 periods); periods gone by 0
+      it: began, without a sleep, 198.91 us after the period was due; input 2.10, nodes 1202.49 (50 of them), output 0.80 us; ended 794.61 us before the instant it had to end by; card: 192 frames ready, 384 to play
+      the one before: woke 3.67 us after the period was due; input 2.23, nodes 1202.33 (50 of them), output 0.98 us; ended 794.46 us before the instant it had to end by; card: 287 frames ready, 289 to play
+  slot 1 cycle 552082 at 1104.153 s: began behind, the period was due before the cycle before ended, 1010.42 us after the period before (0.51 periods); periods gone by 0
+      it: began, without a sleep, 198.93 us after the period was due; input 0.21, nodes 1202.37 (50 of them), output 0.01 us; ended 797.41 us before the instant it had to end by; card: 0 frames ready, 0 to play
+      the one before: woke 3.99 us after the period was due; input 0.06, nodes 1202.46 (50 of them), output 0.01 us; ended 797.47 us before the instant it had to end by; card: 0 frames ready, 0 to play
+--
+  slot 0 cycle 30001 at 60.002 s (the first that took so long): in user space 3.50 us after the period was due
+       -793.48  the thread                    enters the kernel: poll
+       -792.79  the thread                    the CPU goes to nobody (the CPU rests); the one before is left asleep
+--
+  slot 2 cycle 30001 at 60.002 s (the first that took so long): in user space 3.54 us after the period was due
+       -796.43  the thread                    enters the kernel: poll
+       -795.64  the thread                    the CPU goes to nobody (the CPU rests); the one before is left asleep
+--
+  slot 3 cycle 30001 at 60.002 s (the first that took so long): in user space 3.56 us after the period was due
+       -796.41  the thread                    enters the kernel: poll
+       -795.60  the thread                    the CPU goes to nobody (the CPU rests); the one before is left asleep
+--
+  slot 1 cycle 30001 at 60.002 s (the first that took so long): in user space 3.96 us after the period was due
+       -796.13  the thread                    enters the kernel: poll
+       -795.54  the thread                    the CPU goes to nobody (the CPU rests); the one before is left asleep
+--
+  slot 1 cycle 30443 at 60.886 s (the first that took so long): in user space 5.06 us after the period was due
+kernel_entries: CPUs 4 5 6 7 traced; 1124051332 records read, 1124051332 of them of the events asked for; pages with records lost before them: 0; pages not understood: 0; events outside the cycles: 184; cycles out of order: 0
+kernel_entries_events_this_kernel_has_not: none
+kernel_entries_in_compute: 0 system calls, 32 entries not asked for, in 172801784 cycles after the warm-up
+kernel_entries, system calls for each cycle; cycles with:
+                                none       one       two     three      more
+  slot 0, compute           43200446         0         0         0         0
+  slot 0, delivery                 0  43200446         0         0         0
+  slot 0, wait                   189  43200257         0         0         0
+  slot 1, compute           43200446         0         0         0         0
+  slot 1, delivery          43200446         0         0         0         0
+  slot 1, wait                     0         0  43200446         0         0
+  slot 2, compute           43200446         0         0         0         0
+  slot 2, delivery          43200446         0         0         0         0
+  slot 2, wait                     0         0  43200446         0         0
+  slot 3, compute           43200446         0         0         0         0
+  slot 3, delivery          43200446         0         0         0         0
+  slot 3, wait                     0         0  43200446         0         0
+kernel_entries, system calls, by phase (the total, and slot by slot in brackets):
+  compute:  none
+  delivery: ioctl 43200446 [43200446 0 0 0]
+  wait:     poll 172801028 [43200257 43200257 43200257 43200257]
+  wake-up:  read 129601338 [0 43200446 43200446 43200446]; poll 567 [0 189 189 189]
+kernel_entries, entries not asked for, by phase (the total, and slot by slot in brackets):
+  compute:  function call interrupt 32 [8 8 8 8]
+  delivery: function call interrupt 1 [1 0 0 0]
+  wait:     function call interrupt 19 [4 5 5 5]
+  wake-up:  none
+kernel_entries, what the kernel did there, by phase (the total, and slot by slot in brackets):
+  compute:  called from another CPU: __bpf_arch_ibpb 20 [5 5 5 5]; called from another CPU: do_flush_tlb_all 12 [3 3 3 3]
+  delivery: called from another CPU: __bpf_arch_ibpb 1 [1 0 0 0]
+  wait:     wait for a lock of the kernel 25347 [21 8260 8275 8791]; called from another CPU: do_flush_tlb_all 12 [3 3 3 3]; called from another CPU: __bpf_arch_ibpb 7 [1 2 2 2]
+  wake-up:  wait for a lock of the kernel 43205829 [43189389 3776 4226 8438]
+kernel_entries, in the compute phase by kind, the first 8 of each (64 in all):
+  function call interrupt: 32
+    slot 0 cycle 8075227 at 16150.312 s: 86.73 us after the wake-up
+    slot 1 cycle 8075227 at 16150.312 s: 86.19 us after the wake-up
+    slot 2 cycle 8075227 at 16150.312 s: 86.66 us after the wake-up
+    slot 3 cycle 8075227 at 16150.312 s: 86.70 us after the wake-up
+    slot 0 cycle 8075813 at 16151.484 s: 152.51 us after the wake-up
+    slot 1 cycle 8075813 at 16151.484 s: 152.30 us after the wake-up
+    slot 2 cycle 8075813 at 16151.484 s: 152.30 us after the wake-up
+    slot 3 cycle 8075813 at 16151.484 s: 152.33 us after the wake-up
+  called from another CPU: __bpf_arch_ibpb: 20
+    slot 0 cycle 8075813 at 16151.484 s: 152.60 us after the wake-up
+    slot 1 cycle 8075813 at 16151.484 s: 152.40 us after the wake-up
+    slot 2 cycle 8075813 at 16151.484 s: 152.42 us after the wake-up
+    slot 3 cycle 8075813 at 16151.484 s: 152.49 us after the wake-up
+    slot 0 cycle 8082062 at 16163.982 s: 240.35 us after the wake-up
+    slot 1 cycle 8082062 at 16163.982 s: 240.16 us after the wake-up
+    slot 2 cycle 8082062 at 16163.982 s: 240.18 us after the wake-up
+    slot 3 cycle 8082062 at 16163.982 s: 240.14 us after the wake-up
+  called from another CPU: do_flush_tlb_all: 12
+    slot 0 cycle 8075227 at 16150.312 s: 86.86 us after the wake-up
+    slot 1 cycle 8075227 at 16150.312 s: 86.38 us after the wake-up
+    slot 2 cycle 8075227 at 16150.312 s: 86.78 us after the wake-up
+    slot 3 cycle 8075227 at 16150.312 s: 86.88 us after the wake-up
+    slot 0 cycle 14780358 at 29560.420 s: 1062.96 us after the wake-up
+    slot 1 cycle 14780358 at 29560.420 s: 1062.73 us after the wake-up
+    slot 2 cycle 14780358 at 29560.420 s: 1062.86 us after the wake-up
+    slot 3 cycle 14780358 at 29560.420 s: 1063.00 us after the wake-up
+kernel_entries, the longest step between two readings of the clock in the nodes of each cycle (172801784 cycles); microseconds:
+                               least      mean      half       99%     99.9%    99.99%      most
+  longest step                  0.03      0.36      0.50      0.75      0.75      1.00      2.06
+  steps_of_a_microsecond_and_more: 30 with an entry into the kernel in them, 51 with none
+    called from another CPU: __bpf_arch_ibpb: 18, the longest 1.78 us
+    called from another CPU: do_flush_tlb_all: 12, the longest 2.06 us
+  with no entry                 1.00      1.11      1.25      1.44      1.44      1.44      1.44
+    slot 2 cycle 24302035 at 48603.592 s: 1.44 us
+    slot 0 cycle 24302035 at 48603.592 s: 1.43 us
+    slot 1 cycle 15320681 at 30641.055 s: 1.38 us
+    slot 0 cycle 35136844 at 70272.982 s: 1.35 us
+kernel_entries, the wake-up of slot 0 (CPU 4), 43200257 of them; microseconds from the instant the period was due:
+  and 189 cycles that began behind, with no sleep before them: not wake-ups
+                               least      mean      half       99%     99.9%    99.99%      most
+  to the first interrupt           -         -         -         -         -         -         -
+  to the thread on the CPU      0.96      1.29      1.25      2.50      2.75      2.75      8.01
+  from there to user space      0.86      2.58      2.50      6.50      6.75     11.25     15.97
+  off the CPU and on again         -         -         -         -         -         -         -
+  waiting for a lock            0.56      1.40      1.25      4.75      5.00      9.75     14.40
+  given_the_cpu: never left it 0, once 43200257, twice 0, three times or more 0; lost it again blocked in the kernel: 0; found a lock of the kernel taken: in 43189388 wake-ups
+  wake-ups of under 5 us: 40491007; the CPU was held by: nobody 40491007; before user space: wait for a lock of the kernel 40480141
+  wake-ups of 5 to 10 us: 2695530; the CPU was held by: nobody 2695530; before user space: wait for a lock of the kernel 2695528
+  wake-ups of 10 to 20 us: 13720; the CPU was held by: nobody 13720; before user space: wait for a lock of the kernel 13720
+kernel_entries, the wake-up of slot 1 (CPU 5), 43200257 of them; microseconds from the instant the period was due:
+  and 189 cycles that began behind, with no sleep before them: not wake-ups
+                               least      mean      half       99%     99.9%    99.99%      most
+  to the first interrupt           -         -         -         -         -         -         -
+  to the thread on the CPU      2.41      3.03      3.00      6.50      6.75     11.25     15.70
+  from there to user space      0.85      1.26      1.25      2.75      3.00      3.75      9.81
+  off the CPU and on again         -         -         -         -         -         -         -
+  waiting for a lock            0.57      2.64      3.25      5.25      5.75      5.92      5.92
+  given_the_cpu: never left it 0, once 43200257, twice 0, three times or more 0; lost it again blocked in the kernel: 0; found a lock of the kernel taken: in 3776 wake-ups
+  wake-ups of under 5 us: 40442123; the CPU was held by: nobody 40442123; before user space: read 40442123, wait for a lock of the kernel 1
+  wake-ups of 5 to 10 us: 2744012; the CPU was held by: nobody 2744012; before user space: read 2744012, wait for a lock of the kernel 1465
+  wake-ups of 10 to 20 us: 14122; the CPU was held by: nobody 14122; before user space: read 14122, wait for a lock of the kernel 2310
+kernel_entries, the wake-up of slot 2 (CPU 6), 43200257 of them; microseconds from the instant the period was due:
+  and 189 cycles that began behind, with no sleep before them: not wake-ups
+                               least      mean      half       99%     99.9%    99.99%      most
+  to the first interrupt           -         -         -         -         -         -         -
+  to the thread on the CPU      1.53      1.93      2.00      4.00      4.25      6.75     13.08
+  from there to user space      1.00      2.02      2.00      5.00      5.50     10.00     13.16
+  off the CPU and on again         -         -         -         -         -         -         -
+  waiting for a lock            0.59      2.47      3.00      5.00      5.50      6.11      6.11
+  given_the_cpu: never left it 0, once 43200257, twice 0, three times or more 0; lost it again blocked in the kernel: 0; found a lock of the kernel taken: in 4226 wake-ups
+  wake-ups of under 5 us: 40477634; the CPU was held by: nobody 40477634; before user space: read 40477634
+  wake-ups of 5 to 10 us: 2708637; the CPU was held by: nobody 2708637; before user space: read 2708637, wait for a lock of the kernel 1879
+  wake-ups of 10 to 20 us: 13986; the CPU was held by: nobody 13986; before user space: read 13986, wait for a lock of the kernel 2347
+kernel_entries, the wake-up of slot 3 (CPU 7), 43200257 of them; microseconds from the instant the period was due:
+  and 189 cycles that began behind, with no sleep before them: not wake-ups
+                               least      mean      half       99%     99.9%    99.99%      most
+  to the first interrupt           -         -         -         -         -         -         -
+  to the thread on the CPU      1.99      2.45      2.50      5.00      5.50      9.50     14.39
+  from there to user space      0.97      1.52      1.50      4.00      4.25      8.25     11.74
+  off the CPU and on again         -         -         -         -         -         -         -
+  waiting for a lock            0.50      1.76      1.00      5.00      5.50      5.72      5.72
+  given_the_cpu: never left it 0, once 43200257, twice 0, three times or more 0; lost it again blocked in the kernel: 0; found a lock of the kernel taken: in 8438 wake-ups
+  wake-ups of under 5 us: 40477494; the CPU was held by: nobody 40477494; before user space: read 40477494, wait for a lock of the kernel 15
+  wake-ups of 5 to 10 us: 2708772; the CPU was held by: nobody 2708772; before user space: read 2708772, wait for a lock of the kernel 5898
+  wake-ups of 10 to 20 us: 13991; the CPU was held by: nobody 13991; before user space: read 13991, wait for a lock of the kernel 2525
+
+verdict: PASS (1 of 1 cases)
+finished_utc: 2026-12-01T13:21:09Z
