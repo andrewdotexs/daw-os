@@ -748,9 +748,31 @@ Altre due previsioni sbagliate, piccole: i cicli «cominciati in ritardo» sono 
 
 La Fase 1 ha ora tutti i suoi criteri misurati, dall'1 all'8. Resta il nono: scriverlo.
 
+### P1.11: la chiusura, e la Fase 1 a conti fatti
+
+L'ultimo passo non misura nulla: scrive. Il [rapporto della fase](../misure/fase-1/rapporto.md) dice in un posto solo che cosa è vero alla fine, per chi non ha letto le guide dei passi.
+
+La domanda della fase era una: **la piattaforma della Fase 0 regge un motore audio vero?** La risposta, con i numeri:
+
+| | |
+| --- | --- |
+| 24 ore sulla scheda, sotto carico | nessun xrun, nessun campione fuori posto su 8,3 miliardi |
+| Latenza di andata e ritorno, per il cavo | da 7,8 a 9,1 ms secondo la frequenza; il limite è 10 |
+| Risveglio peggiore | 18,7 µs; il limite è 50, l'obiettivo 20 |
+| Margine minimo del calcolo, al 60 % di carico | 781 µs su 2000 |
+| Chiamate di sistema nel calcolo | zero, e il motore le ferma se capitano |
+| Il grafo su quattro processori | 3,56 volte più svelto che su uno |
+
+Tre cose la fase le ha trovate senza cercarle, e valgono più dei numeri.
+
+- **Le strade lunghe non servivano.** Il progetto aveva messo in conto un driver audio proprio e una serie di patch al kernel. Tutte e due le domande sono state chiuse con «no», e non per stanchezza: ogni volta la misura ha mostrato che il problema stava altrove (nel controller USB; nei nostri strumenti e nel nostro programma), e che il rimedio era di una riga.
+- **Lo strumento di misura è parte della macchina.** Una connessione, una traccia, un programma di carico che apre e chiude una cosa: ognuno arrivava ai processori riservati. Metà del lavoro sul «kernel» è stato togliere il disturbo che facevamo noi.
+- **Le previsioni sbagliate hanno fatto strada quanto quelle giuste.** Il capitolo 5 ne conta decine. Quasi ogni scoperta della fase è cominciata da un numero scritto prima e smentito dopo.
+
+Che cosa la fase non dice è scritto nel rapporto, sezione 10: una macchina sola, un'interfaccia sola, un giorno solo, un carico finto. La Fase 2 comincia da lì.
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| P1.11 | La chiusura della fase: il rapporto, gli ADR, i punti aperti per la Fase 2 |
-| P1.11 | La chiusura |
+| Fase 2 | Il piano è da scrivere, con l'utente. Parte da ciò che il rapporto elenca come aperto e come non misurato |

@@ -1,6 +1,6 @@
 # ADR 0021 — Core live senza kernel
 
-- **Stato**: accettata dall'utente il 19 novembre 2026, con tre integrazioni proposte dall'architetto e accolte lo stesso giorno (punti 3, 4 e 6). È un principio di progetto per la Fase 1: nell'immagine non c'è ancora nulla che lo realizzi. Precisata il 21 novembre 2026 all'apertura della Fase 1: chi sveglia i thread e la regola sulle chiamate di sistema (in fondo)
+- **Stato**: accettata dall'utente il 19 novembre 2026, con tre integrazioni proposte dall'architetto e accolte lo stesso giorno (punti 3, 4 e 6). È un principio di progetto per la Fase 1: nell'immagine non c'è ancora nulla che lo realizzi. Precisata il 21 novembre 2026 all'apertura della Fase 1: chi sveglia i thread e la regola sulle chiamate di sistema (in fondo). **Esito della Fase 1** (1° dicembre 2026): il principio è realizzato in `dawos-engine` e misurato. In 24 ore sotto carico, 172,8 milioni di cicli su quattro core live: nessuna chiamata di sistema nel calcolo, una o due nell'attesa, e 32 ingressi non richiesti, tutti con un nome ([rapporto](../misure/fase-1/rapporto.md), sezioni 4 e 8)
 - **Data**: 19 novembre 2026
 - **Origine**: documento di progetto, **ADR-038** (nel repository la numerazione è un'altra: vedi la [tabella di corrispondenza](README.md)), scheda «Strato 1 — Kernel», sezione «Riscrivere o no: firmware, kernel e driver»; nota dell'utente del 19 novembre 2026; risultati della campagna [P0.7](../fasi/fase-0/P0.7-campagna-di-misura.md)
 
