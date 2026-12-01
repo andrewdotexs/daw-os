@@ -47,6 +47,9 @@ Ciò che era stato scritto come attesa, e ciò che è stato misurato sul 285K.
 | P1.8a | Con un periodo del driver otto volte più corto il giro si accorcia tra 0,9 e 1,75 ms (tra 0,75 e 1,5 con quattro) | Con quattro: 0,5 ms. Con otto il flusso si rompe: il bus porta due pacchetti su tre | Avevo supposto che un campione aspettasse un trasferimento in entrata e uno in uscita. L'uscita insegue l'ingresso, e la distanza tra i due si decide all'avvio: la durata del trasferimento non entra nel conto in proporzione |
 | P1.7g | Il giro del conteggio a 96 kHz è 1914 campioni | 1912 nella prima ora, 1914 nella seconda | Il conto era giusto; sbagliato era crederlo una costante. Si sposta di un paio di campioni da un avvio dei flussi all'altro, e io avevo già registrato i 1912 come previsione smentita |
 | P1.10a | Con due connessioni fisse, tra 65 e 90 GiB l'ora per verso («quasi il doppio di una») | 109 e 111 GiB l'ora: due volte e mezza | Non si sa. Ipotesi: con una connessione il limite era un solo processo del PC che cifra e decifra insieme |
+| P1.10b | Zero ingressi non richiesti nel calcolo in 24 ore («ci credo poco») | 32, in otto momenti: cinque connessioni SSH dopo la caduta della rete, tre pulizie della memoria del kernel | Le connessioni si sapevano. Le pulizie succedono sei volte al giorno: in un'ora non si vedono |
+| P1.10b | Tra 900 e 1200 cicli «cominciati in ritardo» in 24 ore (40–48 l'ora) | 756 (31,5 l'ora) | Non si sa. Ipotesi: la differenza tra i due orologi cambia con la temperatura |
+| P1.10b | Traffico tra 100 e 115 GiB l'ora per verso | 93 e 95 | In parte i quaranta minuti senza rete; il resto non si sa |
 
 ![Per sedici stime, il rapporto tra misurato e previsto su una scala logaritmica da un decimo a dieci](img/stime.svg)
 
@@ -178,6 +181,7 @@ Per giustizia, e perché dicono dove le stime sono affidabili.
 - **Il silenzio restituito all'avvio** (P1.8g): provocando l'avvio in cui il primo periodo non entra, il giro è quello degli avvii normali, e a rimedio spento un periodo più corto. Tutte le previsioni scritte, al campione, a quattro frequenze; quella di 44,1 kHz reggeva solo con la regola corretta sulla carta il giorno stesso.
 - **Nessuna interruzione sui core live** (P1.9b): tolte le tre cause trovate in P1.9a, un'ora sotto carico senza un ingresso non richiesto, in nessuna fase. Era la previsione più netta scritta fino a lì; reggeva perché ogni causa aveva già un nome e un rimedio provato a parte.
 - **La prova generale della campagna** (P1.10a): undici previsioni su dodici, e tra queste due mai misurate prima (il giro a 48 kHz con quattro thread, il bus a 192 kHz). Reggevano perché ognuna veniva da una misura vicina: stessa forma, stessa patch, un parametro solo cambiato.
+- **Le 24 ore** (P1.10b): verdetto, giro, margine, risveglio (18,68 µs contro «sotto i 30»), bus. E una previsione retta su cui avevo scritto «ci credo poco»: nessun microframe saltato. Una stima pessimista scritta come tale non è un errore; lo sarebbe stata se l'avessi data per certa.
 
 Ciò che hanno in comune: sono conti fatti su **meccanismi nostri**, di cui si conosce ogni passaggio. Le stime sbagliate riguardano quasi tutte ciò che fanno il processore, il driver, il firmware e l'interfaccia.
 
@@ -203,3 +207,4 @@ Ciò che hanno in comune: sono conti fatti su **meccanismi nostri**, di cui si c
 18. **In un confronto si guarda prima il lavoro fatto, poi il risultato.** Se un lato ha lavorato un sesto dell'altro, la differenza non dice nulla, anche quando è quella attesa.
 19. **Un numero si cita con la durata della sua misura.** «52 GiB» in 70 minuti non sono 52 GiB l'ora. Quando da un numero dipende una soglia, il conto si rifà dal file della misura, non dalla memoria.
 20. **Uno strumento per una misura lunga deve sopravvivere a ciò che in una misura lunga succede.** La rete cade, una connessione si chiude, un PC si addormenta. Prima di allungare una misura di 24 volte ci si chiede, per ogni strumento, che cosa fa quando perde il contatto: deve aspettare, dirlo e riprendere, e ciò che è mancato va contato, non nascosto.
+21. **Ciò che succede sei volte al giorno, in un'ora non esiste.** Uno «zero» misurato vale per la durata della misura. Quando una decisione poggia su uno zero, si scrive quanto è durata la misura che l'ha dato, e che cosa si fa se in una più lunga lo zero non regge.

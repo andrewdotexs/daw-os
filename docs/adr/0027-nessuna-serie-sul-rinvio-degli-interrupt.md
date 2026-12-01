@@ -55,3 +55,12 @@ La domanda Q-13 è chiusa con «no». Il criterio 8 della fase chiede, per Q-13,
 - Se in una campagna, tolte le tre cause, restano ingressi nel calcolo che vengono dal kernel in sé, e pesano: allora la stima del riporto si fa, con quel dato.
 - Se la serie viene accolta a monte e arriva in una LTS che dawOS adotta: la si ha senza riporto, e si misura il costo di `pti=on` prima di accenderla.
 - Se un requisito futuro (plugin in un altro processo, Fase 4) porta sui core live programmi che non controlliamo e che restituiscono memoria o installano filtri mentre l'audio gira.
+
+## Nota del 1° dicembre 2026: un quarto tipo, del kernel
+
+La campagna di 24 ore ([P1.10b](../fasi/fase-1/P1.10-la-campagna.md)) ha mostrato un ingresso che non è dei tre: `do_flush_tlb_all`, mandato da un lavoratore del kernel quando restituisce le zone della propria memoria virtuale liberate e tenute da parte (`drain_vmap_area_work`, `__purge_vmap_area_lazy`). Sei volte in 24 ore, tre nel calcolo; il passo più lungo con un ingresso dentro 2,06 µs, su un margine di 781.
+
+È il caso del primo punto qui sopra: un ingresso che viene dal kernel in sé. **Non pesa, e la decisione resta.** Due cose vanno però scritte:
+
+- è proprio il genere di chiamata che la serie rinvierebbe: se un giorno pesasse, la serie tornerebbe una risposta;
+- che cosa riempie quella riserva, e se lo si può evitare alla fonte come per gli altri tre, non è misurato (punto aperto A-78).
