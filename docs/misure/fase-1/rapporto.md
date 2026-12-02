@@ -3,7 +3,7 @@
 - **Che cos'è**: il rapporto di chiusura della Fase 1, «audio minimo senza interfaccia», chiesto dal [piano della fase](../../fasi/fase-1/00-piano-della-fase-1.md) al passo P1.11. Dice che cosa è stato costruito e misurato, su quale configurazione, con quale esito sui nove criteri, e che cosa resta aperto per la Fase 2.
 - **Macchina**: il 285K (ASUS ROG STRIX Z890-I, Intel Core Ultra 9 285K, 64 GB), con la Focusrite Scarlett 18i20 di quarta generazione; la scheda della macchina è in [hardware-285k.md](../../fasi/fase-0/hardware-285k.md).
 - **Date**: la fase è andata dal 21 novembre al 1° dicembre 2026; la campagna di misura dal 28 novembre al 1° dicembre.
-- **Stato**: definitivo. Redatto il 1° dicembre 2026.
+- **Stato**: definitivo. Redatto il 1° dicembre 2026; la fase è chiusa con l'etichetta `fase-1` sul commit `c2c2771` di `main`. Nota successiva alla chiusura (2 dicembre 2026): il punto aperto A-43, l'obiettivo dei 20 µs, che la versione etichettata elencava tra gli aperti con la proposta di chiuderlo, è stato chiuso dall'utente.
 
 Le etichette sono quelle del documento 0: _(verificato)_ per ciò che è misurato o letto nei dati, _(stima)_ per ciò che è calcolato da altri numeri, _(ipotesi)_ e _(da verificare)_ per ciò che è supposto. Dove non c'è etichetta, il numero è letto dai file delle misure.
 
@@ -176,7 +176,6 @@ L'elenco completo è in [02-punti-aperti.md](../../02-punti-aperti.md). Qui ciò
 | A-59, A-62, A-58, A-57 | L'avvio dei flussi e l'assestamento, sulla seconda generazione | Solo se la seconda generazione resta supportata: decisione da prendere |
 | A-53 | La Scarlett condivide il controller USB con tastiera e schermo touch | Mai misurato usando gli altri dispositivi: con l'interfaccia della Fase 3 succederà |
 | A-63, A-64, A-65 | Un timer che tarda sui core `system`; il tick e il lock sul core dell'interrupt della scheda | Non affrontati: il risveglio è rimasto sotto i 20 µs. Tornano se l'obiettivo si stringe |
-| A-43 | L'obiettivo dei 20 µs | Sul ciclo vero, in 24 ore, il peggiore è 18,68 µs: propongo di chiuderlo, decide l'utente |
 | A-67 | `fcp-server` acceso durante l'audio, e la sua licenza | Prima di ogni distribuzione |
 | A-77 | Il messaggio di `fakeroot` nella costruzione dell'immagine | Un controllo sui proprietari dei file, mai fatto |
 
