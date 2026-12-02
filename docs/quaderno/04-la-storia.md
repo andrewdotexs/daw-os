@@ -771,8 +771,33 @@ Tre cose la fase le ha trovate senza cercarle, e valgono più dei numeri.
 
 Che cosa la fase non dice è scritto nel rapporto, sezione 10: una macchina sola, un'interfaccia sola, un giorno solo, un carico finto. La Fase 2 comincia da lì.
 
+### Dopo la chiusura: il rapporto riletto contro il prompt
+
+Avevo scritto, consegnando il rapporto, che non potevo verificare se copriva tutto ciò che il prompt della fase chiedeva: il prompt non è nel repository. L'utente ha risposto con un elenco da spuntare. Ne sono uscite quattro cose.
+
+- **La numerazione dei criteri era sbagliata.** Dal 2 al 6 li avevo ricostruiti dal piano, e il mio «criterio 3» era il margine, mentre nel prompt è l'ora a 48 e a 192 kHz. I numeri misurati erano giusti; le etichette no. Un rapporto che cita «il criterio 3» e intende un'altra cosa è un rapporto che qualcuno, tra un anno, leggerà male.
+- **Mancava un posto solo per gli scostamenti**: otto volte la fase ha fatto qualcosa di diverso da ciò che il prompt diceva, ognuna con la sua decisione. Erano tutte scritte, sparse in otto guide. La più istruttiva è la quarta: il prompt chiedeva una «configurazione» del driver di serie, e ciò che è stato adottato è una patch del kernel. Piccola, giustificata, decisa insieme: ma non è una configurazione, e va chiamata con il suo nome.
+- **Due frequenze non sono mai state misurate** (88,2 e 176,4 kHz). Il passo P1.5 le aveva rimandate alla campagna; la campagna ha misurato le altre tre; nessuno se n'è accorto, io per primo.
+- **Due registri dei rischi numerano in modo diverso**: quello del repository e quello del documento di progetto chiamano K-16 due cose diverse.
+
+Nessuna delle quattro cambia l'esito della fase. Tutte e quattro dicono la stessa cosa: **chi scrive il rapporto non è la persona giusta per dire che è completo**. La frase «non ho verificato che…» in fondo alla consegna è servita: è da lì che è partito l'elenco.
+
+### Fase 2: l'apertura
+
+La Fase 2 si chiama «sessione e progetto». Alla fine dawOS deve aprire un brano, suonarlo dal disco, registrarci sopra, salvarlo continuamente e ritrovarlo intatto dopo un crash. La domanda è una sola: la sessione di riferimento (256 tracce, otto nodi di carico l'una, sedici dal vivo) regge sul 285K con il disco vero?
+
+La prima consegna non ha codice. Ha tre documenti.
+
+- **Il piano**: dieci passi, dieci rischi nuovi, e una tabella di ciò che il prompt dà per scontato e che non è vero. Due esempi. Il carico della campagna, com'è oggi, occupa proprio i processori su cui andrà il calcolo anticipativo: senza decidere che cosa farne, il criterio «non oltre il 75 %» non si può misurare. E un file di registrazione che superi i 4 GiB in due ore, come il criterio chiede, a 96 kHz esiste solo se la traccia è stereo.
+- **Le domande**: le cinque rimaste dalla Fase 1 e sette nuove. Quella che pesa di più viene da una misura della Fase 1: un processo che restituisce memoria fa pulire la memoria di traduzione a tutti i processori su cui girano i suoi thread. Quindi chi parla con il disco non può stare nello stesso processo dei thread live, o deve vivere con le loro regole. Propongo un processo a parte.
+- **Il progetto, in bozza**: quattro processi e tre confini. È scritto sulle risposte che raccomando, e dice a ogni sezione da quale domanda dipende.
+
+Perché una bozza e non il progetto finito, come il prompt chiedeva: il formato del journal dipende da quattro domande, la forma dei processi da due. Scriverlo finito prima delle risposte voleva dire scegliere al posto dell'utente, o riscriverlo.
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| Fase 2 | Il piano è da scrivere, con l'utente. Parte da ciò che il rapporto elenca come aperto e come non misurato |
+| P2.0 | Il raccordo: le tastiere MIDI sulla stessa porta della scheda, le due frequenze mancanti, il disco |
+| P2.1 | Il progetto definitivo, dopo le decisioni |
+| P2.2 | Il modello, i comandi e il journal, senza audio |
