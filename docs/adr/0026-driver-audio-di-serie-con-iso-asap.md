@@ -1,6 +1,6 @@
 # ADR 0026 — Driver audio di serie, con l'uscita consegnata «appena possibile»
 
-- **Stato**: accettata dall'utente il 26 novembre 2026, **in prova fino alla campagna di 24 ore** del passo P1.10. Le misure sono nei sottopassi P1.8a–P1.8d della [guida](../fasi/fase-1/P1.8-il-driver-audio.md); l'adozione nell'immagine è il sottopasso P1.8e. **Modificata il 27 novembre 2026** (sottopasso P1.8f): la patch vale solo per i flussi a retroazione implicita; vedi la sezione in fondo.
+- **Stato**: accettata dall'utente il 26 novembre 2026, **confermata dalla campagna di 24 ore** del passo P1.10 (1° dicembre 2026): 86 400 secondi con l'interruttore acceso, nessuno slittamento del conteggio, lo stesso giro all'inizio e alla fine, nessun microframe saltato in 23 letture orarie del bus ([guida](../fasi/fase-1/P1.10-la-campagna.md)). Le misure sono nei sottopassi P1.8a–P1.8d della [guida](../fasi/fase-1/P1.8-il-driver-audio.md); l'adozione nell'immagine è il sottopasso P1.8e. **Modificata il 27 novembre 2026** (sottopasso P1.8f): la patch vale solo per i flussi a retroazione implicita; vedi la sezione in fondo.
 - **Data**: 26 novembre 2026
 - **Origine**: domanda Q-14 del documento 0 («un driver audio proprio?»), punti aperti A-50 e A-69, criterio 8 della [Fase 1](../fasi/fase-1/00-piano-della-fase-1.md); [ADR 0007](0007-versioni-buildroot-e-kernel.md) per la regola sulle patch fuori albero; [ADR 0021](0021-core-live-senza-kernel.md) per ciò che il driver non deve chiedere ai core live.
 

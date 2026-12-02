@@ -717,12 +717,62 @@ Ho riletto i contatori del motore per un giro 24 volte più lungo (sono a 64 bit
 
 **Due partenze a vuoto.** Le 24 ore sono ripartite due volte perché la rete di casa è caduta. La macchina continuava a misurare; lo strumento che manda il traffico dal PC, alla prima connessione rotta, usciva. L'avevo scritto per un'ora, e in un'ora la rete non cade. Avevo riletto i contatori del motore per le 24 ore, e non gli strumenti intorno: l'errore è lì. Ora lo strumento riapre le connessioni, dice quando sono mancate e per quanto. Il prezzo è scritto: ogni connessione riaperta interrompe una volta i core live, e il rapporto delle 24 ore avrà quelle interruzioni con il loro nome. Una misura di un giorno su una rete di casa non è una misura senza incidenti: è una misura in cui gli incidenti sono contati.
 
-_In attesa dei risultati._
+**L'esito.** Al terzo tentativo, 24 ore intere.
+
+| | 24 ore a 96 kHz |
+| --- | --- |
+| Verdetto | `PASS` |
+| Xrun | zero |
+| Campioni del conteggio | 8,3 miliardi al loro posto, nessuno fuori |
+| Giro | 728 campioni, 7,58 ms, all'inizio e alla fine |
+| Risveglio peggiore | 18,68 µs; nessun ciclo sopra i 20 su 172,8 milioni |
+| Margine minimo | 781,53 µs |
+| Chiamate di sistema nel calcolo | zero |
+| Microframe saltati sul bus | zero, in 23 letture orarie |
+
+Delle due scommesse, una è andata bene e una no. Sul bus non è saltato nulla: la stima «uno al giorno» era pessimista. Di interruzioni invece ce ne sono state: 32 nel calcolo, in otto momenti. Cinque sono le connessioni SSH fatte per riprendere il traffico dopo la caduta della rete, e si sapeva. **Tre sono di un tipo nuovo, ed è il kernel per conto suo.**
+
+Il kernel, quando libera una zona della propria memoria virtuale, non la restituisce subito: la mette da parte, e quando ne ha messe da parte abbastanza le restituisce tutte insieme, e in quel momento chiede a ogni processore di dimenticare quegli indirizzi. Sotto il carico della campagna succede ogni tre ore e mezza: sei volte in un giorno, zero o una in un'ora. Per questo in sette ore diverse di misura non si era mai visto. Costa due microsecondi su un margine di 781.
+
+È la ragione per cui si fa una misura di 24 ore, vista dal vero: **ciò che succede sei volte al giorno, in un'ora non esiste.** E dice qualcosa sull'ADR 0027, che aveva chiuso la questione delle patch al kernel scrivendo anche quando riaprirla: «se restano ingressi che vengono dal kernel in sé, e pesano». Ne restano. Non pesano. La decisione regge, ma regge sulla seconda metà della frase, e l'ADR ora lo dice.
+
+Altre due previsioni sbagliate, piccole: i cicli «cominciati in ritardo» sono stati 756 e non 900–1200, il traffico 93–95 GiB l'ora e non 100–115. In tutto, in P1.10b, nove previsioni rette su tredici; delle quattro smentite, due le avevo scritte con «ci credo poco».
+
+### P1.10, a conti fatti
+
+- **I criteri 2, 3, 4, 5 e 6 della fase sono raggiunti**, a 48, 96 e 192 kHz.
+- **In 24 ore nulla si accumula**: né il giro, né il tempo dell'uscita sul bus, né il ritardo dei risvegli.
+- **La patch `iso_asap` è confermata** (ADR 0026): un giorno intero senza uno slittamento.
+- **Un punto aperto in più** (A-78): la pulizia della memoria del kernel, sei volte al giorno.
+- **Tre partenze per un giro**: la parte meno affidabile della misura era la rete di casa, e lo strumento che non la sopportava.
+
+La Fase 1 ha ora tutti i suoi criteri misurati, dall'1 all'8. Resta il nono: scriverlo.
+
+### P1.11: la chiusura, e la Fase 1 a conti fatti
+
+L'ultimo passo non misura nulla: scrive. Il [rapporto della fase](../misure/fase-1/rapporto.md) dice in un posto solo che cosa è vero alla fine, per chi non ha letto le guide dei passi.
+
+La domanda della fase era una: **la piattaforma della Fase 0 regge un motore audio vero?** La risposta, con i numeri:
+
+| | |
+| --- | --- |
+| 24 ore sulla scheda, sotto carico | nessun xrun, nessun campione fuori posto su 8,3 miliardi |
+| Latenza di andata e ritorno, per il cavo | da 7,8 a 9,1 ms secondo la frequenza; il limite è 10 |
+| Risveglio peggiore | 18,7 µs; il limite è 50, l'obiettivo 20 |
+| Margine minimo del calcolo, al 60 % di carico | 781 µs su 2000 |
+| Chiamate di sistema nel calcolo | zero, e il motore le ferma se capitano |
+| Il grafo su quattro processori | 3,56 volte più svelto che su uno |
+
+Tre cose la fase le ha trovate senza cercarle, e valgono più dei numeri.
+
+- **Le strade lunghe non servivano.** Il progetto aveva messo in conto un driver audio proprio e una serie di patch al kernel. Tutte e due le domande sono state chiuse con «no», e non per stanchezza: ogni volta la misura ha mostrato che il problema stava altrove (nel controller USB; nei nostri strumenti e nel nostro programma), e che il rimedio era di una riga.
+- **Lo strumento di misura è parte della macchina.** Una connessione, una traccia, un programma di carico che apre e chiude una cosa: ognuno arrivava ai processori riservati. Metà del lavoro sul «kernel» è stato togliere il disturbo che facevamo noi.
+- **Le previsioni sbagliate hanno fatto strada quanto quelle giuste.** Il capitolo 5 ne conta decine. Quasi ogni scoperta della fase è cominciata da un numero scritto prima e smentito dopo.
+
+Che cosa la fase non dice è scritto nel rapporto, sezione 10: una macchina sola, un'interfaccia sola, un giorno solo, un carico finto. La Fase 2 comincia da lì.
 
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| P1.10c | Il rapporto sui criteri 2–6 |
-| P1.11 | La chiusura della fase |
-| P1.11 | La chiusura |
+| Fase 2 | Il piano è da scrivere, con l'utente. Parte da ciò che il rapporto elenca come aperto e come non misurato |

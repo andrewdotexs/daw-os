@@ -20,7 +20,7 @@ Arrivare tardi può voler dire tre cose diverse, e gran parte del progetto consi
 
 **La piattaforma (Fase 0).** Un'immagine di sistema minima, a sola lettura, verificata all'avvio, con un kernel Linux in versione _real-time_. I processori della macchina sono divisi in **domini**: alcuni sono riservati al calcolo dell'audio e il kernel non ci mette nient'altro, altri servono il sistema, altri le interruzioni delle periferiche. La Fase 0 è finita con una campagna di 24 ore sotto carico in cui il ritardo di risveglio sui processori riservati è rimasto sotto 50 microsecondi.
 
-**Il motore (Fase 1, in corso).** `dawos-engine`, scritto in Rust: apre la scheda audio, fa girare un ciclo ogni periodo su ognuno dei processori riservati, calcola un **grafo** di nodi (ingressi, guadagni, somme, filtri, uscite) e misura sé stesso a ogni ciclo. In questa fase non c'è interfaccia: il motore si comanda da riga di comando e stampa rapporti.
+**Il motore (Fase 1, chiusa il 1° dicembre 2026).** `dawos-engine`, scritto in Rust: apre la scheda audio, fa girare un ciclo ogni periodo su ognuno dei processori riservati, calcola un **grafo** di nodi (ingressi, guadagni, somme, filtri, uscite) e misura sé stesso a ogni ciclo. In questa fase non c'è interfaccia: il motore si comanda da riga di comando e stampa rapporti.
 
 **Tutto il resto (fasi successive).** La sessione, i plugin in processi separati, l'interfaccia grafica. Non esistono ancora; molte scelte di oggi sono fatte perché si possano aggiungere senza rifare il motore.
 
