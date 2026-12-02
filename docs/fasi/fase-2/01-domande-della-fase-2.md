@@ -1,10 +1,30 @@
 # Fase 2 — Le domande: cinque riproposte e otto nuove
 
-- **Stato**: **proposte** il 2 dicembre 2026, in attesa delle decisioni dell'utente.
+- **Stato**: **decise dall'utente il 2 dicembre 2026**: in tutti i casi l'alternativa raccomandata (tabella qui sotto). Resta D-36, che il progetto porterà quando avrà contato le due strade.
 - **Origine**: prompt della Fase 2; documento 0, sezione 4.2; [le domande della Fase 1](../fase-1/01-domande-da-d10-a-d21.md), che avevano lasciato D-12, D-13, D-15, D-20 e D-21 per questa fase.
 - **Che cosa è cambiato da quando furono scritte**: le misure della Fase 1 ([rapporto](../../misure/fase-1/rapporto.md)); gli ADR da 0021 a 0027; la regola pratica che ogni dipendenza e ogni processo in più hanno un costo che si misura sui core live.
 
 Ogni domanda ha le alternative, che cosa costa ognuna e una raccomandazione. La prima alternativa di ogni tabella è quella che raccomando.
+
+## Le decisioni del 2 dicembre 2026
+
+| Domanda | Decisione |
+| --- | --- |
+| D-12 | CBOR con `minicbor`, codifica di ogni tipo scritta a mano; nel journal le chiavi sono numeri assegnati una volta e mai riusati |
+| D-13 | Comando più modifiche primitive, una transazione per record; in più i record di servizio, compreso `TAKE` |
+| D-15 | Nel formato dalla Fase 2: mappa del tempo, automazione dei nodi nativi, ritardo dichiarato dei nodi, mandate e bus, take. **Escluse**: corsie di take e la loro composizione, gruppi e VCA, sidechain, congelamento |
+| D-20 | Tick interi, 15 360 per quarto; tempo in nanosecondi per quarto; cambi di tempo a gradini (il campo per le rampe c'è); ogni traccia sceglie base musicale o assoluta; una sola funzione di conversione |
+| D-21 | Cronologia lineare unica; annullare scrive un record nuovo; il trasporto non è annullabile; annullare una registrazione lascia il file |
+| D-29 | `systemd` avvia e tiene in vita i processi; `dawosd` non si scrive ora; il motore ascolta su un socket da un thread non real-time |
+| D-30 | Un terzo processo, `dawos-disk` |
+| D-31 | La campagna carica solo i domini `system` e `io`; il dominio anticipativo lo carica la sessione |
+| D-32 | 256 tracce stereo in virgola mobile a 32 bit, ciclo di cinque minuti, rumore con un seme per traccia più il conteggio su una traccia; otto coppie di ingressi veri per le tracce live |
+| D-33 | L'autore è l'utente di sistema letto dal socket |
+| D-34 | La concatenazione dei record da subito, con `blake3` |
+| D-35 | Al più 100 ms di comandi; al più 2 secondi di audio se manca la corrente; da confermare dopo la misura di P2.5, prima delle prove |
+| D-37 | File di chiave generato sul 285K, tenuto sulla partizione `state`, mai copiato altrove |
+
+**Dipendenze approvate** con queste decisioni: `minicbor` 2.3.1, `io-uring` 0.7.17, `blake3` 1.8.9. Entrano nell'elenco quando vengono messe nei sorgenti, dopo la verifica di ciò che portano con sé.
 
 ## Quali fermano il lavoro
 

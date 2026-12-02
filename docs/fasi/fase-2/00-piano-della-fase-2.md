@@ -1,6 +1,6 @@
 # Fase 2 — Sessione e progetto: piano dei passi
 
-- **Stato**: **proposta** del 2 dicembre 2026, da confermare con l'utente. È la «Parte 3» del documento 0 per la Fase 2.
+- **Stato**: proposta del 2 dicembre 2026; **le domande sono decise** lo stesso giorno (tutte le raccomandate) e l'utente ha dato il via al raccordo: [P2.0](P2.0-raccordo.md). È la «Parte 3» del documento 0 per la Fase 2.
 - **Origine**: prompt della Fase 2 consegnato dall'utente il 2 dicembre 2026, nella versione aggiornata lo stesso giorno (i progetti stanno da subito nella home cifrata); schede «Strato 3 — Memoria e file system», «Livello comandi e agenti», «Strato 5 — Motore audio» e «Strato 4 — Audio e MIDI» del documento di progetto, che non sono nel repository; la Parte 2 del [documento 0](../../00-revisione-specifiche-fase0.md) (specifica delle interfacce trasversali, versione 0); il [rapporto della Fase 1](../../misure/fase-1/rapporto.md).
 - **Documenti che lo accompagnano**: [le domande](01-domande-della-fase-2.md); [il progetto, in bozza](P2.1-progetto-sessione-journal-tempo.md).
 

@@ -794,10 +794,22 @@ La prima consegna non ha codice. Ha tre documenti.
 
 Perché una bozza e non il progetto finito, come il prompt chiedeva: il formato del journal dipende da quattro domande, la forma dei processi da due. Scriverlo finito prima delle risposte voleva dire scegliere al posto dell'utente, o riscriverlo.
 
+### P2.0a: il raccordo, prima parte
+
+L'utente ha scelto tutte le alternative raccomandate. Il primo passo della fase non scrive la sessione: **legge la macchina**.
+
+Il piano della Fase 2 ha una decina di frasi marcate «da verificare»: quale scheduler ha il disco, quanto costa la cifratura sui processori che la faranno, come la scheda porta il MIDI, dove finiscono le tastiere. Sono tutte letture di pochi secondi. Farle dopo aver scritto il codice vorrebbe dire scoprire tardi ciò che si poteva sapere subito: è l'errore della Fase 0 con i menu del firmware «descritti a memoria».
+
+Una parte delle letture non ha avuto bisogno della macchina vera. Il kernel della macchina virtuale è lo stesso del 285K, quindi ciò che dipende solo da lui lo si legge qui. Tre cose sono uscite prima ancora di chiedere un comando all'utente: le priorità di lettura e scrittura, oggi, non le guarda nessuno (il disco non ha uno scheduler in uso, ma due sono disponibili); per il MIDI il kernel andrà ricostruito con due opzioni in più; e la memoria che il kernel «pulisce» sei volte al giorno (la scoperta delle 24 ore) è fatta quasi tutta di pile di thread.
+
+Nello stesso sottopasso, le due frequenze che la Fase 1 aveva dimenticato: 88,2 e 176,4 kHz, cento avvii e dieci minuti l'una, con gli strumenti di allora.
+
+_In attesa dei risultati._
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| P2.0 | Il raccordo: le tastiere MIDI sulla stessa porta della scheda, le due frequenze mancanti, il disco |
-| P2.1 | Il progetto definitivo, dopo le decisioni |
-| P2.2 | Il modello, i comandi e il journal, senza audio |
+| P2.0b | La home cifrata di prova, misurata con il carico della sessione |
+| P2.0c | Le tastiere suonate mentre il motore gira; la pulizia della memoria del kernel a macchina ferma |
+| P2.1 | Il progetto definitivo |
