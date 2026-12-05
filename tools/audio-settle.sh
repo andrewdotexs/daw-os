@@ -55,6 +55,9 @@ field() {
 card=
 for directory in /proc/asound/card[0-9]*; do
 	[ -r "${directory}/usbid" ] || continue
+	# A USB MIDI keyboard is a USB sound card too, with no audio: the
+	# card wanted is the first that can play (step P2.0a).
+	[ -d "${directory}/pcm0p" ] || continue
 	card=${directory##*/card}
 	break
 done

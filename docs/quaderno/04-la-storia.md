@@ -804,7 +804,13 @@ Una parte delle letture non ha avuto bisogno della macchina vera. Il kernel dell
 
 Nello stesso sottopasso, le due frequenze che la Fase 1 aveva dimenticato: 88,2 e 176,4 kHz, cento avvii e dieci minuti l'una, con gli strumenti di allora.
 
-_In attesa dei risultati._
+**Il primo tentativo.** Le letture sono andate. La calibrazione è finita in dieci secondi con zero su due, senza aver misurato nulla. Con la tastiera MIDI collegata, come il passo chiedeva, le schede audio USB erano due: per il kernel una tastiera MIDI è una scheda audio senza audio, e ha preso il numero zero. Gli strumenti cercavano «la prima scheda USB». L'hanno trovata.
+
+È un difetto da niente, e dice una cosa seria sul passaggio dalla Fase 1 alla Fase 2: per undici giorni la macchina ha avuto una sola cosa collegata, e ogni strumento lo dava per scontato senza saperlo. Il raccordo serve a questo. La prima tastiera collegata ha rotto tredici strumenti; meglio lei, oggi, che il motore tra un mese.
+
+Dalle letture, tre notizie. La cifratura costa poco: un processore del dominio di sistema cifra 5,8 GB al secondo, e la sessione ne chiede 0,2. Il MIDI della scheda viaggia veloce (un pacchetto ogni 125 µs), quello della tastiera piano (uno al millisecondo). E tutto, scheda, tastiera musicale, tastiera del PC e schermo, sta su un controller USB solo, come si temeva.
+
+_La calibrazione si ripete._
 
 ### Che cosa viene dopo
 
