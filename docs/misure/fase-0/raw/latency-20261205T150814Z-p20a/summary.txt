@@ -1,0 +1,33 @@
+
+-- 88200 Hz, 192 frames x 3 periods (6.53 ms of buffer) --
+  the first run at this rate, 300 s: the count did not come back; count slips unknown; xruns ; short writes ; at the start nothing said
+  inside: the count never came back in 100 runs
+  cable: the bursts never came back in 100 runs
+  xruns in the short runs: 0
+  the start: frames of output to play at the first wake-up (times):
+  the start: runs whose first period did not fit whole: 0 of 100; frames of it let go (times):
+  the start: frames of silence written in their place (times): 1 (100)
+  short writes in the short runs: 0
+  with impulses, one run: not measured
+  long run, 120 s, the first 60 not judged: no verdict
+  long run, 120 s: xruns ; count slips ; slips of the tone 
+  long run: 0 interrupts of the USB controllers a second; worst wake-up  us
+  transfers on the bus: none read in a second
+
+-- 176400 Hz, 384 frames x 3 periods (6.53 ms of buffer) --
+  the first run at this rate, 300 s: the count did not come back; count slips unknown; xruns ; short writes ; at the start nothing said
+  inside: the count never came back in 100 runs
+  cable: the bursts never came back in 100 runs
+  xruns in the short runs: 0
+  the start: frames of output to play at the first wake-up (times):
+  the start: runs whose first period did not fit whole: 0 of 100; frames of it let go (times):
+  the start: frames of silence written in their place (times): 1 (100)
+  short writes in the short runs: 0
+  with impulses, one run: not measured
+  long run, 120 s, the first 60 not judged: no verdict
+  long run, 120 s: xruns ; count slips ; slips of the tone 
+  long run: 0 interrupts of the USB controllers a second; worst wake-up  us
+  transfers on the bus: none read in a second
+
+finished_utc: 2026-12-05T15:08:24Z
+verdict: FAIL (0 of 2 shapes and rates)
