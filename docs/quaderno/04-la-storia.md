@@ -840,7 +840,15 @@ La tabella delle previsioni è onesta su ciò che contiene e muta su ciò che ma
 
 Non so ancora perché le scritture si fermano e le letture no, né quale parte dello scheduler le protegge. Invece di scegliere una spiegazione, come la mattina con l'avvio corto, questa volta ho aggiunto quattro casi che le separano.
 
-_Secondo giro in attesa dei risultati._
+**Il secondo giro.** Quattro previsioni, una retta. Le due idee che avevo in testa erano sbagliate tutte e due. Pensavo che la contesa fosse al disco: è allo strato di mezzo, il dispositivo che fa sembrare disco un file. Pensavo che lo scheduler proteggesse le scritture per conto suo: senza le classi di priorità le affama, fino a tredici secondi di attesa. E c'è di peggio: anche nella configurazione buona, ogni tanto una sincronizzazione su disco aspetta sei secondi, perché lo scheduler serve prima tutto ciò che è «urgente» e il lavoro che il file system fa per conto di una sincronizzazione non porta l'etichetta di chi l'ha chiesta.
+
+Messe in fila, le sei configurazioni dicono una cosa che nessuna da sola diceva: **con un lettore ingordo non c'è un'impostazione del kernel che vada bene.** Senza scheduler le scritture aspettano un secondo; con lo scheduler aspettano poco, ma una sincronizzazione può aspettarne sei.
+
+Il progetto della fase affidava la convivenza tra riproduzione e cache alle priorità del kernel. La via d'uscita è più semplice, ed è una conseguenza di una decisione presa per un'altra ragione: tutto il disco della DAW passa da un processo solo. Quel processo sa che cosa è urgente; può, semplicemente, non essere ingordo. Il terzo giro prova questo: lo stesso lettore, che si trattiene.
+
+Su questo disco oggi ho sbagliato tre previsioni su quattro. Le prossime le ho scritte con «ci credo poco», e non per modestia.
+
+_Terzo giro in attesa dei risultati._
 
 ### Che cosa viene dopo
 

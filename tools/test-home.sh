@@ -61,6 +61,12 @@
 #                    class like the others: is it the classes, or the
 #                    scheduler by itself?
 #
+# and two with no scheduler and a reader that holds itself back, as the
+# disk process of the DAW can:
+#
+#   polite   cache with two reads in flight at the most, not sixteen
+#   capped   cache held to 400 MB a second
+#
 # What is read at the end: how long the reads of "play" took (a read
 # that takes two seconds is an empty buffer), how long the fdatasync of
 # "record" and of "journal" took, how busy each CPU of the io domain
@@ -303,6 +309,8 @@ run_load() {
 		deadline-disk) on_loop=none on_disk=mq-deadline cache=be ;;
 		deadline-loop) on_loop=mq-deadline on_disk=none cache=be ;;
 		deadline-same) on_loop=mq-deadline on_disk=mq-deadline cache=rt ;;
+		polite) on_loop=none on_disk=none cache=two ;;
+		capped) on_loop=none on_disk=none cache=cap ;;
 		*)
 			echo "note: no case called ${case}" >> "${dir}/notes.txt"
 			continue
@@ -321,6 +329,8 @@ run_load() {
 		echo "case ${case}: ${RUN_SECONDS} s, since $(date -u +%H:%M:%SZ)" > "${dir}/now.txt"
 		greedy=
 		[ "${cache}" = be ] && greedy="--name=cache --rw=randread --bs=1M --iodepth=16 --size=${CACHE_MIB}M --prioclass=2 --prio=7"
+		[ "${cache}" = two ] && greedy="--name=cache --rw=randread --bs=1M --iodepth=2 --size=${CACHE_MIB}M --prioclass=2 --prio=7"
+		[ "${cache}" = cap ] && greedy="--name=cache --rw=randread --bs=1M --iodepth=16 --size=${CACHE_MIB}M --rate=400m --prioclass=2 --prio=7"
 		[ "${cache}" = rt ] && greedy="--name=cache --rw=randread --bs=1M --iodepth=16 --size=${CACHE_MIB}M --prioclass=1 --prio=4"
 		cat /proc/stat > "${RUN}/stat-before"
 		# shellcheck disable=SC2086
