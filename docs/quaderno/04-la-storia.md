@@ -832,7 +832,15 @@ Tre casi. Il carico da solo. Il carico con accanto un lettore ingordo, che è ci
 
 La home è di prova in un senso preciso: la chiave sta in chiaro accanto ai dati. Non protegge nulla, e non deve: serve a misurare quanto costa la cifratura, non a nascondere qualcosa.
 
-_In attesa dei risultati._
+**Il primo giro.** La home regge: 197 MB al secondo letti da 256 file, la lettura più lenta a 15 millesimi di secondo, i processori del disco occupati per meno del 2 %, quelli dell'audio mai toccati. Dieci previsioni, nove rette.
+
+E il risultato del giro sta fuori dalle previsioni. Avevo scritto che cosa mi aspettavo dalle **letture** con un lettore ingordo accanto, perché è delle letture che vive la riproduzione. Le letture hanno retto. Le **scritture** no: con il lettore ingordo, una scrittura su dieci ha impiegato più di un decimo di secondo, e la peggiore quasi un secondo. Sono le scritture della registrazione e del journal. Con uno scheduler sul disco sono tornate normali.
+
+La tabella delle previsioni è onesta su ciò che contiene e muta su ciò che manca: **una previsione giusta sulla domanda sbagliata**. La misura l'ha mostrato lo stesso, perché lo strumento stampava i tempi di tutti i lavori e non solo di quello su cui avevo scommesso (regola 11: ciò che una prova non giudica, lo deve almeno mostrare).
+
+Non so ancora perché le scritture si fermano e le letture no, né quale parte dello scheduler le protegge. Invece di scegliere una spiegazione, come la mattina con l'avvio corto, questa volta ho aggiunto quattro casi che le separano.
+
+_Secondo giro in attesa dei risultati._
 
 ### Che cosa viene dopo
 

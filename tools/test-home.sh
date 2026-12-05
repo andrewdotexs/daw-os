@@ -50,6 +50,17 @@
 #   deadline   the same with cache; mq-deadline on the disk and on the
 #              loop device, the scheduler that reads I/O classes
 #
+# and four more, to tell what in "deadline" does the work (CASES names
+# the ones to run):
+#
+#   deadline-quiet   mq-deadline on both, no cache: what the scheduler
+#                    costs when nobody is greedy
+#   deadline-disk    mq-deadline on the disk only, with cache
+#   deadline-loop    mq-deadline on the loop device only, with cache
+#   deadline-same    mq-deadline on both, with cache in the real-time
+#                    class like the others: is it the classes, or the
+#                    scheduler by itself?
+#
 # What is read at the end: how long the reads of "play" took (a read
 # that takes two seconds is an empty buffer), how long the fdatasync of
 # "record" and of "journal" took, how busy each CPU of the io domain
@@ -156,7 +167,7 @@ create_home() {
 	is_open && die "a home is open already: --close and --destroy --yes first"
 	mount_outer
 	[ -e "${OUTER}/${IMAGE_NAME}" ] && die "an image is there already: --open opens it, --destroy --yes removes it"
-	free_kib=$(df -k "${OUTER}" | awk 'NR == 2 { print $4 }')
+	free_kib=$(df -Pk "${OUTER}" | awk 'NR == 2 { print $4 }')
 	if [ "${free_kib}" -lt "$((size_gib * 1024 * 1024 + 1024 * 1024))" ]; then
 		die "\"homes\" has $((free_kib / 1024 / 1024)) GiB free: not enough for ${size_gib}"
 	fi
@@ -282,17 +293,25 @@ run_load() {
 		> "${dir}/prepare.txt" 2> "${dir}/prepare.err" || echo "note: writing the tracks failed" >> "${dir}/notes.txt"
 
 	for case in ${CASES}; do
+		# Scheduler of the loop device, of the disk, and the greedy
+		# reader: no, be (best-effort class) or rt (real-time class).
 		case "${case}" in
-		quiet) wanted_scheduler=none cache=no ;;
-		greedy) wanted_scheduler=none cache=yes ;;
-		deadline) wanted_scheduler=mq-deadline cache=yes ;;
+		quiet) on_loop=none on_disk=none cache=no ;;
+		greedy) on_loop=none on_disk=none cache=be ;;
+		deadline) on_loop=mq-deadline on_disk=mq-deadline cache=be ;;
+		deadline-quiet) on_loop=mq-deadline on_disk=mq-deadline cache=no ;;
+		deadline-disk) on_loop=none on_disk=mq-deadline cache=be ;;
+		deadline-loop) on_loop=mq-deadline on_disk=none cache=be ;;
+		deadline-same) on_loop=mq-deadline on_disk=mq-deadline cache=rt ;;
 		*)
 			echo "note: no case called ${case}" >> "${dir}/notes.txt"
 			continue
 			;;
 		esac
-		# shellcheck disable=SC2086
-		set_scheduler ${queues}
+		wanted_scheduler=${on_loop}
+		set_scheduler "/sys/block/${loop##*/}/queue"
+		wanted_scheduler=${on_disk}
+		[ -n "${disk}" ] && set_scheduler "/sys/block/${disk}/queue"
 		schedulers=
 		for queue in ${queues}; do
 			schedulers="${schedulers}$(echo "${queue}" | cut -d/ -f4): $(cat "${queue}/scheduler" 2> /dev/null); "
@@ -301,7 +320,8 @@ run_load() {
 		rm -f "${work}"/record.*
 		echo "case ${case}: ${RUN_SECONDS} s, since $(date -u +%H:%M:%SZ)" > "${dir}/now.txt"
 		greedy=
-		[ "${cache}" = yes ] && greedy="--name=cache --rw=randread --bs=1M --iodepth=16 --size=${CACHE_MIB}M --prioclass=2 --prio=7"
+		[ "${cache}" = be ] && greedy="--name=cache --rw=randread --bs=1M --iodepth=16 --size=${CACHE_MIB}M --prioclass=2 --prio=7"
+		[ "${cache}" = rt ] && greedy="--name=cache --rw=randread --bs=1M --iodepth=16 --size=${CACHE_MIB}M --prioclass=1 --prio=4"
 		cat /proc/stat > "${RUN}/stat-before"
 		# shellcheck disable=SC2086
 		run_fio --name=global ${common} --directory="${work}" --time_based --runtime="${RUN_SECONDS}" \
@@ -383,7 +403,7 @@ case "${1:-}" in
 	command -v fio > /dev/null || die "fio is not in this image"
 	systemctl is-active --quiet "${UNIT}" 2> /dev/null && die "a load is running already"
 	need_mib=$((TRACKS * TRACK_RATE * PLAY_SECONDS / 1048576 + CACHE_MIB + 16 * RECORD_MIB + 64 + 256))
-	free_mib=$(df -m "${HOME_DIR}" | awk 'NR == 2 { print $4 }')
+	free_mib=$(df -Pm "${HOME_DIR}" | awk 'NR == 2 { print $4 }')
 	if [ ! -d "${HOME_DIR}/dawos-home-load" ] && [ "${free_mib}" -lt "${need_mib}" ]; then
 		die "the home has ${free_mib} MiB free, the load needs ${need_mib}"
 	fi
