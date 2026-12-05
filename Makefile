@@ -209,6 +209,11 @@ campaign: ## Step P0.7 on a real machine: make campaign HOST=<address> DO="--sta
 campaign-net: ## Network traffic for the campaign, from this PC, until the campaign ends: make campaign-net HOST=<address> [ONE=N: through N fixed SSH connections]
 	@$(if $(ONE),ONE=$(ONE)) tools/campaign-net.sh $(HOST)
 
+.PHONY: test-home
+test-home: ## Step P2.0b on a real machine: the encrypted home of the projects, and the load of the reference session in it: make test-home HOST=<address> [DO="--create" | "--open" | "--close" | "--start LABEL" | "--stop"] [TRACKS=256] [RUN_SECONDS=300] (nothing: what is there, and the last load)
+	@ssh -o ConnectTimeout=10 root@$(HOST) 'mkdir -p /var/lib/dawos && cat > /var/lib/dawos/test-home.sh.new && mv /var/lib/dawos/test-home.sh.new /var/lib/dawos/test-home.sh' < tools/test-home.sh
+	@ssh -o ConnectTimeout=10 root@$(HOST) $(if $(TRACKS),TRACKS=$(TRACKS)) $(if $(PLAY_SECONDS),PLAY_SECONDS=$(PLAY_SECONDS)) $(if $(RUN_SECONDS),RUN_SECONDS=$(RUN_SECONDS)) $(if $(CASES),CASES='"$(CASES)"') sh /var/lib/dawos/test-home.sh $(or $(DO),--status)
+
 .PHONY: audio-hours
 audio-hours: ## Steps P1.6e and P1.7g on a real machine: the engine on the sound card for hours, in the background: make audio-hours HOST=<address> DO="--start LABEL" [CASES="swap"] [RATE=48000] [REQUIRE_CAMPAIGN=1] [ASAP=1] [BUS_LOOK=0] [BUS_EVERY=900] [SECONDS_JUDGED=86400] (or DO=--stop; nothing: the status)
 	@ssh -o ConnectTimeout=10 root@$(HOST) 'mkdir -p /var/lib/dawos && cat > /var/lib/dawos/audio-hours.sh.new && mv /var/lib/dawos/audio-hours.sh.new /var/lib/dawos/audio-hours.sh' < tools/audio-hours.sh

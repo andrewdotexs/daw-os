@@ -1,0 +1,86 @@
+== quiet: 300 s; schedulers: loop0: [none] mq-deadline kyber ; nvme0n1: [none] mq-deadline kyber ; cache reader: no ==
+  play:
+    read: IOPS=749, BW=187MiB/s (197MB/s)(54.9GiB/300001msec)
+    clat (nsec): min=686, max=14586k, avg=471782.14, stdev=1009420.24
+    clat percentiles (usec):
+    | 50.00th=[  174], 99.00th=[ 4948], 99.90th=[ 5932], 99.99th=[12649]
+  record:
+    write: IOPS=24, BW=6375KiB/s (6528kB/s)(1868MiB/300001msec); 0 zone resets
+    clat (usec): min=121, max=6375, avg=527.71, stdev=661.13
+    clat percentiles (usec):
+    | 50.00th=[  429], 99.00th=[ 4424], 99.90th=[ 5932], 99.99th=[ 6390]
+    sync (usec): min=4445, max=14236, avg=4847.95, stdev=571.64
+    sync percentiles (usec):
+    | 50.00th=[ 4621], 99.00th=[ 5997], 99.90th=[13304], 99.99th=[14222]
+  journal:
+    write: IOPS=9, BW=40.0KiB/s (41.0kB/s)(11.7MiB/300001msec); 0 zone resets
+    clat (usec): min=16, max=5756, avg=329.56, stdev=927.71
+    clat percentiles (usec):
+    | 50.00th=[   38], 99.00th=[ 4424], 99.90th=[ 5473], 99.99th=[ 5735]
+    sync (usec): min=4608, max=13470, avg=5057.72, stdev=614.05
+    sync percentiles (usec):
+    | 50.00th=[ 4752], 99.00th=[ 6325], 99.90th=[11076], 99.99th=[13435]
+  CPUs of the io domain, busy: cpu20 0.5%  cpu21 0.9%  cpu22 1.2%  cpu23 1.5%  
+  live CPUs, busy: cpu4 0.0%  cpu5 0.0%  cpu6 0.0%  cpu7 0.0%  
+
+== greedy: 300 s; schedulers: loop0: [none] mq-deadline kyber ; nvme0n1: [none] mq-deadline kyber ; cache reader: yes ==
+  play:
+    read: IOPS=749, BW=187MiB/s (197MB/s)(54.9GiB/300001msec)
+    clat (nsec): min=202, max=21227k, avg=4925558.67, stdev=1784470.74
+    clat percentiles (usec):
+    | 50.00th=[ 4555], 99.00th=[ 9110], 99.90th=[11338], 99.99th=[16909]
+  record:
+    write: IOPS=24, BW=6285KiB/s (6436kB/s)(1841MiB/300004msec); 0 zone resets
+    clat (usec): min=149, max=949993, avg=31968.19, stdev=81445.34
+    clat percentiles (msec):
+    | 50.00th=[    4], 99.00th=[  363], 99.90th=[  827], 99.99th=[  953]
+    sync (usec): min=3545, max=29740, avg=8477.97, stdev=1857.51
+    sync percentiles (usec):
+    | 50.00th=[ 8356], 99.00th=[17695], 99.90th=[18482], 99.99th=[29754]
+  journal:
+    write: IOPS=9, BW=40.0KiB/s (41.0kB/s)(11.7MiB/300001msec); 0 zone resets
+    clat (usec): min=16, max=931732, avg=62110.25, stdev=107567.56
+    clat percentiles (msec):
+    | 50.00th=[    9], 99.00th=[  489], 99.90th=[  885], 99.99th=[  936]
+    sync (usec): min=3554, max=21545, avg=10853.54, stdev=3106.17
+    sync percentiles (usec):
+    | 50.00th=[ 9503], 99.00th=[18482], 99.90th=[19268], 99.99th=[21627]
+  cache:
+    read: IOPS=3400, BW=3400MiB/s (3565MB/s)(996GiB/300007msec)
+    clat (usec): min=335, max=21452, avg=4687.10, stdev=1718.09
+    clat percentiles (usec):
+    | 50.00th=[ 4752], 99.00th=[ 9241], 99.90th=[ 9896], 99.99th=[13829]
+  CPUs of the io domain, busy: cpu20 2.1%  cpu21 3.7%  cpu22 0.7%  cpu23 1.6%  
+  live CPUs, busy: cpu4 0.0%  cpu5 0.0%  cpu6 0.0%  cpu7 0.0%  
+
+== deadline: 300 s; schedulers: loop0: none [mq-deadline] kyber ; nvme0n1: none [mq-deadline] kyber ; cache reader: yes ==
+  play:
+    read: IOPS=749, BW=187MiB/s (197MB/s)(54.9GiB/300001msec)
+    clat (nsec): min=116, max=16300k, avg=2129645.59, stdev=2350617.26
+    clat percentiles (usec):
+    | 50.00th=[  586], 99.00th=[ 8848], 99.90th=[10421], 99.99th=[14877]
+  record:
+    write: IOPS=24, BW=6375KiB/s (6528kB/s)(1868MiB/300001msec); 0 zone resets
+    clat (usec): min=119, max=12901, avg=1187.86, stdev=1298.61
+    clat percentiles (usec):
+    | 50.00th=[  457], 99.00th=[ 5538], 99.90th=[ 8979], 99.99th=[12911]
+    sync (usec): min=4420, max=48407, avg=5114.20, stdev=1198.58
+    sync percentiles (usec):
+    | 50.00th=[ 4621], 99.00th=[11076], 99.90th=[13566], 99.99th=[48497]
+  journal:
+    write: IOPS=9, BW=40.0KiB/s (41.0kB/s)(11.7MiB/300001msec); 0 zone resets
+    clat (usec): min=16, max=11208, avg=1373.80, stdev=1494.44
+    clat percentiles (usec):
+    | 50.00th=[  783], 99.00th=[ 5276], 99.90th=[ 9634], 99.99th=[11207]
+    sync (usec): min=4536, max=16975, avg=5472.30, stdev=1326.55
+    sync percentiles (usec):
+    | 50.00th=[ 4817], 99.00th=[11600], 99.90th=[16057], 99.99th=[16909]
+  cache:
+    read: IOPS=2411, BW=2412MiB/s (2529MB/s)(707GiB/300018msec)
+    clat (usec): min=336, max=77619, avg=6596.00, stdev=4746.59
+    clat percentiles (usec):
+    | 50.00th=[ 5342], 99.00th=[27132], 99.90th=[44827], 99.99th=[63177]
+  CPUs of the io domain, busy: cpu20 3.2%  cpu21 3.8%  cpu22 2.7%  cpu23 2.9%  
+  live CPUs, busy: cpu4 0.0%  cpu5 0.0%  cpu6 0.0%  cpu7 0.0%  
+
+finished_utc: 2026-12-05T17:10:26Z

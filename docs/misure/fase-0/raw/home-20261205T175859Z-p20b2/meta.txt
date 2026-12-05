@@ -1,0 +1,9 @@
+started_utc: 2026-12-05T17:58:59Z
+label: p20b2
+image: 0.0.1.20261128200517
+kernel: 6.18.64-dawos
+tracks: 256 of 300 s; run_seconds: 300; cases: deadline-quiet deadline-disk deadline-loop deadline-same
+io_cpus: 20-23
+luks: Flags: no-read-workqueue no-write-workqueue ; cipher: aes-xts-plain64; sector: 512 [bytes];
+dm_crypt: 0 524255232 crypt aes-xts-plain64 0 7:0 32768 2 no_read_workqueue no_write_workqueue
+fio: fio-3.41

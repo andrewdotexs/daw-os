@@ -1,0 +1,43 @@
+
+-- 88200 Hz, 192 frames x 3 periods (6.53 ms of buffer) --
+  a test of the start, in the short runs: full (the engine acts as if the output had no room at the first period)
+  the first run at this rate, 8 s: way round 745 samples (8.447 ms), found at 3.952 s; at the end 745 samples (8.447 ms); count slips 0 (largest 0 samples); xruns 0; short writes 0; at the start 0 periods played as silence, 0 frames let go
+  inside, at the end of each run: 20 runs, 716 to 728 samples (8.118 to 8.254 ms); runs with slips: 0
+    lengths (times): 716 (5) 717 (8) 718 (1) 727 (3) 728 (3)
+  cable: 20 runs, 740.13 to 752.13 samples (8.391 to 8.528 ms); from start to start it moves by 12.00 samples; inside a run the bursts differ by 0.00 at the most
+    lengths (times): 740.13 (5) 741.13 (8) 742.13 (1) 751.13 (3) 752.13 (3)
+  converters and cable alone: 24.13 samples (0.274 ms) more than inside, in 20 runs of 20
+  R-01, under 10 ms through the cable: yes (8.528 ms at the most)
+  calibrations: PASS (20 of 20 measured; all under 10 ms; inside a run within one sample)
+  xruns in the short runs: 0
+  the start: frames of output to play at the first wake-up (times): 311 (11) 312 (9)
+  the start: runs whose first period did not fit whole: 20 of 20; frames of it let go (times): 192 (20)
+  the start: frames of silence written in their place (times): 192 (20)
+  short writes in the short runs: 0
+  with impulses, one run: 24.13 samples more than inside (peak 0.0903 of full scale)
+  transfers on the bus (Zi: input, Zo: output; bus, device, endpoint):
+    Zi:3:006:1: 1000 transfers in a second, of 8 packets
+    Zo:3:006:1: 1000 transfers in a second, of 8 packets
+
+-- 176400 Hz, 384 frames x 3 periods (6.53 ms of buffer) --
+  a test of the start, in the short runs: full (the engine acts as if the output had no room at the first period)
+  the first run at this rate, 8 s: way round 1448 samples (8.209 ms), found at 3.947 s; at the end 1448 samples (8.209 ms); count slips 0 (largest 0 samples); xruns 0; short writes 0; at the start 0 periods played as silence, 0 frames let go
+  inside, at the end of each run: 20 runs, 1425 to 1427 samples (8.078 to 8.090 ms); runs with slips: 0
+    lengths (times): 1425 (14) 1426 (5) 1427 (1)
+  cable: 20 runs, 1449.09 to 1451.09 samples (8.215 to 8.226 ms); from start to start it moves by 2.00 samples; inside a run the bursts differ by 0.00 at the most
+    lengths (times): 1449.09 (14) 1450.09 (5) 1451.09 (1)
+  converters and cable alone: 24.09 samples (0.137 ms) more than inside, in 20 runs of 20
+  R-01, under 10 ms through the cable: yes (8.226 ms at the most)
+  calibrations: PASS (20 of 20 measured; all under 10 ms; inside a run within one sample)
+  xruns in the short runs: 0
+  the start: frames of output to play at the first wake-up (times): 622 (3) 623 (17)
+  the start: runs whose first period did not fit whole: 20 of 20; frames of it let go (times): 384 (20)
+  the start: frames of silence written in their place (times): 384 (20)
+  short writes in the short runs: 0
+  with impulses, one run: 24.06 samples more than inside (peak 0.0932 of full scale)
+  transfers on the bus (Zi: input, Zo: output; bus, device, endpoint):
+    Zi:3:006:1: 1000 transfers in a second, of 8 packets
+    Zo:3:006:1: 1000 transfers in a second, of 8 packets
+
+finished_utc: 2026-12-05T16:43:01Z
+verdict: PASS (2 of 2 shapes and rates)
