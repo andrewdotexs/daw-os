@@ -860,7 +860,11 @@ Il metodo ha funzionato meglio delle previsioni. Tre giri da venti minuti, ognun
 
 Due misure brevi da preparare e lunghe da aspettare. La prima: suonare la tastiera mentre il motore gira, perché tastiera e scheda audio stanno sullo stesso controller USB, e nessuno ha mai guardato se una disturba l'altra. La seconda: lasciare il motore acceso quattro ore senza nient'altro, e contare quante volte il kernel fa la sua pulizia di memoria quando la macchina non lavora.
 
-_In attesa dei risultati._
+**La tastiera.** Suonata per dieci minuti con il motore acceso: nessuna differenza che si possa misurare. Stesso giro, stesso ritardo dei risvegli, stesso tempo sul bus, al microsecondo. È una buona notizia con un limite scritto: era una tastiera, suonata da una persona, cinquemila byte in dieci minuti. Una superficie piena di cursori ne manda mille volte tanti.
+
+Ci sono voluti quattro tentativi per fare due giri, e la colpa è di un comando: per tenere aperta la porta della tastiera avevo usato `timeout`, un programma che c'è in ogni sistema Linux tranne, a quanto pare, nel nostro. Non l'avevo provato, perché qui non c'è una tastiera; ma che il comando esistesse nell'immagine lo potevo controllare in un minuto nella macchina virtuale. È la regola 13 («ogni comando che uno strumento usa deve esistere nell'immagine»), che vale anche per i comandi scritti a mano in una guida.
+
+_Le quattro ore a macchina ferma: in attesa._
 
 ### Che cosa viene dopo
 
