@@ -810,7 +810,13 @@ Nello stesso sottopasso, le due frequenze che la Fase 1 aveva dimenticato: 88,2 
 
 Dalle letture, tre notizie. La cifratura costa poco: un processore del dominio di sistema cifra 5,8 GB al secondo, e la sessione ne chiede 0,2. Il MIDI della scheda viaggia veloce (un pacchetto ogni 125 µs), quello della tastiera piano (uno al millisecondo). E tutto, scheda, tastiera musicale, tastiera del PC e schermo, sta su un controller USB solo, come si temeva.
 
-_La calibrazione si ripete._
+**Il secondo tentativo.** Le due frequenze passano: 8,5 ms a 88,2 kHz e 8,2 a 176,4, cento avvii l'una; dieci minuti senza un xrun. Il criterio 10 è il primo della fase a chiudersi, e non ha chiesto una riga di codice del motore.
+
+Ma un avvio su cento, a 176,4 kHz, è partito con il buffer d'uscita pieno: è l'«avvio corto» della Fase 1, quello a cui il passo P1.8g aveva dato un rimedio, provato provocando il caso. Qui il rimedio ha fatto metà del lavoro: ha ceduto il primo periodo, e poi ha restituito 31 campioni di silenzio su 384. Il giro di quell'avvio è finito un millisecondo più corto, con dieci scritture corte all'inizio.
+
+La ragione per cui non si era visto è semplice e un po' imbarazzante: il rimedio era stato provato a quattro frequenze, tutte con un periodo di 2 ms esatti. A 88,2 e 176,4 kHz il periodo dura 2,18 ms e non va a tempo con il millisecondo del bus. Sono proprio le due frequenze che la Fase 1 aveva dimenticato di misurare. **Un rimedio provato dove il caso è comodo non è provato dove il caso è scomodo**, e il caso scomodo era quello non misurato.
+
+Non blocca nulla oggi. Peserà quando il motore sarà un servizio che avvia i flussi una volta sola: lì un avvio storto dura quanto la sessione. È un punto aperto, con una prova di cinque minuti per capire se succede sempre.
 
 ### Che cosa viene dopo
 
