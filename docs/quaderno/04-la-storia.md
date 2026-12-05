@@ -852,7 +852,7 @@ Su questo disco oggi ho sbagliato tre previsioni su quattro. Le prossime le ho s
 
 **Conta quanto si legge, non quante richieste si fanno.** Quando le letture portano il disco al suo limite, le scritture aspettano; sotto il limite, no.
 
-Tre giri, ventidue previsioni, nove sbagliate: tutte quelle sulle letture hanno retto, quasi nessuna di quelle sulle scritture. Non è sfortuna: è la misura di quanto so di questo disco sotto quei tre strati. Il conto va tenuto, perché tra qualche settimana c'è la registrazione, che è fatta di scritture.
+Tre giri, diciannove previsioni, sei sbagliate: tutte quelle sulle letture hanno retto, quasi nessuna di quelle sulle scritture. Non è sfortuna: è la misura di quanto so di questo disco sotto quei tre strati. Il conto va tenuto, perché tra qualche settimana c'è la registrazione, che è fatta di scritture.
 
 Il metodo ha funzionato meglio delle previsioni. Tre giri da venti minuti, ognuno pensato per smentire l'idea del giro prima, hanno portato a una regola di progetto semplice: **il processo del disco non è mai ingordo**. Si poteva arrivarci ragionando? Forse. Ma ragionando ero arrivato, la mattina, a tre spiegazioni sbagliate.
 
