@@ -226,6 +226,10 @@ I progetti stanno da subito in un'immagine LUKS2 su loop (prompt aggiornato). `s
 
 **Raccomandazione**: la prima. Le opzioni dell'immagine sono quelle dell'ADR 0004 (`no_read_workqueue` e `no_write_workqueue` scritte nell'intestazione; dentro, XFS con `reflink`), così ciò che si misura è ciò che `homed` creerà.
 
+### D-38 — Come si protegge il disco dalla cache anticipativa
+
+Nata dalla misura di P2.0b (5 dicembre 2026). Alternative, numeri e raccomandazione sono nella [guida del raccordo](P2.0-raccordo.md#domanda-d-38--come-si-protegge-il-disco-dalla-cache-anticipativa): un tetto alla quantità letta da chi non è urgente, dentro `dawos-disk`, invece dello scheduler del kernel. **In attesa della decisione.**
+
 ## Come rispondere
 
 Basta l'elenco delle sigle con la scelta: «D-12 la prima, D-15 confermo le esclusioni tranne…». Dove scegli la raccomandazione puoi scrivere solo «tutte le raccomandate, tranne…».
