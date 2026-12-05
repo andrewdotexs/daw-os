@@ -818,10 +818,25 @@ La ragione per cui non si era visto è semplice e un po' imbarazzante: il rimedi
 
 Non blocca nulla oggi. Peserà quando il motore sarà un servizio che avvia i flussi una volta sola: lì un avvio storto dura quanto la sessione. È un punto aperto, con una prova di cinque minuti per capire se succede sempre.
 
+**La prova di cinque minuti, e un'ipotesi che cade.** Avevo una spiegazione pronta per l'avvio corto: a queste frequenze il periodo non va a tempo con il millisecondo del bus. Era plausibile, aveva un meccanismo, e l'avevo scritta con «ci credo abbastanza». Venti avvii provocati per frequenza: il rimedio regge quaranta volte su quaranta. La spiegazione è sbagliata.
+
+Il dato giusto era nella stessa riga che avevo letto: nell'avvio storto l'uscita aveva da suonare 1152 campioni, il buffer intero, contro i 623 soliti. Non aveva ancora cominciato a suonare. Lo strumento che «provoca il caso» fa credere al motore che il buffer sia pieno, ma il buffer non lo è: prova il rimedio contro un caso finto. In P1.8g avevo scritto la regola 17, «una misura deve poter fallire», e l'avevo rispettata: su un caso che avevo costruito io.
+
+Due cose da tenere. Una spiegazione con un meccanismo convincente vale quanto una senza, finché non c'è la prova che la può smentire: qui la prova costava cinque minuti. E un caso raro simulato non è il caso raro: il rimedio vero, per un servizio che avvia i flussi una volta sola, è forse il più semplice, accorgersi dell'avvio storto e rifarlo.
+
+### P2.0b: la home cifrata
+
+I progetti staranno in una «home» cifrata: un file grande su un disco, che il sistema apre come se fosse un disco a sua volta, cifrato, con dentro un file system. Ogni lettura attraversa tre strati prima di arrivare al disco vero. La Fase 0 li aveva misurati con uno strumento generico; ora si misurano con il carico della sessione di riferimento: 256 file letti insieme, 197 MB al secondo, e sedici scritti con una sincronizzazione dopo ogni blocco.
+
+Tre casi. Il carico da solo. Il carico con accanto un lettore ingordo, che è ciò che farà la cache anticipativa quando ha fretta. E lo stesso con uno «scheduler», il pezzo del kernel che decide in che ordine servire le richieste e che sa leggere le priorità: oggi sul disco non ce n'è nessuno, quindi le priorità che il progetto prevede non le guarda nessuno.
+
+La home è di prova in un senso preciso: la chiave sta in chiaro accanto ai dati. Non protegge nulla, e non deve: serve a misurare quanto costa la cifratura, non a nascondere qualcosa.
+
+_In attesa dei risultati._
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| P2.0b | La home cifrata di prova, misurata con il carico della sessione |
 | P2.0c | Le tastiere suonate mentre il motore gira; la pulizia della memoria del kernel a macchina ferma |
 | P2.1 | Il progetto definitivo |
