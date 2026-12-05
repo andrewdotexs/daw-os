@@ -1,0 +1,302 @@
+
+== when and what ==
+read_utc: 2026-12-05T15:07:52Z
+image: 0.0.1.20261128200517
+kernel: 6.18.64-dawos
+uptime_s: 393
+
+== block devices ==
+NAME          SIZE TYPE FSTYPE         PARTLABEL                         MOUNTPOINT
+nvme0n1     931.5G disk                                                  
+|-nvme0n1p1     1G part vfat           esp                               
+|-nvme0n1p2     4G part erofs          dawos-root-0.0.1.20261128153857   
+|-nvme0n1p3   128M part DM_verity_hash dawos-verity-0.0.1.20261128153857 
+|-nvme0n1p4     4G part erofs          dawos-root-0.0.1.20261128200517   
+|-nvme0n1p5   128M part DM_verity_hash dawos-verity-0.0.1.20261128200517 
+|-nvme0n1p6    32G part ext4           state                             /var
+|-nvme0n1p7   300G part xfs            shared                            
+`-nvme0n1p8 590.3G part xfs            homes                             
+
+== I/O schedulers (the one in brackets is in use) ==
+loop0: [none] mq-deadline kyber ; rotational 0; nr_requests 128
+loop1: [none] mq-deadline kyber ; rotational 0; nr_requests 128
+loop2: [none] mq-deadline kyber ; rotational 0; nr_requests 128
+loop3: [none] mq-deadline kyber ; rotational 0; nr_requests 128
+loop4: [none] mq-deadline kyber ; rotational 0; nr_requests 128
+loop5: [none] mq-deadline kyber ; rotational 0; nr_requests 128
+loop6: [none] mq-deadline kyber ; rotational 0; nr_requests 128
+loop7: [none] mq-deadline kyber ; rotational 0; nr_requests 128
+nvme0n1: [none] mq-deadline kyber ; rotational 0; nr_requests 1023
+
+== room ==
+Filesystem                Size      Used Available Use% Mounted on
+/dev/nvme0n1p6           31.2G    159.8M     31.0G   1% /var
+
+== file systems of the data partitions ==
+homes: mounted at nowhere
+  meta-data=/dev/disk/by-partlabel/homes isize=512    agcount=24, agsize=6447239 blks
+           =                       reflink=1    bigtime=1 inobtcount=1 nrext64=1
+  data     =                       bsize=4096   blocks=154733736, imaxpct=25
+           =                       sunit=0      swidth=0 blks
+  naming   =version 2              bsize=4096   ascii-ci=0, ftype=1, parent=0
+  log      =internal log           bsize=4096   blocks=75553, version=2
+           =                       sectsz=512   sunit=0 blks, lazy-count=1
+shared: mounted at nowhere
+  meta-data=/dev/disk/by-partlabel/shared isize=512    agcount=24, agsize=3276800 blks
+           =                       reflink=1    bigtime=1 inobtcount=1 nrext64=1
+  data     =                       bsize=4096   blocks=78643200, imaxpct=25
+           =                       sunit=0      swidth=0 blks
+  naming   =version 2              bsize=4096   ascii-ci=0, ftype=1, parent=0
+  log      =internal log           bsize=4096   blocks=38475, version=2
+           =                       sectsz=512   sunit=0 blks, lazy-count=1
+
+== encryption ==
+cryptsetup 2.8.4 flags: UDEV BLKID KEYRING KERNEL_CAPI 
+driver       : xts-aes-aesni
+driver       : xts-aes-aesni-avx
+driver       : xts-aes-vaes-avx2
+priority     : 400
+priority     : 401
+priority     : 500
+    aes-xts        512b      5815.8 MiB/s      5832.1 MiB/s
+
+== io_uring ==
+kernel.io_uring_disabled: 0
+
+== what this kernel was built with ==
+CONFIG_IO_URING=y
+CONFIG_VMAP_STACK=y
+CONFIG_BLK_CGROUP_IOPRIO=y
+CONFIG_MQ_IOSCHED_DEADLINE=y
+CONFIG_MQ_IOSCHED_KYBER=y
+# CONFIG_IOSCHED_BFQ is not set
+CONFIG_BLK_DEV_LOOP=y
+CONFIG_DM_CRYPT=y
+CONFIG_SND_RAWMIDI=y
+CONFIG_SND_UMP=y
+# CONFIG_SND_UMP_LEGACY_RAWMIDI is not set
+CONFIG_SND_SEQUENCER=y
+# CONFIG_SND_SEQ_UMP is not set
+# CONFIG_SND_VIRMIDI is not set
+CONFIG_SND_USB_AUDIO_MIDI_V2=y
+# CONFIG_USB_GADGET is not set
+CONFIG_XFS_FS=y
+
+== USB: who is on which controller ==
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/1p, 480M
+/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/2p, 20000M/x2
+/:  Bus 003.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/14p, 480M
+    |__ Port 002: Dev 002, If 0, Class=Vendor Specific Class, Driver=[none], 12M
+    |__ Port 002: Dev 002, If 2, Class=Human Interface Device, Driver=usbhid, 12M
+    |__ Port 004: Dev 003, If 0, Class=Hub, Driver=hub/4p, 480M
+    |__ Port 009: Dev 004, If 0, Class=Audio, Driver=snd-usb-audio, 12M
+    |__ Port 009: Dev 004, If 1, Class=Audio, Driver=snd-usb-audio, 12M
+    |__ Port 010: Dev 005, If 0, Class=Human Interface Device, Driver=usbhid, 1.5M
+    |__ Port 010: Dev 005, If 1, Class=Human Interface Device, Driver=usbhid, 1.5M
+    |__ Port 011: Dev 006, If 0, Class=Audio, Driver=snd-usb-audio, 480M
+    |__ Port 011: Dev 006, If 1, Class=Audio, Driver=snd-usb-audio, 480M
+    |__ Port 011: Dev 006, If 2, Class=Audio, Driver=snd-usb-audio, 480M
+    |__ Port 011: Dev 006, If 3, Class=Vendor Specific Class, Driver=[none], 480M
+    |__ Port 011: Dev 006, If 4, Class=Audio, Driver=snd-usb-audio, 480M
+    |__ Port 011: Dev 006, If 5, Class=Audio, Driver=snd-usb-audio, 480M
+    |__ Port 012: Dev 008, If 0, Class=Human Interface Device, Driver=usbhid, 12M
+    |__ Port 012: Dev 008, If 1, Class=Human Interface Device, Driver=usbhid, 12M
+    |__ Port 012: Dev 008, If 2, Class=Human Interface Device, Driver=usbhid, 12M
+/:  Bus 004.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/8p, 20000M/x2
+
+bus 001 device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+bus 002 device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+bus 003 device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+bus 003 device 002: ID 0b05:19af ASUSTek Computer, Inc. AURA LED Controller
+bus 003 device 003: ID 05e3:0608 Genesys Logic, Inc. Hub
+bus 003 device 004: ID 2467:2018 Nektar Impact LX88+
+bus 003 device 005: ID 145f:02c9 Trust Trust Keyboard
+bus 003 device 006: ID 1235:821d Focusrite-Novation Scarlett 18i20 4th Gen
+bus 003 device 008: ID 056a:8191 Wacom Co., Ltd TouchScreen
+bus 004 device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+
+== USB: how the Scarlett carries MIDI ==
+  bcdUSB               2.00
+    bmAttributes         0xc0
+      bInterfaceNumber        0
+      bAlternateSetting       0
+      bInterfaceClass         1 Audio
+      bInterfaceSubClass      1 Control Device
+      bInterfaceProtocol     32 
+        bcdADC               2.00
+        bmAttributes            3 Internal programmable clock 
+        bmAttributes            0 External clock 
+        bmAttributes            0 External clock 
+        bmAttributes            0 External clock 
+      bInterfaceNumber        1
+      bAlternateSetting       0
+      bInterfaceClass         1 Audio
+      bInterfaceSubClass      2 Streaming
+      bInterfaceProtocol     32 
+      bInterfaceNumber        1
+      bAlternateSetting       1
+      bInterfaceClass         1 Audio
+      bInterfaceSubClass      2 Streaming
+      bInterfaceProtocol     32 
+        bEndpointAddress     0x01  EP 1 OUT
+        bmAttributes            5
+          Transfer Type            Isochronous
+        wMaxPacketSize     0x02d8  1x 728 bytes
+        bInterval               1
+          bmAttributes         0x00
+      bInterfaceNumber        1
+      bAlternateSetting       2
+      bInterfaceClass         1 Audio
+      bInterfaceSubClass      2 Streaming
+      bInterfaceProtocol     32 
+        bEndpointAddress     0x01  EP 1 OUT
+        bmAttributes            5
+          Transfer Type            Isochronous
+        wMaxPacketSize     0x03a8  1x 936 bytes
+        bInterval               1
+          bmAttributes         0x00
+      bInterfaceNumber        1
+      bAlternateSetting       3
+      bInterfaceClass         1 Audio
+      bInterfaceSubClass      2 Streaming
+      bInterfaceProtocol     32 
+        bEndpointAddress     0x01  EP 1 OUT
+        bmAttributes            5
+          Transfer Type            Isochronous
+        wMaxPacketSize     0x03e8  1x 1000 bytes
+        bInterval               1
+          bmAttributes         0x00
+      bInterfaceNumber        2
+      bAlternateSetting       0
+      bInterfaceClass         1 Audio
+      bInterfaceSubClass      2 Streaming
+      bInterfaceProtocol     32 
+      bInterfaceNumber        2
+      bAlternateSetting       1
+      bInterfaceClass         1 Audio
+      bInterfaceSubClass      2 Streaming
+      bInterfaceProtocol     32 
+        bEndpointAddress     0x81  EP 1 IN
+        bmAttributes           37
+          Transfer Type            Isochronous
+        wMaxPacketSize     0x02d8  1x 728 bytes
+        bInterval               1
+          bmAttributes         0x00
+      bInterfaceNumber        2
+      bAlternateSetting       2
+      bInterfaceClass         1 Audio
+      bInterfaceSubClass      2 Streaming
+      bInterfaceProtocol     32 
+        bEndpointAddress     0x81  EP 1 IN
+        bmAttributes           37
+          Transfer Type            Isochronous
+        wMaxPacketSize     0x03a8  1x 936 bytes
+        bInterval               1
+          bmAttributes         0x00
+      bInterfaceNumber        2
+      bAlternateSetting       3
+      bInterfaceClass         1 Audio
+      bInterfaceSubClass      2 Streaming
+      bInterfaceProtocol     32 
+        bEndpointAddress     0x81  EP 1 IN
+        bmAttributes           37
+          Transfer Type            Isochronous
+        wMaxPacketSize     0x03e8  1x 1000 bytes
+        bInterval               1
+          bmAttributes         0x00
+      bInterfaceNumber        3
+      bAlternateSetting       0
+      bInterfaceClass       255 Vendor Specific Class
+      bInterfaceSubClass      1 [unknown]
+      bInterfaceProtocol     32 
+        bEndpointAddress     0x83  EP 3 IN
+        bmAttributes            3
+          Transfer Type            Interrupt
+        wMaxPacketSize     0x0040  1x 64 bytes
+        bInterval               1
+      bInterfaceNumber        4
+      bAlternateSetting       0
+      bInterfaceClass         1 Audio
+      bInterfaceSubClass      1 Control Device
+      bInterfaceProtocol      0 
+        bcdADC               1.00
+      bInterfaceNumber        5
+      bAlternateSetting       0
+      bInterfaceClass         1 Audio
+      bInterfaceSubClass      3 MIDI Streaming
+      bInterfaceProtocol      0 
+      MIDIStreaming Interface Descriptor:
+        bcdADC               1.00
+      MIDIStreaming Interface Descriptor:
+        bJackType               1 Embedded
+      MIDIStreaming Interface Descriptor:
+        bJackType               2 External
+      MIDIStreaming Interface Descriptor:
+        bJackType               1 Embedded
+      MIDIStreaming Interface Descriptor:
+        bJackType               2 External
+        bEndpointAddress     0x02  EP 2 OUT
+        bmAttributes            2
+          Transfer Type            Bulk
+        wMaxPacketSize     0x0200  1x 512 bytes
+        bInterval               0
+        MIDIStreaming Endpoint Descriptor:
+          bNumEmbMIDIJack         1
+        bEndpointAddress     0x82  EP 2 IN
+        bmAttributes            2
+          Transfer Type            Bulk
+        wMaxPacketSize     0x0200  1x 512 bytes
+        bInterval               0
+        MIDIStreaming Endpoint Descriptor:
+          bNumEmbMIDIJack         1
+  bcdUSB               2.10
+
+== ALSA: cards and MIDI devices ==
+ 0 [LX88           ]: USB-Audio - Impact LX88+
+                      Nektar Impact LX88+
+ 1 [Gen            ]: USB-Audio - Scarlett 18i20 4th Gen
+                      Focusrite Scarlett 18i20 4th Gen
+
+  1:        : sequencer
+  8: [ 0- 0]: raw midi
+ 33:        : timer
+ 40: [ 1- 0]: raw midi
+
+by-id by-path controlC0 controlC1 hwC1D0 midiC0D0 midiC1D0 pcmC1D0c pcmC1D0p seq timer 
+-- /proc/asound/card0/midi0
+Impact LX88+
+
+Type: Legacy
+Output 0
+  Tx bytes     : 0
+Input 0
+  Rx bytes     : 0
+Input 1
+  Rx bytes     : 0
+-- /proc/asound/card1/midi0
+Scarlett 18i20 4th Gen
+
+Type: Legacy
+Output 0
+  Tx bytes     : 0
+Input 0
+  Rx bytes     : 0
+the ALSA sequencer is in this kernel
+
+== the kernel's own virtual memory ==
+VmallocTotal:   34359738367 kB
+VmallocUsed:       33596 kB
+VmallocChunk:          0 kB
+areas by who asked for them (the ten largest counts):
+  484 kernel_clone
+  96 acpi_os_map_iomem
+  27 execmem_alloc_rw
+  24 z_erofs_gbuf_growsize
+  24 irq_init_percpu_irqstack
+  23 ttm_bo_kmap
+  23 fork_idle
+  15 bpf_prog_alloc_no_stats
+  6 alloc_large_system_hash
+  4 uncore_get_box_mmio_addr
+kernel stacks in use (kB): 7688
+threads: 439

@@ -3,7 +3,7 @@
 - **Che cos'è**: il rapporto di chiusura della Fase 1, «audio minimo senza interfaccia», chiesto dal [piano della fase](../../fasi/fase-1/00-piano-della-fase-1.md) al passo P1.11. Dice che cosa è stato costruito e misurato, su quale configurazione, con quale esito sui nove criteri, e che cosa resta aperto per la Fase 2.
 - **Macchina**: il 285K (ASUS ROG STRIX Z890-I, Intel Core Ultra 9 285K, 64 GB), con la Focusrite Scarlett 18i20 di quarta generazione; la scheda della macchina è in [hardware-285k.md](../../fasi/fase-0/hardware-285k.md).
 - **Date**: la fase è andata dal 21 novembre al 1° dicembre 2026; la campagna di misura dal 28 novembre al 1° dicembre.
-- **Stato**: definitivo. Redatto il 1° dicembre 2026.
+- **Stato**: definitivo, **rivisto il 2 dicembre 2026** sulla nota dell'utente che elenca ciò che il prompt della fase chiedeva di riportare (criteri con la numerazione del prompt, scostamenti, domande, frequenze non misurate). Redatto il 1° dicembre 2026; la fase è chiusa con l'etichetta `fase-1` sul commit `c2c2771` di `main`. Nota successiva alla chiusura (2 dicembre 2026): il punto aperto A-43, l'obiettivo dei 20 µs, che la versione etichettata elencava tra gli aperti con la proposta di chiuderlo, è stato chiuso dall'utente.
 
 Le etichette sono quelle del documento 0: _(verificato)_ per ciò che è misurato o letto nei dati, _(stima)_ per ciò che è calcolato da altri numeri, _(ipotesi)_ e _(da verificare)_ per ciò che è supposto. Dove non c'è etichetta, il numero è letto dai file delle misure.
 
@@ -11,17 +11,19 @@ Le etichette sono quelle del documento 0: _(verificato)_ per ciò che è misurat
 
 **La piattaforma della Fase 0 regge il motore.** `dawos-engine` ha tenuto la scheda audio per 24 ore sotto carico senza un xrun e senza un campione fuori posto, con la latenza di andata e ritorno sotto i 10 ms a tutte le frequenze.
 
-| Criterio | Che cosa chiede | Esito | Dove |
+| Criterio | Che cosa chiede il prompt della fase | Esito | Dove |
 | --- | --- | --- | --- |
-| 1 | Latenza in loopback sotto i 10 ms, ripetibile | **Raggiunto**, con tre scostamenti decisi dall'utente (sezione 5) | P1.5, P1.12c, P1.8 |
-| 2 | Zero xrun nella campagna | **Raggiunto**: 0 in 24 ore a 96 kHz, 0 nell'ora a 48 e in quella a 192 kHz | P1.10 |
-| 3 | Margine minimo e distribuzione riportati | **Raggiunto**: 781,53 µs su 2000 | P1.10 |
-| 4 | Risveglio sotto i 50 µs, i casi sopra i 20 classificati | **Raggiunto**: 18,68 µs; nessun caso sopra i 20 | P1.10 |
-| 5 | Zero chiamate di sistema nel calcolo | **Raggiunto**: 0 in 172,8 milioni di cicli, e fatto rispettare dal motore | P1.6d, P1.10 |
-| 6 | Al massimo due nell'attesa | **Raggiunto**: una o due per ciclo | P1.6c, P1.10 |
-| 7 | Il grafo su 1–4 core live, lo scambio senza discontinuità | **Raggiunto**: accelerazione 3,56 su quattro; 3659 scambi in un'ora senza un campione fuori posto | P1.7g |
-| 8 | Una risposta scritta su driver audio proprio (Q-14) e patch al kernel (Q-13) | **Raggiunto**: nessuno dei due serve; ADR 0026 e 0027 | P1.8, P1.9 |
-| 9 | Rapporto, ADR aggiornati, punti aperti per la Fase 2, etichetta `fase-1` | Questo documento; l'etichetta alla chiusura di P1.11 | P1.11 |
+| 1 | Cento calibrazioni della latenza in loopback a 48, 96 e 192 kHz: sotto i 10 ms, ripetibili entro un campione | **Raggiunto** sulla quarta generazione con `iso_asap`, con tre scostamenti decisi dall'utente (sezioni 5 e 13) | P1.5, P1.12c, P1.8 |
+| 2 | 24 ore senza xrun | **Raggiunto**: 0 xrun; margine minimo 781,53 µs su 2000, distribuzione nella sezione 4 | P1.10b |
+| 3 | Un'ora a 48 e una a 192 kHz | **Raggiunto**: 0 xrun in tutte e due | P1.10a |
+| 4 | Risveglio sotto i 50 µs, i casi sopra i 20 classificati | **Raggiunto**: 18,68 µs. Nessun ciclo sopra i 20 µs, quindi nulla da classificare; il punto aperto A-43 (l'obiettivo dei 20 µs) è chiuso | P1.10 |
+| 5 | Zero chiamate di sistema nel calcolo e nessun ingresso nel kernel non documentato | **Raggiunto**: 0 chiamate in 172,8 milioni di cicli, fatto rispettare dal motore; 32 ingressi non richiesti, ognuno con la sua causa (sezione 8) | P1.6d, P1.10 |
+| 6 | Al massimo due chiamate di sistema nell'attesa; la protezione di K-04 | **Raggiunto**: una o due per ciclo; prova d'urto cinque casi su cinque, con periodi di 2 ms (sezione 4) | P1.6c, P1.3, P1.10 |
+| 7 | Il grafo in parallelo su 1–4 core live, con il percorso critico | **Raggiunto**: accelerazione 3,56 su quattro; percorso critico 45,59 µs contro 45,38 previsti; 3659 scambi in un'ora senza un campione fuori posto | P1.7g |
+| 8 | Q-13 (patch al kernel) e Q-14 (driver audio proprio) decise con i dati | **Raggiunto**: nessuno dei due serve; ADR 0026 e 0027 | P1.8, P1.9 |
+| 9 | Rapporto, ADR aggiornati, punti aperti per la Fase 2, etichetta `fase-1` | Questo documento; etichetta `fase-1` sul commit `c2c2771` | P1.11 |
+
+**Correzione del 2 dicembre 2026.** La versione etichettata numerava i criteri da 2 a 6 in un altro modo (il 3 era «il margine», il 5 e il 6 le due metà della regola sulle chiamate di sistema): li avevo ricostruiti dal piano, perché il prompt non è nel repository. La numerazione qui sopra è quella del prompt, dalla nota dell'utente del 2 dicembre. I numeri misurati non cambiano; la tabella della guida di P1.10 conserva la numerazione vecchia.
 
 Il sottoprodotto che non era nei criteri: **le due strade lunghe del progetto, il driver audio nostro e le patch al kernel, non servono**. Il kernel è quello a monte con una patch di una riga.
 
@@ -106,6 +108,10 @@ Il requisito R-01 chiede meno di 10 ms di andata e ritorno. La misura è il giro
 
 Quarta generazione, con la patch dell'ADR 0026: 400 avvii dei flussi (100 per frequenza), ripetuti tre volte, tutti sotto i 10 ms _(verificato, P1.8f e P1.8g)_. Senza la patch la stessa interfaccia dava 10,2 ms a 48 kHz e 10,9 a 44,1: R-01 non rispettato.
 
+**Tra un avvio dei flussi e l'altro** il giro non è lo stesso (A-59). Sulla quarta generazione con `iso_asap`, nelle misure del conteggio di questa campagna e di P1.8: a 48 kHz 368, 369, 374 o 375 campioni; a 96 kHz 728 o 729; a 192 kHz tra 1448 e 1473. Dentro un avvio è costante al campione: in 24 ore, 728 all'inizio e alla fine.
+
+**Il criterio era stato superato una prima volta in P1.5 sulla seconda generazione** (5,5–7,8 ms per il cavo, senza patch), con una riserva: a 192 kHz tre avvii su cento avevano uno slittamento di avvio. Sulla quarta generazione, dopo il rimedio di P1.8g, nei 400 avvii non c'è stato.
+
 I tre scostamenti dal criterio com'era scritto, decisi dall'utente durante la fase:
 
 - **tre periodi, non due** (D-14): con due periodi corti il segnale slittava senza xrun;
@@ -154,6 +160,7 @@ Il passo più lungo del calcolo con un ingresso dentro: 2,06 µs. A motore spent
 ## 10. Limiti di questa misura
 
 - **Una macchina, un'interfaccia, un esemplare di ognuna.** Nulla dice di un'altra scheda madre o di un'altra interfaccia; la seconda generazione della 18i20 resta sul percorso a monte con i suoi punti aperti.
+- **88,2 e 176,4 kHz non sono mai state misurate**: né calibrate né tenute per dieci minuti. Il requisito R-02 le comprende; P1.5 le aveva rimandate alla campagna, e la campagna ha misurato 48, 96 e 192 kHz. Passa alla Fase 2 (criterio 10 del suo prompt).
 - **Una campagna sola di 24 ore.** I primi due tentativi sono stati interrotti per la rete; la ripetibilità da un giorno all'altro non è misurata.
 - **Il carico del motore è sintetico**: quattro thread al 60 %, costo costante. Una sessione vera ha un costo che cambia a ogni ciclo, plugin di terzi, lo streaming dal disco e il MIDI. Nessuno dei quattro c'è.
 - **Il margine è misurato al 60 %.** Che cosa succede all'85 % è stato visto per minuti (P1.7b), non per ore.
@@ -168,7 +175,9 @@ L'elenco completo è in [02-punti-aperti.md](../../02-punti-aperti.md). Qui ciò
 
 | Sigla | Che cosa | Perché conta per la Fase 2 |
 | --- | --- | --- |
-| A-78 | La pulizia della memoria del kernel, sei volte al giorno sui core live | Contarla in una sessione vera, senza la campagna |
+| A-78 | La pulizia della memoria del kernel, sei volte al giorno sui core live. Nel registro dei rischi del documento di progetto è il rischio che l'utente indica come **K-16** (la pulizia della memoria virtuale del kernel manda una richiesta a tutti i core); nel registro del repository K-16 è un altro rischio (il driver grafico sul kernel real-time): le due numerazioni vanno allineate | Contarla in una sessione vera, senza la campagna; con più processi la riserva potrebbe riempirsi più spesso |
+| A-79 | Il firmware della Scarlett (`scarlett4-firmware`) non è software libero: si può ridistribuire senza modifiche, per prodotti Focusrite ([ADR 0024](../../adr/0024-interfaccia-fcp-server-e-firmware.md)) | Non riguarda le misure. Va deciso prima della variante `prod` e di ogni distribuzione pubblica dell'immagine |
+| — | 88,2 e 176,4 kHz mai misurate | Criterio 10 della Fase 2 |
 | A-73 | Il compilatore del grafo sottostima il ciclo su più thread (fino al 7 %) | La sessione di riferimento deve metterlo in conto |
 | A-74 | Chi aspetta un nodo di un thread bloccato taglia i suoi cicli per intero | Con i plugin, il buco va misurato |
 | A-71 | Il carico di riferimento costa il 14 % più del nucleo in C, ed è calibrato a 96 kHz | Prima di usarlo per dimensionare |
@@ -176,7 +185,6 @@ L'elenco completo è in [02-punti-aperti.md](../../02-punti-aperti.md). Qui ciò
 | A-59, A-62, A-58, A-57 | L'avvio dei flussi e l'assestamento, sulla seconda generazione | Solo se la seconda generazione resta supportata: decisione da prendere |
 | A-53 | La Scarlett condivide il controller USB con tastiera e schermo touch | Mai misurato usando gli altri dispositivi: con l'interfaccia della Fase 3 succederà |
 | A-63, A-64, A-65 | Un timer che tarda sui core `system`; il tick e il lock sul core dell'interrupt della scheda | Non affrontati: il risveglio è rimasto sotto i 20 µs. Tornano se l'obiettivo si stringe |
-| A-43 | L'obiettivo dei 20 µs | Sul ciclo vero, in 24 ore, il peggiore è 18,68 µs: propongo di chiuderlo, decide l'utente |
 | A-67 | `fcp-server` acceso durante l'audio, e la sua licenza | Prima di ogni distribuzione |
 | A-77 | Il messaggio di `fakeroot` nella costruzione dell'immagine | Un controllo sui proprietari dei file, mai fatto |
 
@@ -188,7 +196,34 @@ Tre regole che la fase lascia a chi scriverà la DAW:
 
 Fuori dalla fase, da decidere con l'utente: proporre a monte la patch `iso_asap`.
 
-## 12. Dove sono i dati
+## 12. Le domande da D-10 a D-21
+
+Il prompt chiedeva di riproporle. Sette servivano alla fase e sono decise; le altre passano.
+
+| Domanda | Stato |
+| --- | --- |
+| D-11 (regola sulle chiamate di sistema), D-14 (forma del buffer), D-17 (backend), D-18 (regole per Rust), D-26, D-27, D-28 | Decise il 21 e 22 novembre 2026 ([le domande](../../fasi/fase-1/01-domande-da-d10-a-d21.md)) |
+| D-10 (passaggio tra motore e host) | Decisa il 25 novembre per il grafo: assegnazione statica ([ADR 0025](../../adr/0025-grafo-assegnazione-statica.md)). Il passaggio verso l'host dei plugin resta per la Fase 4 |
+| D-16 (carico di R-04) | Chiusa prima della fase (ADR 0011) |
+| **D-12** (codifica del journal), **D-13** (contenuto del journal), **D-15** (automazione, mappa del tempo, compensazione), **D-20** (tempo musicale), **D-21** (annullamento) | **Aperte: sono le prime decisioni della Fase 2** |
+| D-19 (trasporto MCP) | Aperta, per la Fase 3 |
+
+## 13. Gli scostamenti dal prompt della fase
+
+Dove la fase ha fatto qualcosa di diverso da ciò che il prompt diceva, e la decisione che lo giustifica.
+
+| | Il prompt diceva | Che cosa si è fatto | Decisione |
+| --- | --- | --- | --- |
+| 1 | Due periodi da un quanto di 128, 256 o 512 campioni | **Tre periodi da 2 ms**: 96, 192 e 384 campioni secondo la frequenza. Il requisito R-01 del master prompt nomina ancora i quanti vecchi | D-14, utente, 22 novembre 2026: con due periodi il segnale slittava |
+| 2 | Ripetibilità entro un campione | Entro un campione **dentro un avvio dei flussi**, non tra avvii | A-59, utente, 22 novembre 2026 |
+| 3 | Campagna a 256 campioni | Forma `192:3`, quella di tutte le misure della fase | Utente, 28 novembre 2026 |
+| 4 | Q-14: una «configurazione» del driver di serie che rispetti R-01 e l'ADR 0021 | Il driver di serie **con una patch del kernel di una riga** (`iso_asap`), dietro un interruttore. Non è una configurazione: è una modifica al kernel, piccola e fuori albero | [ADR 0026](../../adr/0026-driver-audio-di-serie-con-iso-asap.md), utente, 26 novembre 2026 |
+| 5 | Al più, nel kernel, la serie sul rinvio degli interrupt tra core | Quella serie non è entrata. È entrata un'altra patch, `iso_asap`, con la regola dell'ADR 0007 sulle patch fuori albero | [ADR 0027](../../adr/0027-nessuna-serie-sul-rinvio-degli-interrupt.md), [ADR 0007](../../adr/0007-versioni-buildroot-e-kernel.md) |
+| 6 | La Scarlett su una porta con un controller USB dedicato | Quel controller non esiste: le linee USB 2.0 delle porte Thunderbolt arrivano al controller del chipset, lo stesso di tastiera e schermo touch | Punto aperto A-53, da P1.0; mai misurato con gli altri dispositivi in uso |
+| 7 | Fissare la frequenza della parte comune del processore | Non fissata: la coda dei ritardi aveva un'altra causa, lo schermo senza driver grafico | [ADR 0022](../../adr/0022-driver-grafico-all-avvio.md), P1.0 |
+| 8 | La Scarlett 18i20 con `fcp-server` | Sviluppo sulla seconda generazione, accettazione sulla quarta, arrivata il 24 novembre | D-28, utente, 21 novembre 2026 |
+
+## 14. Dove sono i dati
 
 Le cartelle delle misure hanno ancora il percorso della Fase 0: `docs/misure/fase-0/raw/`.
 

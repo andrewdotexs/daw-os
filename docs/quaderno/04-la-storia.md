@@ -771,8 +771,51 @@ Tre cose la fase le ha trovate senza cercarle, e valgono più dei numeri.
 
 Che cosa la fase non dice è scritto nel rapporto, sezione 10: una macchina sola, un'interfaccia sola, un giorno solo, un carico finto. La Fase 2 comincia da lì.
 
+### Dopo la chiusura: il rapporto riletto contro il prompt
+
+Avevo scritto, consegnando il rapporto, che non potevo verificare se copriva tutto ciò che il prompt della fase chiedeva: il prompt non è nel repository. L'utente ha risposto con un elenco da spuntare. Ne sono uscite quattro cose.
+
+- **La numerazione dei criteri era sbagliata.** Dal 2 al 6 li avevo ricostruiti dal piano, e il mio «criterio 3» era il margine, mentre nel prompt è l'ora a 48 e a 192 kHz. I numeri misurati erano giusti; le etichette no. Un rapporto che cita «il criterio 3» e intende un'altra cosa è un rapporto che qualcuno, tra un anno, leggerà male.
+- **Mancava un posto solo per gli scostamenti**: otto volte la fase ha fatto qualcosa di diverso da ciò che il prompt diceva, ognuna con la sua decisione. Erano tutte scritte, sparse in otto guide. La più istruttiva è la quarta: il prompt chiedeva una «configurazione» del driver di serie, e ciò che è stato adottato è una patch del kernel. Piccola, giustificata, decisa insieme: ma non è una configurazione, e va chiamata con il suo nome.
+- **Due frequenze non sono mai state misurate** (88,2 e 176,4 kHz). Il passo P1.5 le aveva rimandate alla campagna; la campagna ha misurato le altre tre; nessuno se n'è accorto, io per primo.
+- **Due registri dei rischi numerano in modo diverso**: quello del repository e quello del documento di progetto chiamano K-16 due cose diverse.
+
+Nessuna delle quattro cambia l'esito della fase. Tutte e quattro dicono la stessa cosa: **chi scrive il rapporto non è la persona giusta per dire che è completo**. La frase «non ho verificato che…» in fondo alla consegna è servita: è da lì che è partito l'elenco.
+
+### Fase 2: l'apertura
+
+La Fase 2 si chiama «sessione e progetto». Alla fine dawOS deve aprire un brano, suonarlo dal disco, registrarci sopra, salvarlo continuamente e ritrovarlo intatto dopo un crash. La domanda è una sola: la sessione di riferimento (256 tracce, otto nodi di carico l'una, sedici dal vivo) regge sul 285K con il disco vero?
+
+La prima consegna non ha codice. Ha tre documenti.
+
+- **Il piano**: dieci passi, dieci rischi nuovi, e una tabella di ciò che il prompt dà per scontato e che non è vero. Due esempi. Il carico della campagna, com'è oggi, occupa proprio i processori su cui andrà il calcolo anticipativo: senza decidere che cosa farne, il criterio «non oltre il 75 %» non si può misurare. E un file di registrazione che superi i 4 GiB in due ore, come il criterio chiede, a 96 kHz esiste solo se la traccia è stereo.
+- **Le domande**: le cinque rimaste dalla Fase 1 e sette nuove. Quella che pesa di più viene da una misura della Fase 1: un processo che restituisce memoria fa pulire la memoria di traduzione a tutti i processori su cui girano i suoi thread. Quindi chi parla con il disco non può stare nello stesso processo dei thread live, o deve vivere con le loro regole. Propongo un processo a parte.
+- **Il progetto, in bozza**: quattro processi e tre confini. È scritto sulle risposte che raccomando, e dice a ogni sezione da quale domanda dipende.
+
+Perché una bozza e non il progetto finito, come il prompt chiedeva: il formato del journal dipende da quattro domande, la forma dei processi da due. Scriverlo finito prima delle risposte voleva dire scegliere al posto dell'utente, o riscriverlo.
+
+### P2.0a: il raccordo, prima parte
+
+L'utente ha scelto tutte le alternative raccomandate. Il primo passo della fase non scrive la sessione: **legge la macchina**.
+
+Il piano della Fase 2 ha una decina di frasi marcate «da verificare»: quale scheduler ha il disco, quanto costa la cifratura sui processori che la faranno, come la scheda porta il MIDI, dove finiscono le tastiere. Sono tutte letture di pochi secondi. Farle dopo aver scritto il codice vorrebbe dire scoprire tardi ciò che si poteva sapere subito: è l'errore della Fase 0 con i menu del firmware «descritti a memoria».
+
+Una parte delle letture non ha avuto bisogno della macchina vera. Il kernel della macchina virtuale è lo stesso del 285K, quindi ciò che dipende solo da lui lo si legge qui. Tre cose sono uscite prima ancora di chiedere un comando all'utente: le priorità di lettura e scrittura, oggi, non le guarda nessuno (il disco non ha uno scheduler in uso, ma due sono disponibili); per il MIDI il kernel andrà ricostruito con due opzioni in più; e la memoria che il kernel «pulisce» sei volte al giorno (la scoperta delle 24 ore) è fatta quasi tutta di pile di thread.
+
+Nello stesso sottopasso, le due frequenze che la Fase 1 aveva dimenticato: 88,2 e 176,4 kHz, cento avvii e dieci minuti l'una, con gli strumenti di allora.
+
+**Il primo tentativo.** Le letture sono andate. La calibrazione è finita in dieci secondi con zero su due, senza aver misurato nulla. Con la tastiera MIDI collegata, come il passo chiedeva, le schede audio USB erano due: per il kernel una tastiera MIDI è una scheda audio senza audio, e ha preso il numero zero. Gli strumenti cercavano «la prima scheda USB». L'hanno trovata.
+
+È un difetto da niente, e dice una cosa seria sul passaggio dalla Fase 1 alla Fase 2: per undici giorni la macchina ha avuto una sola cosa collegata, e ogni strumento lo dava per scontato senza saperlo. Il raccordo serve a questo. La prima tastiera collegata ha rotto tredici strumenti; meglio lei, oggi, che il motore tra un mese.
+
+Dalle letture, tre notizie. La cifratura costa poco: un processore del dominio di sistema cifra 5,8 GB al secondo, e la sessione ne chiede 0,2. Il MIDI della scheda viaggia veloce (un pacchetto ogni 125 µs), quello della tastiera piano (uno al millisecondo). E tutto, scheda, tastiera musicale, tastiera del PC e schermo, sta su un controller USB solo, come si temeva.
+
+_La calibrazione si ripete._
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| Fase 2 | Il piano è da scrivere, con l'utente. Parte da ciò che il rapporto elenca come aperto e come non misurato |
+| P2.0b | La home cifrata di prova, misurata con il carico della sessione |
+| P2.0c | Le tastiere suonate mentre il motore gira; la pulizia della memoria del kernel a macchina ferma |
+| P2.1 | Il progetto definitivo |

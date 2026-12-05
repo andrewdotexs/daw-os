@@ -1,0 +1,134 @@
+dawos-engine 0.1.0
+backend: alsa
+rate_hz: 176400
+quantum_frames: 384
+period_us: 2176.870
+live_threads: 4
+live_cpus: 4,5,6,7
+system_cpus: 16,17,18,19
+scheduling: fifo 80 (watchdog: fifo 95)
+memory_locked: yes; memory freed is kept, never given back to the kernel
+syscall_dispatch: on (every thread of the cycle tried it at its start)
+syscalls_stopped_in_compute: 0
+seconds: 300
+load_percent: 0
+vector_unit: AVX2 and FMA
+denormals: taken for zero on the live threads (FTZ and DAZ)
+margin_us: 150
+fault: none
+watchdog_rounds: 137814
+systemd_listening: no
+
+threads (delays and times in microseconds):
+slot   kind   end        cycles  missed incomplete overruns  late_avg  late_max compute_avg compute_max least_margin  behind
+0      first  stopped    137810       5          0        0      7.26     12.98        4.36        6.13      2170.74       0
+1      first  stopped    137810       5          0        0      7.29     13.00        0.22        0.83      2176.04       0
+2      first  stopped    137810       5          0        0      7.29     13.01        0.22        0.80      2176.07       0
+3      first  stopped    137810       5          0        0      7.30     13.02        0.23        0.79      2176.08       0
+
+card_capture: hw:Gen,0
+card_playback: hw:Gen,0
+card_format: S32_LE, 176400 Hz, 10 inputs, 10 outputs
+card_period_frames: 384 (buffer: capture 1152, playback 1152)
+card_linked: yes
+card_period_stamps: yes (the wake-up delay is counted from the stamp of the period)
+card_cycles: 137811 with the card, 0 without
+warm_up_seconds: 0
+card_xruns: 0 (0 of them in the warm-up)
+card_recoveries: 0 (longest 0.00 ms)
+card_restarts_after_a_pause: 0 (the start before had given no input)
+card_waits_without_period: 0
+card_lost: 0 (last error number 0), back 0, attempts to open it again 0
+card_short_writes: 0 (0 of them in the warm-up)
+card_start_top_ups: 0 (0 frames let go at a start, where the output was still full of the first silence: played as silence, 0 frames of it written, 0 not given back)
+card_first_start_1: at 2.577 ms; 529 frames ready, 623 to play; 384 of 384 written, 0 let go, 0 of silence before
+card_first_start_2: at 4.584 ms; 498 frames ready, 654 to play; 384 of 384 written, 0 let go, 0 of silence before
+card_first_start_3: at 6.583 ms; 467 frames ready, 685 to play; 384 of 384 written, 0 let go, 0 of silence before
+card_first_start_4: at 8.575 ms; 436 frames ready, 716 to play; 384 of 384 written, 0 let go, 0 of silence before
+card_stamps_not_believed: 0
+card_followers: 413433 cycles after a tick of the card, 9 of them with periods gone by, 0 wake-ups with no cycle; timers of the card opened 3, refused 0
+tone: none
+count_on_input_5: way round 1464 samples (8.299 ms), found at 3.941 s; at the end 1464 samples (8.299 ms)
+count_slips_on_input_5: 0 (largest 0 samples); in the warm-up 0 (largest 0)
+count_samples_on_input_5: 52223930 in place, 0 out of place
+routes: none
+
+record_of_every_cycle: 551240 cycles read, 0 dropped (rings of 4096 records, the fullest held 10)
+record, slot 0: 137810 cycles after the warm-up, 0 in it (0 without a card); microseconds:
+                               least      mean      half       99%     99.9%    99.99%      most
+  period, off the nominal     152.39    291.17    180.00    840.00    840.00    840.00   4822.78
+  wake-up                       3.11      7.26      7.25      8.25     12.00     12.75     12.98
+  input and patch               2.02      3.02      3.25      3.50      3.50      3.50      4.10
+  nodes                         0.01      0.01      0.25      0.25      0.25      0.25      0.27
+  output                        0.69      1.33      1.50      1.75      1.75      1.75      2.12
+  compute, whole                2.77      4.36      4.50      4.75      5.00      5.00      6.13
+  period_us: least 1975.44, most 6999.65 (nominal 2176.87)
+  wake_up_bands: under 5 us 400, 5 to 10 136659, 10 to 20 751, 20 to 50 0, 50 and over 0
+  least_margin_us: 2170.74
+  card_frames_at_the_wake_up: ready 384 to 561, to play 591 to 768
+  periods_gone_by: 5; cycles cut by the budget: 0; cycles without the patch: 0; system calls stopped in the compute phase: 0; worst wake-up of the warm-up: 0.00 us
+record, slot 1: 137810 cycles after the warm-up, 0 in it (0 without a card); microseconds:
+                               least      mean      half       99%     99.9%    99.99%      most
+  period, off the nominal     152.39    291.17    180.00    840.00    840.00    840.00   4822.78
+  wake-up                       3.14      7.29      7.50      8.25     12.00     12.75     13.00
+  input and patch               0.07      0.19      0.25      0.50      0.50      0.50      0.76
+  nodes                         0.01      0.01      0.25      0.25      0.25      0.25      0.55
+  output                        0.01      0.01      0.25      0.25      0.25      0.25      0.41
+  compute, whole                0.10      0.22      0.25      0.50      0.50      0.75      0.83
+  period_us: least 1975.44, most 6999.65 (nominal 2176.87)
+  wake_up_bands: under 5 us 397, 5 to 10 136660, 10 to 20 753, 20 to 50 0, 50 and over 0
+  least_margin_us: 2176.04
+  card_frames_at_the_wake_up: ready 0 to 0, to play 0 to 0
+  periods_gone_by: 5; cycles cut by the budget: 0; cycles without the patch: 0; system calls stopped in the compute phase: 0; worst wake-up of the warm-up: 0.00 us
+record, slot 2: 137810 cycles after the warm-up, 0 in it (0 without a card); microseconds:
+                               least      mean      half       99%     99.9%    99.99%      most
+  period, off the nominal     152.39    291.17    180.00    840.00    840.00    840.00   4822.78
+  wake-up                       3.53      7.29      7.50      8.25     12.00     12.75     13.01
+  input and patch               0.07      0.19      0.25      0.50      0.50      0.73      0.73
+  nodes                         0.01      0.01      0.25      0.25      0.25      0.25      0.44
+  output                        0.01      0.01      0.25      0.25      0.25      0.25      0.54
+  compute, whole                0.10      0.22      0.25      0.50      0.50      0.75      0.80
+  period_us: least 1975.44, most 6999.65 (nominal 2176.87)
+  wake_up_bands: under 5 us 392, 5 to 10 136667, 10 to 20 751, 20 to 50 0, 50 and over 0
+  least_margin_us: 2176.07
+  card_frames_at_the_wake_up: ready 0 to 0, to play 0 to 0
+  periods_gone_by: 5; cycles cut by the budget: 0; cycles without the patch: 0; system calls stopped in the compute phase: 0; worst wake-up of the warm-up: 0.00 us
+record, slot 3: 137810 cycles after the warm-up, 0 in it (0 without a card); microseconds:
+                               least      mean      half       99%     99.9%    99.99%      most
+  period, off the nominal     152.39    291.17    180.00    840.00    840.00    840.00   4822.78
+  wake-up                       3.17      7.30      7.50      8.25     12.00     12.75     13.02
+  input and patch               0.08      0.20      0.25      0.25      0.50      0.73      0.73
+  nodes                         0.01      0.01      0.25      0.25      0.25      0.25      0.52
+  output                        0.01      0.01      0.25      0.25      0.25      0.25      0.32
+  compute, whole                0.11      0.23      0.25      0.50      0.50      0.75      0.79
+  period_us: least 1975.44, most 6999.65 (nominal 2176.87)
+  wake_up_bands: under 5 us 398, 5 to 10 136659, 10 to 20 753, 20 to 50 0, 50 and over 0
+  least_margin_us: 2176.08
+  card_frames_at_the_wake_up: ready 0 to 0, to play 0 to 0
+  periods_gone_by: 5; cycles cut by the budget: 0; cycles without the patch: 0; system calls stopped in the compute phase: 0; worst wake-up of the warm-up: 0.00 us
+record, the 4 threads together: 137810 cycles after the warm-up that all of them took; microseconds:
+                               least      mean      half       99%     99.9%    99.99%      most
+  first awake to last           0.02      0.04      0.25      0.25      0.25      0.50      0.63
+cycles_to_look_at: 12 after the warm-up (12 the card told of the period late); 0 in it (none)
+card_told_late_by_minute: 12 0 0 0 0 0 (from the first period, the warm-up too)
+  slot 0 cycle 524 at 1.143 s: the card told of the period late, 3976.11 us after the period before (1.83 periods); periods gone by 1
+      it: woke 7.77 us after the period was due; input 3.04, nodes 0.01 (0 of them), output 1.37 us; ended 2172.44 us before the instant it had to end by; card: 441 frames ready, 711 to play
+      the one before: woke 7.60 us after the period was due; input 3.13, nodes 0.01 (0 of them), output 1.33 us; ended 2172.39 us before the instant it had to end by; card: 473 frames ready, 679 to play
+  slot 1 cycle 524 at 1.143 s: the card told of the period late, 3976.11 us after the period before (1.83 periods); periods gone by 1
+      it: woke 7.78 us after the period was due; input 0.21, nodes 0.01 (0 of them), output 0.01 us; ended 2176.63 us before the instant it had to end by; card: 0 frames ready, 0 to play
+      the one before: woke 7.64 us after the period was due; input 0.17, nodes 0.01 (0 of them), output 0.01 us; ended 2176.68 us before the instant it had to end by; card: 0 frames ready, 0 to play
+  slot 2 cycle 524 at 1.143 s: the card told of the period late, 3976.11 us after the period before (1.83 periods); periods gone by 1
+      it: woke 7.80 us after the period was due; input 0.16, nodes 0.01 (0 of them), output 0.01 us; ended 2176.68 us before the instant it had to end by; card: 0 frames ready, 0 to play
+      the one before: woke 7.62 us after the period was due; input 0.22, nodes 0.01 (0 of them), output 0.01 us; ended 2176.63 us before the instant it had to end by; card: 0 frames ready, 0 to play
+  slot 0 cycle 527 at 1.149 s: the card told of the period late, 6015.07 us after the period before (2.76 periods); periods gone by 2
+      it: woke 7.58 us after the period was due; input 2.97, nodes 0.01 (0 of them), output 1.28 us; ended 2172.61 us before the instant it had to end by; card: 409 frames ready, 743 to play
+      the one before: woke 7.77 us after the period was due; input 3.04, nodes 0.01 (0 of them), output 1.37 us; ended 2172.44 us before the instant it had to end by; card: 441 frames ready, 711 to play
+  slot 1 cycle 527 at 1.149 s: the card told of the period late, 6015.07 us after the period before (2.76 periods); periods gone by 2
+      it: woke 7.63 us after the period was due; input 0.22, nodes 0.01 (0 of them), output 0.01 us; ended 2176.62 us before the instant it had to end by; card: 0 frames ready, 0 to play
+      the one before: woke 7.78 us after the period was due; input 0.21, nodes 0.01 (0 of them), output 0.01 us; ended 2176.63 us before the instant it had to end by; card: 0 frames ready, 0 to play
+  slot 2 cycle 527 at 1.149 s: the card told of the period late, 6015.07 us after the period before (2.76 periods); periods gone by 2
+      it: woke 7.63 us after the period was due; input 0.20, nodes 0.01 (0 of them), output 0.01 us; ended 2176.64 us before the instant it had to end by; card: 0 frames ready, 0 to play
+      the one before: woke 7.80 us after the period was due; input 0.16, nodes 0.01 (0 of them), output 0.01 us; ended 2176.68 us before the instant it had to end by; card: 0 frames ready, 0 to play
+  ... and 6 more, not shown (of each kind the first 6; of the late wake-ups the worst 6)
+audio: PASS (0 xruns, allowed; the count comes back on input 5 after 1464 samples)
+compute: PASS (no system call in the compute phase)
