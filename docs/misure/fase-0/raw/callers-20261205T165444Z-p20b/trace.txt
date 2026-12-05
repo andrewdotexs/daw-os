@@ -1,0 +1,1296 @@
+# tracer: nop
+#
+# entries-in-buffer/entries-written: 172/172   #P:24
+#
+#                                _-----=> irqs-off/BH-disabled
+#                               / _----=> need-resched
+#                              | / _---=> hardirq/softirq
+#                              || / _--=> preempt-depth
+#                              ||| / _-=> migrate-disable
+#                              |||| /     delay
+#           TASK-PID     CPU#  |||||  TIMESTAMP  FUNCTION
+#              | |         |   |||||     |         |
+              sh-28309   [016] ...1.  6806.009794: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_enable_cpuslocked
+ => static_key_enable
+ => tracepoint_add_func
+ => tracepoint_probe_register
+ => __ftrace_event_enable_disable
+ => register_trigger
+ => event_trigger_parse
+ => trigger_process_regex
+ => event_trigger_write
+ => vfs_write
+ => ksys_write
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+              sh-28309   [016] ...1.  6806.009796: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_enable_cpuslocked
+ => static_key_enable
+ => tracepoint_add_func
+ => tracepoint_probe_register
+ => __ftrace_event_enable_disable
+ => register_trigger
+ => event_trigger_parse
+ => trigger_process_regex
+ => event_trigger_write
+ => vfs_write
+ => ksys_write
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+              sh-28309   [016] ...1.  6806.009797: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_enable_cpuslocked
+ => static_key_enable
+ => tracepoint_add_func
+ => tracepoint_probe_register
+ => __ftrace_event_enable_disable
+ => register_trigger
+ => event_trigger_parse
+ => trigger_process_regex
+ => event_trigger_write
+ => vfs_write
+ => ksys_write
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+              sh-28309   [016] ...1.  6806.009798: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_enable_cpuslocked
+ => static_key_enable
+ => tracepoint_add_func
+ => tracepoint_probe_register
+ => __ftrace_event_enable_disable
+ => register_trigger
+ => event_trigger_parse
+ => trigger_process_regex
+ => event_trigger_write
+ => vfs_write
+ => ksys_write
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+              sh-28309   [016] ...1.  6806.009805: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_enable_cpuslocked
+ => static_key_enable
+ => tracepoint_add_func
+ => tracepoint_probe_register
+ => __ftrace_event_enable_disable
+ => register_trigger
+ => event_trigger_parse
+ => trigger_process_regex
+ => event_trigger_write
+ => vfs_write
+ => ksys_write
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+              sh-28309   [016] ...1.  6806.009805: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_enable_cpuslocked
+ => static_key_enable
+ => tracepoint_add_func
+ => tracepoint_probe_register
+ => __ftrace_event_enable_disable
+ => register_trigger
+ => event_trigger_parse
+ => trigger_process_regex
+ => event_trigger_write
+ => vfs_write
+ => ksys_write
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+              sh-28309   [016] ...1.  6806.009806: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_enable_cpuslocked
+ => static_key_enable
+ => tracepoint_add_func
+ => tracepoint_probe_register
+ => __ftrace_event_enable_disable
+ => register_trigger
+ => event_trigger_parse
+ => trigger_process_regex
+ => event_trigger_write
+ => vfs_write
+ => ksys_write
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+              sh-28309   [016] ...1.  6806.009807: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_enable_cpuslocked
+ => static_key_enable
+ => tracepoint_add_func
+ => tracepoint_probe_register
+ => __ftrace_event_enable_disable
+ => register_trigger
+ => event_trigger_parse
+ => trigger_process_regex
+ => event_trigger_write
+ => vfs_write
+ => ksys_write
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+              sh-28309   [016] ...1.  6806.009813: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_enable_cpuslocked
+ => static_key_enable
+ => tracepoint_add_func
+ => tracepoint_probe_register
+ => __ftrace_event_enable_disable
+ => register_trigger
+ => event_trigger_parse
+ => trigger_process_regex
+ => event_trigger_write
+ => vfs_write
+ => ksys_write
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+              sh-28309   [016] ...1.  6806.009813: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_enable_cpuslocked
+ => static_key_enable
+ => tracepoint_add_func
+ => tracepoint_probe_register
+ => __ftrace_event_enable_disable
+ => register_trigger
+ => event_trigger_parse
+ => trigger_process_regex
+ => event_trigger_write
+ => vfs_write
+ => ksys_write
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+              sh-28309   [016] ...1.  6806.009814: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_enable_cpuslocked
+ => static_key_enable
+ => tracepoint_add_func
+ => tracepoint_probe_register
+ => __ftrace_event_enable_disable
+ => register_trigger
+ => event_trigger_parse
+ => trigger_process_regex
+ => event_trigger_write
+ => vfs_write
+ => ksys_write
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+              sh-28309   [016] ...1.  6806.009814: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_enable_cpuslocked
+ => static_key_enable
+ => tracepoint_add_func
+ => tracepoint_probe_register
+ => __ftrace_event_enable_disable
+ => register_trigger
+ => event_trigger_parse
+ => trigger_process_regex
+ => event_trigger_write
+ => vfs_write
+ => ksys_write
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+       sshd-auth-28337   [017] ...1.  6817.590079: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=__bpf_arch_ibpb csd=00000000d25b8ff9
+       sshd-auth-28337   [017] ...1.  6817.590086: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => bpf_prog_pack_alloc
+ => bpf_jit_binary_pack_alloc
+ => bpf_int_jit_compile
+ => bpf_prog_select_runtime
+ => bpf_prepare_filter
+ => bpf_prog_create_from_user
+ => do_seccomp
+ => __do_sys_prctl
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+       sshd-auth-28337   [017] ...1.  6817.590086: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=__bpf_arch_ibpb csd=0000000098392ec0
+       sshd-auth-28337   [017] ...1.  6817.590087: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => bpf_prog_pack_alloc
+ => bpf_jit_binary_pack_alloc
+ => bpf_int_jit_compile
+ => bpf_prog_select_runtime
+ => bpf_prepare_filter
+ => bpf_prog_create_from_user
+ => do_seccomp
+ => __do_sys_prctl
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+       sshd-auth-28337   [017] ...1.  6817.590087: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=__bpf_arch_ibpb csd=00000000aa8058e9
+       sshd-auth-28337   [017] ...1.  6817.590088: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => bpf_prog_pack_alloc
+ => bpf_jit_binary_pack_alloc
+ => bpf_int_jit_compile
+ => bpf_prog_select_runtime
+ => bpf_prepare_filter
+ => bpf_prog_create_from_user
+ => do_seccomp
+ => __do_sys_prctl
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+       sshd-auth-28337   [017] ...1.  6817.590088: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=__bpf_arch_ibpb csd=0000000072ba3124
+       sshd-auth-28337   [017] ...1.  6817.590089: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => bpf_prog_pack_alloc
+ => bpf_jit_binary_pack_alloc
+ => bpf_int_jit_compile
+ => bpf_prog_select_runtime
+ => bpf_prepare_filter
+ => bpf_prog_create_from_user
+ => do_seccomp
+ => __do_sys_prctl
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+       sshd-auth-28343   [022] ...1.  6817.737630: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=__bpf_arch_ibpb csd=00000000f9467460
+       sshd-auth-28343   [022] ...1.  6817.737634: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => bpf_prog_pack_alloc
+ => bpf_jit_binary_pack_alloc
+ => bpf_int_jit_compile
+ => bpf_prog_select_runtime
+ => bpf_prepare_filter
+ => bpf_prog_create_from_user
+ => do_seccomp
+ => __do_sys_prctl
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+       sshd-auth-28343   [022] ...1.  6817.737634: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=__bpf_arch_ibpb csd=000000004fe25428
+       sshd-auth-28343   [022] ...1.  6817.737635: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => bpf_prog_pack_alloc
+ => bpf_jit_binary_pack_alloc
+ => bpf_int_jit_compile
+ => bpf_prog_select_runtime
+ => bpf_prepare_filter
+ => bpf_prog_create_from_user
+ => do_seccomp
+ => __do_sys_prctl
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+       sshd-auth-28343   [022] ...1.  6817.737635: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=__bpf_arch_ibpb csd=00000000d068cc2e
+       sshd-auth-28343   [022] ...1.  6817.737636: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => bpf_prog_pack_alloc
+ => bpf_jit_binary_pack_alloc
+ => bpf_int_jit_compile
+ => bpf_prog_select_runtime
+ => bpf_prepare_filter
+ => bpf_prog_create_from_user
+ => do_seccomp
+ => __do_sys_prctl
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+       sshd-auth-28343   [022] ...1.  6817.737636: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=__bpf_arch_ibpb csd=00000000d266c8c7
+       sshd-auth-28343   [022] ...1.  6817.737636: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => bpf_prog_pack_alloc
+ => bpf_jit_binary_pack_alloc
+ => bpf_int_jit_compile
+ => bpf_prog_select_runtime
+ => bpf_prepare_filter
+ => bpf_prog_create_from_user
+ => do_seccomp
+ => __do_sys_prctl
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28394   [020] ...1.  6818.154733: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000000049d675
+             fio-28394   [020] ...1.  6818.154738: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28394   [020] ...1.  6818.154739: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=0000000077ba2bf7
+             fio-28394   [020] ...1.  6818.154739: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28394   [020] ...1.  6818.154740: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000004b796fe2
+             fio-28394   [020] ...1.  6818.154740: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28394   [020] ...1.  6818.154740: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000000cdd87bb
+             fio-28394   [020] ...1.  6818.154741: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28394   [020] ...1.  6818.154745: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000000049d675
+             fio-28394   [020] ...1.  6818.154745: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28394   [020] ...1.  6818.154745: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=0000000077ba2bf7
+             fio-28394   [020] ...1.  6818.154746: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28394   [020] ...1.  6818.154746: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000004b796fe2
+             fio-28394   [020] ...1.  6818.154746: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28394   [020] ...1.  6818.154746: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000000cdd87bb
+             fio-28394   [020] ...1.  6818.154747: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28394   [020] ...1.  6818.154750: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000000049d675
+             fio-28394   [020] ...1.  6818.154750: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28394   [020] ...1.  6818.154751: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=0000000077ba2bf7
+             fio-28394   [020] ...1.  6818.154751: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28394   [020] ...1.  6818.154751: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000004b796fe2
+             fio-28394   [020] ...1.  6818.154751: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28394   [020] ...1.  6818.154751: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000000cdd87bb
+             fio-28394   [020] ...1.  6818.154752: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+     kworker/0:1-11      [000] ...1.  7132.926612: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000001f6dbe28
+     kworker/0:1-11      [000] ...1.  7132.926617: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+     kworker/0:1-11      [000] ...1.  7132.926618: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000fec55f70
+     kworker/0:1-11      [000] ...1.  7132.926618: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+     kworker/0:1-11      [000] ...1.  7132.926618: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000007f3d2e8a
+     kworker/0:1-11      [000] ...1.  7132.926619: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+     kworker/0:1-11      [000] ...1.  7132.926619: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000009c32b0ba
+     kworker/0:1-11      [000] ...1.  7132.926619: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+     kworker/0:1-11      [000] ...1.  7132.926628: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000001f6dbe28
+     kworker/0:1-11      [000] ...1.  7132.926629: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+     kworker/0:1-11      [000] ...1.  7132.926629: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000fec55f70
+     kworker/0:1-11      [000] ...1.  7132.926629: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+     kworker/0:1-11      [000] ...1.  7132.926629: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000007f3d2e8a
+     kworker/0:1-11      [000] ...1.  7132.926629: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+     kworker/0:1-11      [000] ...1.  7132.926629: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000009c32b0ba
+     kworker/0:1-11      [000] ...1.  7132.926630: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+     kworker/0:1-11      [000] ...1.  7132.926679: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000001f6dbe28
+     kworker/0:1-11      [000] ...1.  7132.926679: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+     kworker/0:1-11      [000] ...1.  7132.926679: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000fec55f70
+     kworker/0:1-11      [000] ...1.  7132.926680: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+     kworker/0:1-11      [000] ...1.  7132.926680: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000007f3d2e8a
+     kworker/0:1-11      [000] ...1.  7132.926680: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+     kworker/0:1-11      [000] ...1.  7132.926680: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000009c32b0ba
+     kworker/0:1-11      [000] ...1.  7132.926680: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+             fio-28479   [021] ...1.  7137.259753: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000007375243b
+             fio-28479   [021] ...1.  7137.259766: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28479   [021] ...1.  7137.259767: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000eb760f1d
+             fio-28479   [021] ...1.  7137.259771: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28479   [021] ...1.  7137.259772: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000e85307d6
+             fio-28479   [021] ...1.  7137.259774: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28479   [021] ...1.  7137.259775: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000000cd2aaca
+             fio-28479   [021] ...1.  7137.259777: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28479   [021] ...1.  7137.259791: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000007375243b
+             fio-28479   [021] ...1.  7137.259793: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28479   [021] ...1.  7137.259794: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000eb760f1d
+             fio-28479   [021] ...1.  7137.259796: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28479   [021] ...1.  7137.259797: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000e85307d6
+             fio-28479   [021] ...1.  7137.259798: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28479   [021] ...1.  7137.259799: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000000cd2aaca
+             fio-28479   [021] ...1.  7137.259801: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28479   [021] ...1.  7137.259812: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000007375243b
+             fio-28479   [021] ...1.  7137.259814: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28479   [021] ...1.  7137.259815: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000eb760f1d
+             fio-28479   [021] ...1.  7137.259816: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28479   [021] ...1.  7137.259817: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000e85307d6
+             fio-28479   [021] ...1.  7137.259819: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28479   [021] ...1.  7137.259819: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000000cd2aaca
+             fio-28479   [021] ...1.  7137.259821: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+    kworker/11:0-123     [011] ...1.  7438.592877: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000f6b98e06
+    kworker/11:0-123     [011] ...1.  7438.592890: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/11:0-123     [011] ...1.  7438.592892: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000008bdd1d11
+    kworker/11:0-123     [011] ...1.  7438.592896: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/11:0-123     [011] ...1.  7438.592897: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000324d9dd0
+    kworker/11:0-123     [011] ...1.  7438.592899: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/11:0-123     [011] ...1.  7438.592900: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000003df72d05
+    kworker/11:0-123     [011] ...1.  7438.592902: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/11:0-123     [011] ...1.  7438.592916: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000f6b98e06
+    kworker/11:0-123     [011] ...1.  7438.592918: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/11:0-123     [011] ...1.  7438.592919: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000008bdd1d11
+    kworker/11:0-123     [011] ...1.  7438.592921: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/11:0-123     [011] ...1.  7438.592922: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000324d9dd0
+    kworker/11:0-123     [011] ...1.  7438.592923: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/11:0-123     [011] ...1.  7438.592924: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000003df72d05
+    kworker/11:0-123     [011] ...1.  7438.592926: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/11:0-123     [011] ...1.  7438.592937: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000f6b98e06
+    kworker/11:0-123     [011] ...1.  7438.592939: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/11:0-123     [011] ...1.  7438.592940: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000008bdd1d11
+    kworker/11:0-123     [011] ...1.  7438.592941: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/11:0-123     [011] ...1.  7438.592942: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000324d9dd0
+    kworker/11:0-123     [011] ...1.  7438.592944: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/11:0-123     [011] ...1.  7438.592944: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000003df72d05
+    kworker/11:0-123     [011] ...1.  7438.592946: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+             fio-28522   [021] ...1.  7442.970496: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000007375243b
+             fio-28522   [021] ...1.  7442.970509: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28522   [021] ...1.  7442.970511: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000eb760f1d
+             fio-28522   [021] ...1.  7442.970514: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28522   [021] ...1.  7442.970515: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000e85307d6
+             fio-28522   [021] ...1.  7442.970517: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28522   [021] ...1.  7442.970518: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000000cd2aaca
+             fio-28522   [021] ...1.  7442.970520: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28522   [021] ...1.  7442.970535: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000007375243b
+             fio-28522   [021] ...1.  7442.970537: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28522   [021] ...1.  7442.970537: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000eb760f1d
+             fio-28522   [021] ...1.  7442.970539: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28522   [021] ...1.  7442.970540: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000e85307d6
+             fio-28522   [021] ...1.  7442.970542: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28522   [021] ...1.  7442.970542: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000000cd2aaca
+             fio-28522   [021] ...1.  7442.970544: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28522   [021] ...1.  7442.970556: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000007375243b
+             fio-28522   [021] ...1.  7442.970558: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28522   [021] ...1.  7442.970559: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000eb760f1d
+             fio-28522   [021] ...1.  7442.970560: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28522   [021] ...1.  7442.970561: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000e85307d6
+             fio-28522   [021] ...1.  7442.970563: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+             fio-28522   [021] ...1.  7442.970563: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000000cd2aaca
+             fio-28522   [021] ...1.  7442.970565: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => static_key_slow_inc_cpuslocked
+ => static_key_slow_inc
+ => io_uring_setup.cold
+ => do_syscall_64
+ => entry_SYSCALL_64_after_hwframe
+    kworker/10:0-114     [010] ...1.  7744.131080: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000002de460e8
+    kworker/10:0-114     [010] ...1.  7744.131093: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/10:0-114     [010] ...1.  7744.131094: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000d55a869a
+    kworker/10:0-114     [010] ...1.  7744.131098: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/10:0-114     [010] ...1.  7744.131099: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000008f8d9382
+    kworker/10:0-114     [010] ...1.  7744.131101: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/10:0-114     [010] ...1.  7744.131103: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000009cbfce17
+    kworker/10:0-114     [010] ...1.  7744.131104: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/10:0-114     [010] ...1.  7744.131118: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000002de460e8
+    kworker/10:0-114     [010] ...1.  7744.131121: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/10:0-114     [010] ...1.  7744.131121: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000d55a869a
+    kworker/10:0-114     [010] ...1.  7744.131123: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/10:0-114     [010] ...1.  7744.131124: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000008f8d9382
+    kworker/10:0-114     [010] ...1.  7744.131126: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/10:0-114     [010] ...1.  7744.131126: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000009cbfce17
+    kworker/10:0-114     [010] ...1.  7744.131128: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/10:0-114     [010] ...1.  7744.131139: csd_queue_cpu: cpu=4 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000002de460e8
+    kworker/10:0-114     [010] ...1.  7744.131141: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/10:0-114     [010] ...1.  7744.131142: csd_queue_cpu: cpu=5 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=00000000d55a869a
+    kworker/10:0-114     [010] ...1.  7744.131143: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/10:0-114     [010] ...1.  7744.131144: csd_queue_cpu: cpu=6 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000008f8d9382
+    kworker/10:0-114     [010] ...1.  7744.131146: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
+    kworker/10:0-114     [010] ...1.  7744.131146: csd_queue_cpu: cpu=7 callsite=on_each_cpu_cond_mask+0x1f/0x40 func=do_sync_core csd=000000009cbfce17
+    kworker/10:0-114     [010] ...1.  7744.131148: <stack trace>
+ => trace_event_raw_event_csd_queue_cpu
+ => smp_call_function_many_cond
+ => on_each_cpu_cond_mask
+ => smp_text_poke_batch_finish
+ => arch_jump_label_transform_apply
+ => __static_key_slow_dec_cpuslocked
+ => jump_label_update_timeout
+ => process_one_work
+ => worker_thread
+ => kthread
+ => ret_from_fork
+ => ret_from_fork_asm
