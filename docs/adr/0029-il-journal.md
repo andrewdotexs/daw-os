@@ -1,0 +1,45 @@
+# ADR 0029 — Il journal del progetto
+
+- **Stato**: accettata dall'utente (domande D-12, D-13, D-34 e D-35, decise il 2 dicembre 2026). I numeri di D-35 si confermano dopo la misura di P2.5.
+- **Data**: 6 dicembre 2026
+- **Origine**: prompt della Fase 2; specifica 2.6 del [documento 0](../00-revisione-specifiche-fase0.md); rischi K-12 e K-34; [ADR 0004](0004-partizioni-dei-dati.md); misure del [raccordo P2.0](../fasi/fase-2/P2.0-raccordo.md).
+
+## Contesto
+
+Il journal è ciò che rende vero «salvataggio continuo, annullamento che sopravvive alla chiusura, recupero dopo un crash». È anche il formato che dura di più: un errore qui costa una migrazione di ogni progetto esistente.
+
+Sta nella home cifrata (immagine LUKS2 su loop). Lì una `fdatasync` costa 4,6–5 ms su spazio già scritto o riservato _(misurato in P2.0b; nella Fase 0, 10–13 ms su un file che cresce)_.
+
+## Decisione
+
+1. **Il journal è la verità; `manifest.json` è la porta d'ingresso.** Il manifest si riscrive solo ai punti di ripristino, in modo atomico.
+2. **Ogni record ha il comando e le modifiche primitive** al modello, con valore vecchio e nuovo. All'apertura si applicano le modifiche, non si rieseguono i comandi.
+3. **Una transazione è un record solo.**
+4. **Tipi di record**: `COMMIT`, `CHECKPOINT`, `SESSION`, `MARK`, e `TAKE` (una take è cominciata, è arrivata a questa lunghezza, è finita).
+5. **Codifica CBOR**, con `minicbor` e la codifica di ogni tipo scritta a mano. **Le chiavi delle mappe sono numeri interi assegnati una volta e mai riusati.** La resa in JSON usa i nomi.
+6. **Ogni record porta l'impronta BLAKE3 del precedente** (16 byte), da subito.
+7. **I segmenti nascono di 64 MiB già scritti**, prima di servire; uno di scorta è sempre pronto. Un segmento usato non si cancella: è l'annullamento persistente.
+8. **Il recupero** scorre il segmento e si ferma al primo record che non torna: lunghezza impossibile, CRC sbagliato, o impronta che non continua quella del record prima.
+9. **Quanto si può perdere** (dichiarazione di partenza): al più 100 ms di comandi; sincronizzazione immediata all'inizio e alla fine di una registrazione.
+10. **I punti di ripristino** (il modello intero) ogni 1000 revisioni o alla chiusura, non compressi.
+
+## Alternative scartate
+
+- **Solo i comandi, rieseguiti all'apertura**: compatto, ma lega per sempre la lettura alla logica dei comandi di allora.
+- **`serde` e le sue macro**: meno codice, ma il formato su disco lo deciderebbe il nome di un campo nel sorgente.
+- **Chiavi come stringhe**: leggibili, ma più grandi, e un nome cambiato cambierebbe il formato.
+- **Rimandare l'impronta**: il campo vuoto oggi vorrebbe dire una versione nuova del formato domani; e l'impronta serve già al recupero nei segmenti riusati.
+- **Comprimere i punti di ripristino**: una libreria C in più per risparmiare spazio che oggi non manca.
+
+## Conseguenze
+
+- Tre dipendenze entrano per il journal: `minicbor` e `blake3` (e `io-uring` per il disco, ADR 0028).
+- Ogni tipo del modello ha la sua codifica scritta e provata a mano: più codice, e una prova per tipo che legge ciò che ha scritto.
+- Il criterio 5 della fase («il manifest rigiocato è identico all'originale») si prova applicando le modifiche da un progetto vuoto.
+- **Con un lettore ingordo sul disco una scrittura del journal può aspettare un secondo** (P2.0b): il journal dipende dalla regola dell'ADR 0028 sul tetto delle letture.
+
+## Quando si riapre
+
+- Se la misura di P2.2 mostra che 100 ms di raggruppamento non reggono, o che la sincronizzazione costa più di quanto misurato nel raccordo.
+- Se un progetto reale produce un journal che cresce troppo in fretta: allora la compattazione, che oggi è solo un comando esplicito previsto.
+- Alla prima modifica incompatibile del formato: serve una regola di migrazione, che oggi non c'è.
