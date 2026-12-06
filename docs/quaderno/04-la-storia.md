@@ -864,7 +864,17 @@ Due misure brevi da preparare e lunghe da aspettare. La prima: suonare la tastie
 
 Ci sono voluti quattro tentativi per fare due giri, e la colpa è di un comando: per tenere aperta la porta della tastiera avevo usato `timeout`, un programma che c'è in ogni sistema Linux tranne, a quanto pare, nel nostro. Non l'avevo provato, perché qui non c'è una tastiera; ma che il comando esistesse nell'immagine lo potevo controllare in un minuto nella macchina virtuale. È la regola 13 («ogni comando che uno strumento usa deve esistere nell'immagine»), che vale anche per i comandi scritti a mano in una guida.
 
-_Le quattro ore a macchina ferma: in attesa._
+**Quattro ore di niente.** Il motore acceso per quattro ore, senza carico: ventotto milioni di cicli, nessuna interruzione, nessuna pulizia della memoria del kernel. È il risultato sperato, e va letto con prudenza: sotto la campagna le pulizie erano una ogni tre ore e mezza, quindi in quattro ore se ne aspettava una. Non vederla capita una volta su tre anche se nulla è cambiato. «Zero» qui vuol dire «compatibile con la buona notizia», non «dimostrata». La regola 21 l'avevo scritta dieci giorni fa; applicarla a un risultato che mi piace è un'altra cosa.
+
+### P2.0, a conti fatti
+
+Il raccordo doveva essere una formalità: qualche lettura e due frequenze dimenticate. È durato due giorni e ha cambiato tre cose del progetto prima che esistesse una riga di codice.
+
+- **La scheda non si sceglie per posizione.** La prima tastiera collegata ha rotto tredici strumenti.
+- **L'avvio dei flussi va rifatto quando viene storto**, invece di curarlo: il rimedio della Fase 1 era provato contro un caso finto.
+- **Il disco si protegge da sé.** Le priorità del kernel, su cui il progetto contava, o non le legge nessuno o portano uno stallo peggiore del male. Il processo del disco tiene un tetto alla propria ingordigia.
+
+Quarantadue previsioni scritte prima, trentadue rette. Le dieci sbagliate stanno quasi tutte in due posti: le scritture su disco e le spiegazioni date in fretta. Sono i due posti da cui la Fase 2 deve passare.
 
 ### Che cosa viene dopo
 
