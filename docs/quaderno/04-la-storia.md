@@ -864,11 +864,29 @@ Due misure brevi da preparare e lunghe da aspettare. La prima: suonare la tastie
 
 Ci sono voluti quattro tentativi per fare due giri, e la colpa è di un comando: per tenere aperta la porta della tastiera avevo usato `timeout`, un programma che c'è in ogni sistema Linux tranne, a quanto pare, nel nostro. Non l'avevo provato, perché qui non c'è una tastiera; ma che il comando esistesse nell'immagine lo potevo controllare in un minuto nella macchina virtuale. È la regola 13 («ogni comando che uno strumento usa deve esistere nell'immagine»), che vale anche per i comandi scritti a mano in una guida.
 
-_Le quattro ore a macchina ferma: in attesa._
+**Quattro ore di niente.** Il motore acceso per quattro ore, senza carico: ventotto milioni di cicli, nessuna interruzione, nessuna pulizia della memoria del kernel. È il risultato sperato, e va letto con prudenza: sotto la campagna le pulizie erano una ogni tre ore e mezza, quindi in quattro ore se ne aspettava una. Non vederla capita una volta su tre anche se nulla è cambiato. «Zero» qui vuol dire «compatibile con la buona notizia», non «dimostrata». La regola 21 l'avevo scritta dieci giorni fa; applicarla a un risultato che mi piace è un'altra cosa.
+
+### P2.0, a conti fatti
+
+Il raccordo doveva essere una formalità: qualche lettura e due frequenze dimenticate. È durato due giorni e ha cambiato tre cose del progetto prima che esistesse una riga di codice.
+
+- **La scheda non si sceglie per posizione.** La prima tastiera collegata ha rotto tredici strumenti.
+- **L'avvio dei flussi va rifatto quando viene storto**, invece di curarlo: il rimedio della Fase 1 era provato contro un caso finto.
+- **Il disco si protegge da sé.** Le priorità del kernel, su cui il progetto contava, o non le legge nessuno o portano uno stallo peggiore del male. Il processo del disco tiene un tetto alla propria ingordigia.
+
+Quarantadue previsioni scritte prima, trentadue rette. Le dieci sbagliate stanno quasi tutte in due posti: le scritture su disco e le spiegazioni date in fretta. Sono i due posti da cui la Fase 2 deve passare.
+
+### P2.1: il progetto, e cinque decisioni scritte
+
+Nessun codice e nessuna misura: il progetto della fase smette di essere una bozza, e le decisioni prese in questi giorni diventano cinque registri (gli «ADR»), uno per argomento: i processi, il journal, il tempo, l'annullamento, la campagna.
+
+Un ADR non è il verbale di una scelta. Ha quattro parti che contano più della decisione: il **contesto** (che cosa si sapeva), le **alternative scartate** (e perché), le **conseguenze** (che cosa costa), e **quando si riapre**. L'ultima è quella che manca quasi sempre nei progetti: scrivere oggi a quali condizioni la decisione va ripensata, perché chi la ritroverà tra un anno non sappia solo che cosa si è deciso, ma che cosa l'avrebbe fatta cambiare.
+
+Tre di queste decisioni vengono dritte dal raccordo, cioè da misure fatte prima di scrivere una riga di codice: il disco in un processo suo, il tetto alle letture non urgenti, la scheda nominata per identità. Una viene da una lettura del sorgente fatta al momento giusto: per decidere come il «piano» passa dalla sessione al motore temevo di dover scegliere tra una strada facile e sbagliata e una giusta e lunghissima. Guardando com'è fatta la struttura che il compilatore produce già, c'era una terza strada: è fatta solo di numeri, può viaggiare così com'è.
 
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| P2.1 | Il progetto definitivo, con ciò che il raccordo ha misurato |
 | P2.2 | Il modello, i comandi e il journal, senza audio |
+| P2.3 | Il motore comandato dalla sessione |
