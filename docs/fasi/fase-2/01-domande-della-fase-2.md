@@ -1,6 +1,6 @@
 # Fase 2 — Le domande: cinque riproposte e otto nuove
 
-- **Stato**: **decise dall'utente il 2 dicembre 2026**: in tutti i casi l'alternativa raccomandata (tabella qui sotto). Resta D-36, che il progetto porterà quando avrà contato le due strade.
+- **Stato**: **decise dall'utente il 2 dicembre 2026**: in tutti i casi l'alternativa raccomandata (tabella qui sotto). D-36, D-38 e il rimedio per A-80 sono stati decisi il 6 dicembre.
 - **Origine**: prompt della Fase 2; documento 0, sezione 4.2; [le domande della Fase 1](../fase-1/01-domande-da-d10-a-d21.md), che avevano lasciato D-12, D-13, D-15, D-20 e D-21 per questa fase.
 - **Che cosa è cambiato da quando furono scritte**: le misure della Fase 1 ([rapporto](../../misure/fase-1/rapporto.md)); gli ADR da 0021 a 0027; la regola pratica che ogni dipendenza e ogni processo in più hanno un costo che si misura sui core live.
 
@@ -25,6 +25,7 @@ Ogni domanda ha le alternative, che cosa costa ognuna e una raccomandazione. La 
 | D-37 | File di chiave generato sul 285K, tenuto sulla partizione `state`, mai copiato altrove |
 | D-38 (6 dicembre) | `dawos-disk` tiene le letture non urgenti sotto un tetto di quantità (per cominciare 400 MB al secondo); nessuno scheduler di I/O del kernel |
 | A-80 (6 dicembre) | Un avvio dei flussi in cui l'uscita parte in ritardo si riconosce al primo risveglio e **si rifà** |
+| D-36 (6 dicembre) | La sessione compila e manda la struttura compilata; il motore la convalida e ne costruisce la forma eseguibile in un thread non real-time |
 | K-16 (6 dicembre) | Vale la numerazione del repository: K-16 è il driver grafico. La pulizia della memoria del kernel è A-78, e nel registro il rischio K-36 |
 
 **Dipendenze approvate** con queste decisioni: `minicbor` 2.3.1, `io-uring` 0.7.17, `blake3` 1.8.9. Entrano nell'elenco quando vengono messe nei sorgenti, dopo la verifica di ciò che portano con sé.

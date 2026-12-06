@@ -1,6 +1,6 @@
 # ADR 0028 — I processi della DAW: sessione, motore, disco
 
-- **Stato**: accettata dall'utente (domande D-29, D-30 e D-38, decise il 2 e il 6 dicembre 2026; D-36 in attesa di conferma, vedi sotto).
+- **Stato**: accettata dall'utente (domande D-29, D-30 e D-38, decise il 2 e il 6 dicembre 2026; D-36 decisa il 6 dicembre 2026).
 - **Data**: 6 dicembre 2026
 - **Origine**: prompt della Fase 2; specifica 2.3 del [documento 0](../00-revisione-specifiche-fase0.md); [ADR 0021](0021-core-live-senza-kernel.md) e [ADR 0027](0027-nessuna-serie-sul-rinvio-degli-interrupt.md); misure del [raccordo P2.0](../fasi/fase-2/P2.0-raccordo.md).
 
@@ -35,7 +35,7 @@ Il raccordo della Fase 2 ha misurato il disco nella home cifrata (ADR 0004) con 
 5. **`dawos-disk` tiene un anello `io_uring` aperto dall'avvio alla fine.**
 6. **`dawos-disk` non è mai ingordo**: le letture non urgenti (la cache anticipativa) stanno sotto un tetto di quantità, per cominciare 400 MB al secondo. **Nessuno scheduler di I/O del kernel.** Le classi di priorità per richiesta si impostano comunque: non costano.
 7. **Se la sessione muore**, motore e disco continuano con l'ultimo piano; se muore il motore, `dawos-disk` scrive ciò che resta nei buffer di registrazione e chiude i file.
-8. **Il piano attraversa il confine già compilato, come dati** (proposta per D-36): la sessione compila con `dawos-graph` e manda la struttura compilata, che contiene solo numeri e indici; il motore la convalida e ne costruisce la forma che esegue, in un thread non real-time.
+8. **Il piano attraversa il confine già compilato, come dati** (D-36): la sessione compila con `dawos-graph` e manda la struttura compilata, che contiene solo numeri e indici; il motore la convalida e ne costruisce la forma che esegue, in un thread non real-time.
 9. **La scheda audio si nomina per identità** (costruttore e prodotto USB), mai per numero o per posizione.
 
 ## Alternative scartate
