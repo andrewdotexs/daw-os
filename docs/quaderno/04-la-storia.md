@@ -848,11 +848,27 @@ Il progetto della fase affidava la convivenza tra riproduzione e cache alle prio
 
 Su questo disco oggi ho sbagliato tre previsioni su quattro. Le prossime le ho scritte con «ci credo poco», e non per modestia.
 
-_Terzo giro in attesa dei risultati._
+**Il terzo giro.** Avevo due modi di «trattenersi» e pensavo che il primo fosse il migliore: tenere poche richieste in volo. Sbagliato di nuovo: il disco è così svelto che due richieste alla volta lo tengono quasi al massimo, e le scritture aspettano lo stesso un secondo. Il secondo modo, un tetto alla quantità (400 MB al secondo), le lascia come a disco tranquillo.
+
+**Conta quanto si legge, non quante richieste si fanno.** Quando le letture portano il disco al suo limite, le scritture aspettano; sotto il limite, no.
+
+Tre giri, diciannove previsioni, sei sbagliate: tutte quelle sulle letture hanno retto, quasi nessuna di quelle sulle scritture. Non è sfortuna: è la misura di quanto so di questo disco sotto quei tre strati. Il conto va tenuto, perché tra qualche settimana c'è la registrazione, che è fatta di scritture.
+
+Il metodo ha funzionato meglio delle previsioni. Tre giri da venti minuti, ognuno pensato per smentire l'idea del giro prima, hanno portato a una regola di progetto semplice: **il processo del disco non è mai ingordo**. Si poteva arrivarci ragionando? Forse. Ma ragionando ero arrivato, la mattina, a tre spiegazioni sbagliate.
+
+### P2.0c: la tastiera, e quattro ore di niente
+
+Due misure brevi da preparare e lunghe da aspettare. La prima: suonare la tastiera mentre il motore gira, perché tastiera e scheda audio stanno sullo stesso controller USB, e nessuno ha mai guardato se una disturba l'altra. La seconda: lasciare il motore acceso quattro ore senza nient'altro, e contare quante volte il kernel fa la sua pulizia di memoria quando la macchina non lavora.
+
+**La tastiera.** Suonata per dieci minuti con il motore acceso: nessuna differenza che si possa misurare. Stesso giro, stesso ritardo dei risvegli, stesso tempo sul bus, al microsecondo. È una buona notizia con un limite scritto: era una tastiera, suonata da una persona, cinquemila byte in dieci minuti. Una superficie piena di cursori ne manda mille volte tanti.
+
+Ci sono voluti quattro tentativi per fare due giri, e la colpa è di un comando: per tenere aperta la porta della tastiera avevo usato `timeout`, un programma che c'è in ogni sistema Linux tranne, a quanto pare, nel nostro. Non l'avevo provato, perché qui non c'è una tastiera; ma che il comando esistesse nell'immagine lo potevo controllare in un minuto nella macchina virtuale. È la regola 13 («ogni comando che uno strumento usa deve esistere nell'immagine»), che vale anche per i comandi scritti a mano in una guida.
+
+_Le quattro ore a macchina ferma: in attesa._
 
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| P2.0c | Le tastiere suonate mentre il motore gira; la pulizia della memoria del kernel a macchina ferma |
-| P2.1 | Il progetto definitivo |
+| P2.1 | Il progetto definitivo, con ciò che il raccordo ha misurato |
+| P2.2 | Il modello, i comandi e il journal, senza audio |
