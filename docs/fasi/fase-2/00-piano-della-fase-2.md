@@ -127,8 +127,8 @@ Che cosa **non** propongo di far entrare, e perché:
 
 | Bisogno | Scelta |
 | --- | --- |
-| CRC32C dei record | A mano, con l'istruzione del processore (SSE 4.2), in `dawos-rt::sys`: venti righe |
-| UUID versione 7 | A mano: 48 bit di tempo e 74 di caso dal kernel |
+| CRC32C dei record | A mano, con l'istruzione del processore (SSE 4.2), in `dawos-rt::sys`: venti righe. **Cambiato in P2.2a**: a mano ma a tabella, senza `unsafe`, in `dawos-codec` ([perché](dipendenze.md)) |
+| UUID versione 7 | A mano: 48 bit di tempo e 74 di caso dal kernel. **Cambiato in P2.2a**: 12 dei 74 bit sono un contatore, perché gli identificativi dello stesso millisecondo restino in ordine |
 | JSON del manifest e di `dawos-ctl` | A mano, come già `topology.json`: uno scrittore e un lettore minimi. Evita `serde` |
 | La concatenazione BLAKE3 dei record del journal (specifica 2.6) | **Domanda D-34**: rimandarla o far entrare `blake3` 1.8.9 |
 | La compressione dei punti di ripristino (`zstd`) | Rimandata: i punti di ripristino si scrivono non compressi. `zstd` è una libreria C con il suo involucro |

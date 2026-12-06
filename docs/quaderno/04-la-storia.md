@@ -884,6 +884,30 @@ Un ADR non è il verbale di una scelta. Ha quattro parti che contano più della 
 
 Tre di queste decisioni vengono dritte dal raccordo, cioè da misure fatte prima di scrivere una riga di codice: il disco in un processo suo, il tetto alle letture non urgenti, la scheda nominata per identità. Una viene da una lettura del sorgente fatta al momento giusto: per decidere come il «piano» passa dalla sessione al motore temevo di dover scegliere tra una strada facile e sbagliata e una giusta e lunghissima. Guardando com'è fatta la struttura che il compilatore produce già, c'era una terza strada: è fatta solo di numeri, può viaggiare così com'è.
 
+### P2.2a: i mattoni, prima della casa
+
+Il primo codice della fase non sa che cos'è un progetto. È un crate di cinque moduli (`dawos-codec`): come si chiama una cosa, come ci si accorge che un record è rovinato, come si scrive ciò che deve durare anni.
+
+**Un identificativo che porta l'ora.** Ogni traccia, clip, file e comando ha un numero di 128 bit, un UUID «versione 7»:
+
+| Bit | Che cosa |
+| --- | --- |
+| 48 | I millisecondi dal 1970 |
+| 4 | Il numero 7: «sono di questo tipo» |
+| 12 | Un contatore: distingue e ordina ciò che nasce nello stesso millisecondo |
+| 2 | La famiglia degli UUID |
+| 62 | Caso, chiesto al kernel |
+
+Poiché comincia con il tempo, ordinare gli identificativi è ordinare per nascita. In testo ha davanti che cosa nomina: `trk_0193285a-11f0-7b3c-8d2e-5a6b7c8d9e0f` è una traccia, e chi lo passa dove serve una clip viene fermato subito, non tre funzioni dopo.
+
+**Due modi di accorgersi che qualcosa non torna.** Il CRC è un conto di 32 bit sui byte di un record: se la corrente è mancata a metà scrittura, non torna. L'impronta (BLAKE3) lega ogni record a quello prima: serve a riconoscere, in un file che si riusa, dove finiscono i record nuovi e cominciano i resti di quelli vecchi, che presi uno per uno sono record perfetti.
+
+**Un formato che si possa allargare.** Il journal è scritto in CBOR, che è JSON in binario. La scelta che conta non è CBOR, è la regola: ogni campo ha un **numero**, e quel numero è suo per sempre. Chi legge prende i numeri che conosce e salta gli altri. Un programma di oggi legge un progetto di domani (ignora ciò che non sa) e uno di domani legge un progetto di oggi (ciò che manca ha il valore che aveva quando non esisteva). La prova che lo verifica scrive con una «versione 3» e legge con una «versione 1», poi il contrario, poi controlla che i byte riscritti siano identici.
+
+E una prova di un altro genere: prendere un record buono, troncarlo a ogni lunghezza, cambiare ogni byte in ogni altro valore, e chiedere al lettore una cosa sola, **non cadere**. Più di diecimila record sbagliati, e ognuno deve dare un errore o un valore, mai un arresto. Chi legge un file dal disco legge ciò che c'è, non ciò che ha scritto.
+
+**Una dipendenza non viene da sola.** Delle due librerie approvate, quella accanto a cui avevo scritto «da verificare che non porti altro» non porta nulla. L'altra, accanto a cui non avevo scritto niente, ne porta quattro. Il dubbio scritto è stato controllato; quello non scritto è arrivato come sorpresa (è la regola 16, un'altra volta).
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
