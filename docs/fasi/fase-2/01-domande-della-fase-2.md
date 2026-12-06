@@ -23,6 +23,9 @@ Ogni domanda ha le alternative, che cosa costa ognuna e una raccomandazione. La 
 | D-34 | La concatenazione dei record da subito, con `blake3` |
 | D-35 | Al più 100 ms di comandi; al più 2 secondi di audio se manca la corrente; da confermare dopo la misura di P2.5, prima delle prove |
 | D-37 | File di chiave generato sul 285K, tenuto sulla partizione `state`, mai copiato altrove |
+| D-38 (6 dicembre) | `dawos-disk` tiene le letture non urgenti sotto un tetto di quantità (per cominciare 400 MB al secondo); nessuno scheduler di I/O del kernel |
+| A-80 (6 dicembre) | Un avvio dei flussi in cui l'uscita parte in ritardo si riconosce al primo risveglio e **si rifà** |
+| K-16 (6 dicembre) | Vale la numerazione del repository: K-16 è il driver grafico. La pulizia della memoria del kernel è A-78, e nel registro il rischio K-36 |
 
 **Dipendenze approvate** con queste decisioni: `minicbor` 2.3.1, `io-uring` 0.7.17, `blake3` 1.8.9. Entrano nell'elenco quando vengono messe nei sorgenti, dopo la verifica di ciò che portano con sé.
 
@@ -228,7 +231,7 @@ I progetti stanno da subito in un'immagine LUKS2 su loop (prompt aggiornato). `s
 
 ### D-38 — Come si protegge il disco dalla cache anticipativa
 
-Nata dalla misura di P2.0b (5 dicembre 2026). Alternative, numeri e raccomandazione sono nella [guida del raccordo](P2.0-raccordo.md#domanda-d-38--come-si-protegge-il-disco-dalla-cache-anticipativa): un tetto alla quantità letta da chi non è urgente, dentro `dawos-disk`, invece dello scheduler del kernel. **In attesa della decisione.**
+Nata dalla misura di P2.0b (5 dicembre 2026). Alternative, numeri e raccomandazione sono nella [guida del raccordo](P2.0-raccordo.md#domanda-d-38--come-si-protegge-il-disco-dalla-cache-anticipativa): un tetto alla quantità letta da chi non è urgente, dentro `dawos-disk`, invece dello scheduler del kernel. **Decisa dall'utente il 6 dicembre 2026: il tetto in `dawos-disk`**, nessuno scheduler del kernel. È uno scostamento dal prompt (priorità di I/O per richiesta), da dichiarare nel rapporto della fase.
 
 ## Come rispondere
 
