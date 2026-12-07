@@ -16,7 +16,7 @@ Approvati dall'utente il 2 dicembre 2026 (domande della Fase 2). Le colonne «po
 
 ### Ciò che `blake3` porta con sé
 
-Nel piano avevo scritto «da verificare» accanto a `minicbor`; non l'avevo scritto accanto a `blake3`, ed è lei che porta compagnia. Sono crate piccoli e diffusi, ma la regola dice uno per uno: **te li propongo qui, e li approvi o no nella consegna di P2.2a**.
+Nel piano avevo scritto «da verificare» accanto a `minicbor`; non l'avevo scritto accanto a `blake3`, ed è lei che porta compagnia. Sono crate piccoli e diffusi, ma la regola dice uno per uno: te li ho proposti nella consegna di P2.2a, e **l'utente li ha approvati il 7 dicembre 2026**.
 
 | Crate | Versione | Licenza | Righe | A che cosa serve dentro `blake3` |
 | --- | --- | --- | --- | --- |
