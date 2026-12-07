@@ -27,6 +27,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **Campione** (_sample_) | Il valore del segnale in un istante, per un canale | Cap. 2, L'audio come numeri |
 | **Cane da guardia** (_watchdog_) | Il thread che sorveglia i thread live e sostituisce quello bloccato | Cap. 2, Il motore |
 | **Catena di dipendenza** | Operazioni di cui ognuna aspetta il risultato della precedente: ne fissa il costo minimo | Cap. 2, Il calcolo |
+| **CBOR** | Una codifica binaria con la stessa forma del JSON (mappe, liste, testi, numeri), più compatta e senza ambiguità. Il journal e i socket di dawOS la usano con chiavi numeriche che non si riusano mai | Cap. 4, P2.2a |
 | **Cella** | Ciò che un nodo ricorda da un ciclo all'altro; passa da un grafo al successivo | Cap. 2, Il grafo |
 | **cgroup** | Gruppi di controllo: come Linux assegna processori e memoria a gruppi di processi | Cap. 2, La piattaforma |
 | **Chiamata di sistema** (_syscall_) | La richiesta di un programma al kernel. Nella fase di calcolo sono vietate | Cap. 2, Il tempo reale |
@@ -36,6 +37,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **Conteggio** (_count_) | Lo strumento in cui ogni campione porta il proprio numero: trova il campione perso | Cap. 3, strumenti nel motore |
 | **Costante del driver** | La parte della latenza che non dipende dal buffer: 3,4–3,7 ms sulla quarta generazione | Cap. 4, P1.12 |
 | **Crate** | Un pezzo di codice Rust compilato per conto suo. Il motore ne ha quattro | Cap. 3, Le prove automatiche |
+| **CRC** (CRC32C) | Un numero di 32 bit calcolato dai byte di un record: se un byte cambia, il numero non torna. Trova gli errori per caso, non quelli voluti | Cap. 4, P2.2a |
 | **C-state (C1, C1E)** | Gli stati di riposo di un processore fermo. Sui live è ammesso solo C1 | Cap. 2, Il tempo reale |
 | **dB, dBFS** | Decibel: rapporto di livelli in scala logaritmica; dBFS è rispetto al fondo scala | Cap. 2, L'audio come numeri |
 | **Denormalizzati** (_denormals_) | Numeri in virgola mobile piccolissimi che il processore tratta lentamente | Cap. 2, Il calcolo |
@@ -57,9 +59,11 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **Giro** (_way round_, _round trip_) | Il percorso di un campione dall'uscita all'ingresso, e il tempo che ci mette | Cap. 3 |
 | **Grafo** | I nodi e i loro collegamenti: ciò che il motore calcola in un ciclo | Cap. 2, Il grafo |
 | **Immagine** | Il file con tutto il sistema, costruito in un colpo e scritto su uno slot | Cap. 2, La piattaforma |
+| **Impronta** (_hash_, BLAKE3) | Un numero calcolato da una sequenza di byte, tale che non si sa costruirne un'altra con lo stesso numero. Nel journal ogni record porta l'impronta di sé e del precedente: la «concatenazione» | Cap. 4, P2.2a |
 | **Interruzione** (_interrupt_, IRQ) | Un evento che ferma ciò che il processore sta facendo per far girare un gestore del kernel | Cap. 2, Il tempo reale |
 | **IPI** | Un'interruzione mandata da un processore a un altro | Cap. 2, Il tempo reale |
 | **Isolamento** (`isolcpus`, `nohz_full`, `rcu_nocbs`) | Le opzioni del kernel che tengono il sistema lontano dai processori live | Cap. 2, Il tempo reale |
+| **Journal** | Il file in cui ogni cambiamento del progetto si aggiunge in fondo e non si riscrive mai: è la verità del progetto, e dopo una caduta lo si rilegge | Cap. 4, P2.1 |
 | **KVM** | La virtualizzazione fatta dal processore vero: senza, la macchina virtuale è emulata e lentissima | Cap. 2, La piattaforma |
 | **Latenza** | Il tempo tra un suono che entra e lo stesso suono che esce; anche, per un thread, il ritardo di risveglio | Cap. 2 |
 | **Lavoro** (_work_) | La somma dei costi di tutti i nodi: il ciclo su un thread solo | Cap. 2, Il grafo |
@@ -121,6 +125,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **`unsafe`** | Codice Rust che il compilatore non può verificare: ammesso in un solo modulo | Cap. 2, Il calcolo |
 | **URB** | Il blocco di lavoro del driver USB (un trasferimento): per l'audio, da uno a otto pacchetti, cioè da 125 µs a un millisecondo secondo il periodo chiesto | Cap. 2, La scheda audio |
 | **usbmon** | Lo strumento del kernel che mostra ogni trasferimento che passa su un bus USB | Cap. 3 |
+| **UUID** (versione 7) | Un identificativo di 128 bit che comincia con il momento in cui è stato creato: due identificativi in ordine sono in ordine di tempo. In dawOS porta davanti che cosa nomina (`trk_`, `clp_`) | Cap. 4, P2.2a |
 | **Verdetto** | La riga `PASS` o `FAIL` con cui uno strumento giudica sé stesso | Cap. 3, I verdetti |
 | **Xrun** | La scheda rimasta senza campioni da suonare, o senza posto per quelli registrati | Cap. 2, L'audio come numeri |
 

@@ -1,0 +1,15 @@
+[package]
+name = "dawos-codec"
+description = "dawOS: identifiers, checksums and the encodings of the project files and of the control plane"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+minicbor.workspace = true
+blake3.workspace = true
+
+[lints]
+workspace = true

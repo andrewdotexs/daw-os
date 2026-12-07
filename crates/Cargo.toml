@@ -9,9 +9,11 @@
 #   dawos-graph     the audio graph: its description, its checks, its
 #                   compilation, and the form the live threads run.
 #   dawos-engine    the process and its command line.
+#   dawos-codec     identifiers, checksums and the encodings of the project
+#                   files and of the control plane (Phase 2).
 [workspace]
 resolver = "2"
-members = ["dawos-rt", "dawos-audio-io", "dawos-graph", "dawos-engine"]
+members = ["dawos-rt", "dawos-audio-io", "dawos-graph", "dawos-engine", "dawos-codec"]
 
 [workspace.package]
 version = "0.1.0"
@@ -21,11 +23,14 @@ license = "GPL-3.0-or-later"
 publish = false
 
 # External dependencies are approved one by one, with their version and
-# the reason, in docs/fasi/fase-1/dipendenze.md. Their sources are kept in
+# the reason, in docs/fasi/fase-1/dipendenze.md (Phase 1) and
+# docs/fasi/fase-2/dipendenze.md (Phase 2). Their sources are kept in
 # vendor/ (see .cargo/config.toml): nothing is downloaded at build time.
 [workspace.dependencies]
 libc = { version = "=0.2.191", default-features = false }
 alsa = { version = "=0.12.1" }
+minicbor = { version = "=2.3.1", default-features = false, features = ["alloc"] }
+blake3 = { version = "=1.8.9", default-features = false, features = ["pure"] }
 dawos-rt = { path = "dawos-rt" }
 dawos-audio-io = { path = "dawos-audio-io" }
 dawos-graph = { path = "dawos-graph" }
