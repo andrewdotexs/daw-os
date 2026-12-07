@@ -37,3 +37,16 @@ Una DAW ha due tempi: quello dei campioni, che il motore conta, e quello musical
 - Con le rampe di tempo.
 - Se la conversione a 128 bit si rivela un costo misurabile nella compilazione della sessione di riferimento.
 - Quando una delle voci escluse entra in una fase.
+
+## Precisazione del 7 dicembre 2026 (passo P2.2b)
+
+Il punto 5 dice «arrotondamento verso il basso». Vale per **da tick a campioni**: il campione in cui cade il tick. Per l'inversa, scrivendo le prove si è visto che arrotondare in basso anche lì fa perdere un tick a ogni andata e ritorno (una traccia portata da musicale ad assoluta e indietro si sposta ogni volta).
+
+**Decisione dell'utente**: da campioni a tick è **il primo tick che non cade prima dell'inizio del campione**. Ne viene che:
+
+- andata e ritorno da un tick restituiscono un tick **nello stesso campione**, e un secondo giro non sposta più nulla;
+- restituiscono **lo stesso tick** dovunque un tick duri almeno un campione: sotto i 172 quarti al minuto a 44,1 kHz, 187 a 48 kHz, 375 a 96 kHz, 750 a 192 kHz.
+
+Scartate: in basso anche l'inversa (alla lettera, ma scivola); al tick più vicino (mezzo tick d'errore invece di uno, ma senza garanzia sul ritorno).
+
+Altre due cose fissate dal codice: il tempo sta tra 3 e 3000 quarti al minuto (da 20 ms a 20 s per quarto), e un punto della mappa così lontano che il suo campione non entra in 64 bit è un errore, non un numero sbagliato.

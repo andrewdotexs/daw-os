@@ -908,6 +908,18 @@ E una prova di un altro genere: prendere un record buono, troncarlo a ogni lungh
 
 **Una dipendenza non viene da sola.** Delle due librerie approvate, quella accanto a cui avevo scritto «da verificare che non porti altro» non porta nulla. L'altra, accanto a cui non avevo scritto niente, ne porta quattro. Il dubbio scritto è stato controllato; quello non scritto è arrivato come sorpresa (è la regola 16, un'altra volta).
 
+### P2.2b: il progetto in memoria, e il tempo
+
+Il secondo crate della fase (`dawos-model`) dice che cos'è un progetto: tracce, bus, clip, file, curve, e il tempo che li tiene insieme.
+
+**Due orologi e una frazione.** Il motore conta campioni; il musicista conta battute. A 120 quarti al minuto e 48 kHz un tick (un quindicimillesimo di quarto, più o meno) dura 1,5625 campioni: quasi nessun tick cade all'inizio di un campione. Se a ogni cambio di tempo si ripartisse dal campione arrotondato, ogni cambio perderebbe una frazione, e dopo mille cambi l'errore si sentirebbe. La mappa del tempo tiene invece, per ogni cambio, il posto **esatto**: tot campioni interi più una frazione, scritta come numeratore intero. I conti restano tra interi (a 128 bit), e l'arrotondamento si fa una volta sola, alla fine.
+
+**Una prova che trova un difetto di progetto.** L'ADR diceva: arrotondare verso il basso. Per andare da tick a campioni è giusto. Per tornare, scrivendo la prova dell'andata e ritorno è venuto fuori che arrotondando in basso anche lì ogni giro perde un tick: tick 1 → campione 1 → tick 0 → campione 0. Una traccia portata da «musicale» ad «assoluta» e indietro si sarebbe spostata, poco, ogni volta. La definizione giusta dell'inversa è un'altra, «il primo tick che non cade prima del campione», e con quella il giro torna dove era partito. Il codice che avevo scritto faceva esattamente ciò che l'ADR chiedeva; era l'ADR a non aver pensato al ritorno.
+
+**Un progetto che non si modifica.** Un progetto, qui, è un valore: non lo si cambia, se ne fa uno nuovo. Sembra uno spreco, e lo sarebbe se il nuovo copiasse tutto. Ma tracce, bus e file sono tenuti con puntatori condivisi: il progetto nuovo punta alle stesse 255 tracce del vecchio e a una copia di quella cambiata. Costa 8 microsecondi. In cambio il progetto di prima è ancora lì, intero: annullare è tornare a tenerlo in mano, e una transazione abbandonata è un progetto nuovo che nessuno guarda più.
+
+**Sette previsioni sui costi, due giuste.** Tutte sbagliate di meno di quattro volte, quasi tutte per difetto. Quelle giuste erano i conti semplici (una divisione, una copia); quelle sbagliate avevano dentro l'allocatore di memoria e la cache del processore, che non avevo stimato. Due dei numeri veri cambiano il lavoro dei passi dopo: controllare un progetto grande per intero costa 6 ms, troppo per farlo a ogni comando; scriverlo in byte ne costa 25.
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
