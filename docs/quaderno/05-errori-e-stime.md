@@ -167,6 +167,9 @@ Lo strumento che misura è codice anche lui, e sbaglia.
 | P2.2a | **Una dipendenza data per sola.** Nel piano `blake3` era «un crate»; ne porta quattro. Accanto a `minicbor` c'era scritto «da verificare», accanto a lei no | Le dipendenze di una dipendenza si leggono prima di proporla, con un progetto di prova. Proposte all'utente una per una |
 | P2.2b | **Una regola scritta per un verso e applicata a due.** L'ADR del tempo diceva «arrotondare in basso»; nell'inversa, andare e tornare perdeva un tick a ogni giro. Il codice seguiva l'ADR alla lettera | Trovato dalla prova dell'andata e ritorno, prima della consegna. Inversa ridefinita con l'utente; ADR precisato. Di una funzione con un'inversa si scrive subito la prova del giro completo |
 | P2.2b | **Una prova che in un caso non provava.** A 192 kHz i tempi scelti a caso non erano mai abbastanza veloci da esercitare metà della prova | La prova contava i casi incontrati e pretendeva di averli visti tutti e due: è fallita per quello. Una prova su casi a caso conta quali ha visto |
+| P2.2c | **Una misura lanciata prima di scrivere la previsione.** Il programma che misura il journal l'ho eseguito appena scritto, «per vedere se andava»: i numeri erano sullo schermo prima delle previsioni | Per quella macchina nessuna previsione, e lo si dice. Un programma di misura nuovo si prova con un argomento che non misura (una cartella piccola, un solo giro), o si scrivono prima i numeri |
+| P2.2c | **Un ramo che cancellava.** All'apertura, un segmento illeggibile dopo quello buono veniva cancellato; le prove passavano | Spostato in `journal/aside/` e contato. Il codice che gira quando qualcosa è andato storto non distrugge nulla |
+| P2.2c | **Tre scelte di formato prese scrivendo.** L'ADR del journal non diceva dove sta un punto di ripristino in un segmento, né che cosa copre l'impronta | Scritte nell'ADR come precisazioni datate, e chieste all'utente nella consegna |
 
 ## Che cosa ha mostrato solo l'hardware
 
@@ -199,6 +202,7 @@ Per giustizia, e perché dicono dove le stime sono affidabili.
 - **Nessuna interruzione sui core live** (P1.9b): tolte le tre cause trovate in P1.9a, un'ora sotto carico senza un ingresso non richiesto, in nessuna fase. Era la previsione più netta scritta fino a lì; reggeva perché ogni causa aveva già un nome e un rimedio provato a parte.
 - **La prova generale della campagna** (P1.10a): undici previsioni su dodici, e tra queste due mai misurate prima (il giro a 48 kHz con quattro thread, il bus a 192 kHz). Reggevano perché ognuna veniva da una misura vicina: stessa forma, stessa patch, un parametro solo cambiato.
 - **Le 24 ore** (P1.10b): verdetto, giro, margine, risveglio (18,68 µs contro «sotto i 30»), bus. E una previsione retta su cui avevo scritto «ci credo poco»: nessun microframe saltato. Una stima pessimista scritta come tale non è un errore; lo sarebbe stata se l'avessi data per certa.
+- **Il modello su un altro processore** (P2.2b): prove, dimensioni al byte e tempi entro la forbice detta (la metà dei miei, su una forbice di due volte e mezza).
 
 Ciò che hanno in comune: sono conti fatti su **meccanismi nostri**, di cui si conosce ogni passaggio. Le stime sbagliate riguardano quasi tutte ciò che fanno il processore, il driver, il firmware e l'interfaccia.
 

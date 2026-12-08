@@ -23,6 +23,16 @@ Sta nella home cifrata (immagine LUKS2 su loop). Lì una `fdatasync` costa 4,6�
 9. **Quanto si può perdere** (dichiarazione di partenza): al più 100 ms di comandi; sincronizzazione immediata all'inizio e alla fine di una registrazione.
 10. **I punti di ripristino** (il modello intero) ogni 1000 revisioni o alla chiusura, non compressi.
 
+## Precisazioni dell'8 dicembre 2026 (P2.2c)
+
+Scrivendo il codice sono servite tre scelte che la decisione non conteneva. **Da confermare dall'utente**; la forma su disco è in [formato-del-journal.md](../fasi/fase-2/formato-del-journal.md).
+
+1. **Ogni segmento comincia con un record `CHECKPOINT`**, e a ogni punto di ripristino si passa a un segmento nuovo. Aprire un progetto è sempre: l'ultimo segmento buono, il file che il suo primo record nomina, i record che seguono.
+2. **Un segmento chiuso viene tagliato a ciò che contiene** (punto 7: «non si cancella» resta vero). Di 64 MiB già scritti è solo il segmento in uso, e la scorta.
+3. **L'impronta di un record copre anche il suo tipo e la sua revisione** (punto 6), non solo l'impronta precedente e il corpo.
+
+E una regola del recupero (punto 8): un segmento che l'apertura non sa leggere viene **spostato** in `journal/aside/`, mai cancellato.
+
 ## Alternative scartate
 
 - **Solo i comandi, rieseguiti all'apertura**: compatto, ma lega per sempre la lettura alla logica dei comandi di allora.

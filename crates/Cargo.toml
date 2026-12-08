@@ -12,9 +12,11 @@
 #   dawos-codec     identifiers, checksums and the encodings of the project
 #                   files and of the control plane (Phase 2).
 #   dawos-model     the project in memory, its time and its encoding.
+#   dawos-journal   the folder of a project on disk: journal, restore
+#                   points, manifest.
 [workspace]
 resolver = "2"
-members = ["dawos-rt", "dawos-audio-io", "dawos-graph", "dawos-engine", "dawos-codec", "dawos-model"]
+members = ["dawos-rt", "dawos-audio-io", "dawos-graph", "dawos-engine", "dawos-codec", "dawos-model", "dawos-journal"]
 
 [workspace.package]
 version = "0.1.0"
@@ -37,6 +39,7 @@ dawos-audio-io = { path = "dawos-audio-io" }
 dawos-graph = { path = "dawos-graph" }
 dawos-codec = { path = "dawos-codec" }
 dawos-model = { path = "dawos-model" }
+dawos-journal = { path = "dawos-journal" }
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
