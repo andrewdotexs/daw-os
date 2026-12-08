@@ -23,6 +23,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **BPF classico** | Piccoli programmi che il kernel esegue per filtrare chiamate di sistema o pacchetti. Caricarne uno fa ripulire il predittore dei salti su tutti i processori (A-76) | Cap. 2, Il tempo reale |
 | **Buffer** | La coda di campioni tra programma e scheda; nel grafo, il blocco di campioni all'uscita di un nodo | Cap. 2 |
 | **Buildroot** | Lo strumento che costruisce l'immagine dai sorgenti | Cap. 2, La piattaforma |
+| **Busta** (_envelope_) | Ciò che sta intorno a un comando: il suo identificativo, chi lo chiede, da dove, in quale transazione | Cap. 4, P2.2d |
 | **Campagna** | Ore di misura sotto un carico che cambia a fasi | Cap. 3, La campagna |
 | **Campione** (_sample_) | Il valore del segnale in un istante, per un canale | Cap. 2, L'audio come numeri |
 | **Cane da guardia** (_watchdog_) | Il thread che sorveglia i thread live e sostituisce quello bloccato | Cap. 2, Il motore |
@@ -65,6 +66,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **Isolamento** (`isolcpus`, `nohz_full`, `rcu_nocbs`) | Le opzioni del kernel che tengono il sistema lontano dai processori live | Cap. 2, Il tempo reale |
 | **Journal** | Il file in cui ogni cambiamento del progetto si aggiunge in fondo e non si riscrive mai: è la verità del progetto, e dopo una caduta lo si rilegge | Cap. 4, P2.1 |
 | **Manifest** (`manifest.json`) | Il file che dice che cos'è una cartella di progetto a chi la guarda da fuori. Non è la verità: quella è il journal | Cap. 4, P2.2c |
+| **Modifica** (_delta_) | Di una cosa del progetto, com'era e com'è. Il journal scrive le modifiche di ogni comando: riaprire è applicarle, annullare è scambiarne i lati | Cap. 4, P2.2d |
 | **KVM** | La virtualizzazione fatta dal processore vero: senza, la macchina virtuale è emulata e lentissima | Cap. 2, La piattaforma |
 | **Latenza** | Il tempo tra un suono che entra e lo stesso suono che esce; anche, per un thread, il ritardo di risveglio | Cap. 2 |
 | **Lavoro** (_work_) | La somma dei costi di tutti i nodi: il ciclo su un thread solo | Cap. 2, Il grafo |
@@ -109,6 +111,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **SCHED_FIFO** | La classe di schedulazione real-time: gira chi ha la priorità più alta, finché non cede | Cap. 2, Il tempo reale |
 | **Scrittura corta** (_short write_) | Un periodo di uscita che la scheda non prende per intero perché il suo buffer è pieno: ciò che non entra non viene suonato | Cap. 3, Le righe della scheda |
 | **Secure Boot** | Il firmware avvia solo file firmati | Cap. 2, La piattaforma |
+| **Rifiuto** | La risposta a un comando che non si può fare, con un codice che dice perché. Un comando rifiutato non cambia nulla | Cap. 4, P2.2d |
 | **Segmento** | Una catena di nodi che va per intero su un thread. Nel journal: uno dei file in cui è diviso, 64 MiB già scritti a zero | Cap. 2, Il grafo; cap. 4, P2.2c |
 | **Segno** (_stamp_) | Il numero dell'ultimo ciclo per cui un nodo è stato eseguito: lo legge chi lo aspetta | Cap. 2, Il grafo |
 | **Slittamento** (_slip_) | Il segnale che si sposta di qualche campione senza che nessuno segnali un errore | Cap. 2, L'audio come numeri |
@@ -124,6 +127,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **Tono** | Una sinusoide di prova con un numero intero di cicli nel quanto | Cap. 3, strumenti nel motore |
 | **Traccia** (_trace_) | La registrazione che il kernel fa dei propri eventi, quando gli si chiede | Cap. 3, Il registro dei cicli |
 | **Trappola** (`trap`) | Un nodo di prova che dopo un certo tempo non ritorna più, tenendo ciò su cui lavorava | Cap. 3, La prova audio |
+| **Transazione** | Più comandi che contano come un cambiamento solo: un record, una revisione, un annullamento; o niente, se viene abbandonata | Cap. 4, P2.2d |
 | **UKI** | Kernel e riga di comando in un solo file firmato | Cap. 2, La piattaforma |
 | **`unsafe`** | Codice Rust che il compilatore non può verificare: ammesso in un solo modulo | Cap. 2, Il calcolo |
 | **URB** | Il blocco di lavoro del driver USB (un trasferimento): per l'audio, da uno a otto pacchetti, cioè da 125 µs a un millisecondo secondo il periodo chiesto | Cap. 2, La scheda audio |

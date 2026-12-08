@@ -33,6 +33,15 @@ Scrivendo il codice sono servite tre scelte che la decisione non conteneva. **Da
 
 E una regola del recupero (punto 8): un segmento che l'apertura non sa leggere viene **spostato** in `journal/aside/`, mai cancellato.
 
+## Precisazioni del 9 dicembre 2026 (P2.2d)
+
+**Da confermare dall'utente.** L'elenco dei comandi è in [comandi.md](../fasi/fase-2/comandi.md).
+
+1. **Le modifiche del punto 2 si trovano confrontando il progetto di prima con quello di dopo**; il comando non le dichiara. Un comando non può dimenticarne una.
+2. **Una modifica è di uno di dieci generi**: nome, tempo, metrica, testa di una traccia, testa di un bus, ordine delle tracce, ordine dei bus, una clip, una curva, una risorsa.
+3. **Una modifica si applica solo se la cosa è come la modifica dice che era.** All'apertura, un record che non combacia ferma il recupero in quel punto.
+4. **Un comando che non cambia nulla non scrive un record.**
+
 ## Alternative scartate
 
 - **Solo i comandi, rieseguiti all'apertura**: compatto, ma lega per sempre la lettura alla logica dei comandi di allora.

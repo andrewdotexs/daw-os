@@ -13,6 +13,16 @@
 5. **Una registrazione è una voce sola.** Annullarla toglie la clip dal modello; **il file resta**. Un comando esplicito elimina le risorse che nessuna revisione raggiungibile cita.
 6. **L'autore lo scrive la sessione**, leggendo dal socket l'utente di sistema di chi chiama; un client non può dichiararsi qualcun altro. L'origine (riga di comando, script…) la dichiara il client.
 
+## Precisazioni del 9 dicembre 2026 (P2.2d)
+
+**Da confermare dall'utente.**
+
+1. **Una transazione alla volta.** Finché è aperta, un comando che non ne fa parte è rifiutato (`busy`) e va rimandato; cinque secondi di silenzio la chiudono.
+2. **Gli identificativi di ciò che un comando crea li fa la sessione**; il client sceglie solo quello del comando.
+3. **Togliere un bus non è rifiutato**: ciò che andava a lui non va più da nessuna parte, nello stesso record. Togliere una risorsa che una clip suona è rifiutato.
+4. **Annullare e rifare fanno crescere la revisione**, e il record nomina la revisione annullata o rifatta. Dentro una transazione non si annulla.
+5. **Tolta una traccia, le risorse registrate su di lei restano** e continuano a nominarla (punto 5: il file resta).
+
 ## Alternative scartate
 
 - **Cronologie separate per autore** e **annullamento selettivo**: utili con l'agente, ma i conflitti tra cronologie sono un problema aperto. Il formato del journal non li impedisce più avanti.

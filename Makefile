@@ -103,6 +103,10 @@ engine-test: $(ENGINE_VENDOR) ## Run the tests of the engine on this PC
 model-speed: $(ENGINE_VENDOR) ## Measure what the model of the project costs on this PC
 	$(ENGINE_CARGO) run --offline --locked --release -q -p dawos-model --example model-speed
 
+.PHONY: command-speed
+command-speed: $(ENGINE_VENDOR) ## Measure what a command costs before the disk, on this PC
+	$(ENGINE_CARGO) run --offline --locked --release -q -p dawos-command --example command-speed
+
 .PHONY: journal-speed
 journal-speed: $(ENGINE_VENDOR) ## Measure what the journal costs on a disk of this PC (DIR=folder, default the temporary one)
 	$(ENGINE_CARGO) run --offline --locked --release -q -p dawos-journal --example journal-speed -- $(DIR)

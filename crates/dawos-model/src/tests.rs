@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use dawos_codec::crc::crc32c;
+use dawos_codec::id::Id;
 
 use crate::codec::{DecodeError, FORMAT};
 use crate::project::{
@@ -457,13 +458,15 @@ fn what_may_not_exist_is_refused_and_said() {
         }),
         Err(Fault::Resource(resource))
     );
+    // A take may name a track that is no longer there: the track can be
+    // taken away, and the file stays (ADR 0031).
     assert_eq!(
         after(|p| {
             if let Some(take) = &mut Arc::make_mut(&mut p.resources[0]).take {
                 take.track = stranger;
             }
         }),
-        Err(Fault::Resource(resource))
+        Ok(())
     );
     assert_eq!(
         after(|p| p.resources.swap(0, 1)),
@@ -624,4 +627,70 @@ fn a_field_this_program_does_not_know_is_skipped() {
     assert_eq!(read.name, "Later");
     assert_eq!(read.rate(), 48_000);
     assert!(read.tracks.is_empty());
+}
+
+#[test]
+fn the_check_of_what_changed_finds_what_the_whole_check_finds() {
+    use crate::delta::{apply, check_after, diff, invert, read_changes, write_changes};
+    let project = sample::project(8, 4);
+    let spare = project.buses[1].id;
+    type Wrong = Box<dyn Fn(&mut Project)>;
+    let wrongs: Vec<Wrong> = vec![
+        Box::new(|p| p.name.clear()),
+        Box::new(|p| Arc::make_mut(&mut p.tracks[2]).strip.gain_mdb = 24_001),
+        Box::new(|p| Arc::make_mut(&mut p.tracks[2]).clips[1].length = u64::MAX / 2),
+        Box::new(|p| Arc::make_mut(&mut p.tracks[2]).clips[1].resource = Id::from_parts(9, 9, 9)),
+        Box::new(|p| Arc::make_mut(&mut p.tracks[3]).clips[0].fade_in = u64::MAX / 4),
+        Box::new(|p| Arc::make_mut(&mut p.tracks[3]).curves[0].points.clear()),
+        Box::new(|p| Arc::make_mut(&mut p.tracks[4]).output = Output::Bus(Id::from_parts(9, 9, 9))),
+        Box::new(|p| Arc::make_mut(&mut p.tracks[4]).name = "a\u{7}".to_owned()),
+        Box::new(move |p| {
+            // A ring: the master into the bus of effects, which goes
+            // into the master.
+            Arc::make_mut(&mut p.buses[0]).output = Output::Bus(spare);
+        }),
+        Box::new(|p| {
+            // A bus taken away with what goes to it left as it was.
+            p.buses.remove(1);
+        }),
+        Box::new(|p| {
+            // A resource taken away with the clips that play it.
+            p.resources.remove(0);
+        }),
+        Box::new(|p| {
+            // The bus of the assistant sent into another.
+            let master = p.buses[0].id;
+            let assistant = p.buses.iter().position(|bus| bus.assistant).expect("one");
+            Arc::make_mut(&mut p.buses[assistant]).output = Output::Bus(master);
+        }),
+    ];
+    for (number, wrong) in wrongs.iter().enumerate() {
+        let mut spoiled = project.clone();
+        wrong(&mut spoiled);
+        let whole = spoiled.check();
+        assert!(whole.is_err(), "wrong {number} is not wrong");
+        let changes = diff(&project, &spoiled);
+        assert!(!changes.is_empty(), "wrong {number} changed nothing");
+        assert!(
+            check_after(&spoiled, &changes).is_err(),
+            "wrong {number}: the whole check says {whole:?}, the check of the changes nothing"
+        );
+        // Wrong or not, the changes say what was done, and go back.
+        assert_eq!(apply(&project, &changes).expect("applies"), spoiled);
+        assert_eq!(
+            apply(&spoiled, &invert(&changes)).expect("goes back"),
+            project
+        );
+        let bytes = write_changes(&changes);
+        let read = dawos_codec::cbor::read_whole(&bytes, read_changes);
+        assert_eq!(read.expect("read"), changes, "wrong {number}");
+    }
+    // And of two projects that are the same there is nothing to say,
+    // and a list is not applied to a project it was not made from.
+    assert!(diff(&project, &project.clone()).is_empty());
+    let mut other = project.clone();
+    Arc::make_mut(&mut other.tracks[0]).name = "Altra".to_owned();
+    let mut third = project.clone();
+    Arc::make_mut(&mut third.tracks[0]).name = "Terza".to_owned();
+    assert!(apply(&third, &diff(&project, &other)).is_err());
 }

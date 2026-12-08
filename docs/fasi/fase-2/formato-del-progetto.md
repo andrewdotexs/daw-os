@@ -168,7 +168,7 @@ O il campo 1, o il campo 2 con o senza il 3.
 | 5 | Canali del file | Intero | Come sopra |
 | 6 | Come sono scritti i campioni | Intero: 0 interi a 16 bit, 1 interi a 24 bit, 2 virgola mobile a 32 bit | Come sopra |
 | 7 | Impronta BLAKE3 del file | 32 byte | Non ancora calcolata (il file è in registrazione) |
-| 8 | Take | Mappa: 1 il campione del brano a cui appartiene il primo campione del file; 2 la traccia su cui è stata registrata | Non è una take |
+| 8 | Take | Mappa: 1 il campione del brano a cui appartiene il primo campione del file; 2 la traccia su cui è stata registrata, che può non esserci più (P2.2d) | Non è una take |
 
 ## Numeri ritirati
 

@@ -14,9 +14,11 @@
 #   dawos-model     the project in memory, its time and its encoding.
 #   dawos-journal   the folder of a project on disk: journal, restore
 #                   points, manifest.
+#   dawos-command   the commands that change a project, the record of
+#                   what they changed, undo and redo.
 [workspace]
 resolver = "2"
-members = ["dawos-rt", "dawos-audio-io", "dawos-graph", "dawos-engine", "dawos-codec", "dawos-model", "dawos-journal"]
+members = ["dawos-rt", "dawos-audio-io", "dawos-graph", "dawos-engine", "dawos-codec", "dawos-model", "dawos-journal", "dawos-command"]
 
 [workspace.package]
 version = "0.1.0"
@@ -40,6 +42,7 @@ dawos-graph = { path = "dawos-graph" }
 dawos-codec = { path = "dawos-codec" }
 dawos-model = { path = "dawos-model" }
 dawos-journal = { path = "dawos-journal" }
+dawos-command = { path = "dawos-command" }
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

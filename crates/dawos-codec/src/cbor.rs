@@ -115,6 +115,22 @@ impl Map {
     }
 }
 
+/// The bytes of one whole number, as an item of an [`array`].
+#[must_use]
+pub fn int(value: i64) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    let _ = Encoder::new(&mut bytes).i64(value);
+    bytes
+}
+
+/// The bytes of one text, as an item of an [`array`].
+#[must_use]
+pub fn text(value: &str) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    let _ = Encoder::new(&mut bytes).str(value);
+    bytes
+}
+
 /// The bytes of an array of items already written.
 #[must_use]
 pub fn array<I: AsRef<[u8]>>(items: &[I]) -> Vec<u8> {

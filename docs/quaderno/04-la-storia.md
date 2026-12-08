@@ -940,6 +940,26 @@ Il terzo crate (`dawos-journal`) è il primo che tocca il disco. Non sa che cosa
 
 **Ciò che le prove non dicono.** Le prove imitano una caduta tagliando i file a programma fermo. Verificano la logica del recupero, non che il disco faccia ciò che promette quando la corrente manca davvero. Quella prova si fa sul 285K, staccando la spina.
 
+Sul PC di sviluppo, sette previsioni su otto. Quella smentita: scrivere 64 MiB di zeri lì costa mezzo secondo, dieci volte più che dove il codice è nato. E una sincronizzazione 0,17 ms: nemmeno quel disco è un disco vero. Le tre scelte di formato sono state confermate.
+
+### P2.2d: i comandi, e come si ricorda che cosa hanno fatto
+
+Il quarto crate (`dawos-command`) sta tra un comando che arriva e i byte che vanno nel journal: 45 comandi, le transazioni, l'annullamento.
+
+**Che cosa si scrive quando qualcosa cambia.** Ci sono due modi di ricordare un cambiamento. Scrivere il **comando** («rinomina la traccia 3 in Voce») è compatto, ma per riaprire il progetto bisogna rieseguirlo, e tra un anno il programma che lo riesegue non sarà quello che l'ha eseguito. Scrivere la **modifica** («il nome della traccia 3 era Traccia 3, ora è Voce») non dipende da nessun programma: chi riapre non deve sapere che cosa fa un comando, solo mettere il valore nuovo al posto del vecchio. Il journal scrive tutti e due: il comando per dire chi ha fatto che cosa, la modifica per riaprire. E la modifica, avendo dentro anche il valore vecchio, è già il suo contrario: annullare è scambiare i due lati.
+
+**Chi scrive la modifica.** Il modo ovvio è che ogni comando annoti ciò che tocca. Sono 39 comandi, e ognuno può dimenticare qualcosa: togliere un bus cambia anche tutte le tracce che gli mandavano il suono. Un'annotazione dimenticata non si vede subito: si vede il giorno in cui il progetto, riaperto, è diverso. Qui nessun comando annota nulla. Un comando cambia una copia del progetto; poi una funzione sola confronta la copia con l'originale e scrive le differenze. Confrontare due progetti sembra caro, e lo sarebbe, se non fosse per la scelta di P2.2b: ciò che un comando non ha toccato è, nelle due copie, **lo stesso pezzo di memoria**, e si riconosce guardando l'indirizzo, senza leggerlo. Una scelta fatta per l'annullamento ha pagato una seconda volta dove non era stata pensata.
+
+**Una tabella al posto di quarantacinque tipi.** Ogni comando è una riga di una tabella: nome, argomenti, e per ognuno numero, tipo, limiti. Da quella riga vengono il controllo di ciò che arriva, la forma in JSON, la forma nel journal e il documento. Una prova confronta il documento con la tabella. La descrizione di un comando sta in un posto solo, e ciò che sta in un posto solo non può contraddirsi.
+
+**Tre controlli, tre responsabili.** Gli argomenti li giudica la tabella, prima. Che la traccia nominata esista lo giudica il comando. Che il progetto dopo sia uno che può esistere lo giudica il modello, sugli stessi controlli dell'apertura ma solo su ciò che è cambiato. L'ultimo è una rete: un comando scritto male non può lasciare un progetto sbagliato, viene rifiutato.
+
+**Quattromila comandi a caso.** La prova principale non conosce i comandi: ne tira a caso quattromila, di ogni genere, molti impossibili, e dopo ognuno chiede sempre le stesse cose. Il progetto può esistere? Il record da solo porta dal prima al dopo, al byte? Rovesciato, riporta indietro? Un rifiuto ha lasciato tutto com'era? Alla fine riapplica tutti i record da capo e pretende lo stesso progetto, e annulla tutto e pretende quello di partenza. È una prova che non sa che cosa dovrebbe succedere, solo che cosa deve restare vero: per questo trova gli errori a cui nessuno aveva pensato.
+
+**Una prova che non poteva fallire, trovata rompendo il codice.** Per sapere se quella prova vedeva qualcosa ho messo due difetti apposta. Il primo (il confronto che dimentica le mandate) l'ha fermata al terzo passo. Il secondo (togliere un bus lasciando le mandate verso di lui) **è passato**. Il motivo è la rete di cui sopra: il controllo dopo il comando vedeva il progetto sbagliato e rifiutava il comando; e la prova, vedendo un rifiuto pulito, era contenta. La rete che protegge il progetto nascondeva il difetto alla prova. Ora la prova pretende che togliere una cosa che c'è non venga mai rifiutato. È la regola 17 da un lato nuovo: una protezione fa sì che un difetto cambi forma, da «risultato sbagliato» a «rifiuto», e una prova deve guardare anche quella.
+
+**Otto previsioni sui costi, sette giuste.** Molto meglio di P2.2b, perché ho usato i numeri di P2.2b. Quella sbagliata, di otto volte, aveva lo stesso errore di allora: contato il calcolo, dimenticata la scrittura in byte.
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |

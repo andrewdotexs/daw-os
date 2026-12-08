@@ -101,6 +101,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dawos-command"
+version = "0.1.0"
+dependencies = [
+ "dawos-codec",
+ "dawos-journal",
+ "dawos-model",
+]
+
+[[package]]
 name = "dawos-engine"
 version = "0.1.0"
 dependencies = [
