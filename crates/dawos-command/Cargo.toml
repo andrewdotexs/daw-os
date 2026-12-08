@@ -1,0 +1,18 @@
+[package]
+name = "dawos-command"
+description = "dawOS: the commands that change a project, their record and their history"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dawos-codec.workspace = true
+dawos-model.workspace = true
+
+[dev-dependencies]
+dawos-journal.workspace = true
+
+[lints]
+workspace = true

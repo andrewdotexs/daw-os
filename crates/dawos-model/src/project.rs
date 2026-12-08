@@ -728,16 +728,7 @@ impl Project {
             if !ids.insert(id) {
                 return Err(Fault::Twice(id));
             }
-            let media_is_good = match resource.media {
-                Media::Audio { rate, channels, .. } => RATES.contains(&rate) && channels >= 1,
-                Media::Midi => true,
-            };
-            let take_is_good = resource
-                .take
-                .is_none_or(|take| self.tracks.iter().any(|track| track.id == take.track));
-            if !media_is_good || !take_is_good {
-                return Err(Fault::Resource(id));
-            }
+            Self::check_resource(resource)?;
         }
         for bus in &self.buses {
             bus.channel().check(&self.buses, &mut ids)?;
@@ -753,10 +744,76 @@ impl Project {
         Ok(())
     }
 
+    pub(crate) fn check_resource(resource: &Resource) -> Result<(), Fault> {
+        let media_is_good = match resource.media {
+            Media::Audio { rate, channels, .. } => RATES.contains(&rate) && channels >= 1,
+            Media::Midi => true,
+        };
+        if media_is_good {
+            Ok(())
+        } else {
+            Err(Fault::Resource(resource.id))
+        }
+    }
+
+    /// Whether the name of the project is one it may have.
+    pub(crate) fn check_name(&self) -> Result<(), Fault> {
+        if name_is_good(&self.name) {
+            Ok(())
+        } else {
+            Err(Fault::Name(self.id))
+        }
+    }
+
+    /// The checks of one track or one bus, as [`Project::check`] makes
+    /// them, but for the identifiers, which are only looked for twice
+    /// inside it. `Ok(false)` when there is no such track or bus.
+    pub(crate) fn check_channel(&self, id: Id) -> Result<bool, Fault> {
+        let mut ids = BTreeSet::new();
+        if let Some(track) = self.tracks.iter().find(|track| track.id == id) {
+            track.channel().check(&self.buses, &mut ids)?;
+            self.check_track(track, &mut ids)?;
+            return Ok(true);
+        }
+        if let Some(bus) = self.buses.iter().find(|bus| bus.id == id) {
+            bus.channel().check(&self.buses, &mut ids)?;
+            if bus.assistant && bus.feeds().next().is_some() {
+                return Err(Fault::Assistant(bus.id));
+            }
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    /// Every output and every send goes to a bus that is there.
+    pub(crate) fn check_ways(&self) -> Result<(), Fault> {
+        let is_bus = |to: Id| self.buses.iter().any(|bus| bus.id == to);
+        let tracks = self.tracks.iter().map(|track| track.channel());
+        let buses = self.buses.iter().map(|bus| bus.channel());
+        for channel in tracks.chain(buses) {
+            let output = match channel.output {
+                Output::Bus(to) => Some(to),
+                _ => None,
+            };
+            for to in output
+                .into_iter()
+                .chain(channel.sends.iter().map(|send| send.to))
+            {
+                if !is_bus(to) {
+                    return Err(Fault::NoBus {
+                        from: channel.id,
+                        to,
+                    });
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// No bus sends, through others, into itself. A bus is taken away
     /// when no bus that is left sends into it; what cannot be taken
     /// away is in a ring.
-    fn check_rings(&self) -> Result<(), Fault> {
+    pub(crate) fn check_rings(&self) -> Result<(), Fault> {
         let mut left: Vec<&Bus> = self.buses.iter().map(Arc::as_ref).collect();
         loop {
             let before = left.len();

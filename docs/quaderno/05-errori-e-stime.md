@@ -57,6 +57,8 @@ Ciò che era stato scritto come attesa, e ciò che è stato misurato sul 285K.
 | P2.2b | Copiare un progetto di 256 tracce: 2 µs (misurato sul PC di sviluppo, non sul 285K) | 6,8 µs | Non avevo contato il rilascio della copia: altri 515 contatori da toccare |
 | P2.2b | Trovare una clip tra 51 200: 40 µs | 117 µs | Ogni traccia è un salto in memoria verso dati non in cache |
 | P2.2b | Scrivere in byte un progetto grande: 15 ms; rileggerlo: 20 ms | 25 ms; 11 ms | Scrivere alloca un piccolo vettore per ogni mappa; leggere no. Avevo stimato il contrario |
+| P2.2c | Scrivere un segmento di 64 MiB sul PC di sviluppo: 20–400 ms | 263 ms sul posto, 491 ms la scorta | Stimato dal disco di un'altra macchina virtuale, dieci volte più svelto. Non so perché la scorta costi il doppio del segmento fatto sul posto |
+| P2.2d | Chiudere una transazione di 235 comandi: 300 µs | 2,4 ms | Contato il confronto, non la scrittura: 89 KiB a 10 µs per KiB, più 470 teste di traccia copiate. Lo stesso errore di P2.2b |
 | P1.10b | Zero ingressi non richiesti nel calcolo in 24 ore («ci credo poco») | 32, in otto momenti: cinque connessioni SSH dopo la caduta della rete, tre pulizie della memoria del kernel | Le connessioni si sapevano. Le pulizie succedono sei volte al giorno: in un'ora non si vedono |
 | P1.10b | Tra 900 e 1200 cicli «cominciati in ritardo» in 24 ore (40–48 l'ora) | 756 (31,5 l'ora) | Non si sa. Ipotesi: la differenza tra i due orologi cambia con la temperatura |
 | P1.10b | Traffico tra 100 e 115 GiB l'ora per verso | 93 e 95 | In parte i quaranta minuti senza rete; il resto non si sa |
@@ -170,6 +172,8 @@ Lo strumento che misura è codice anche lui, e sbaglia.
 | P2.2c | **Una misura lanciata prima di scrivere la previsione.** Il programma che misura il journal l'ho eseguito appena scritto, «per vedere se andava»: i numeri erano sullo schermo prima delle previsioni | Per quella macchina nessuna previsione, e lo si dice. Un programma di misura nuovo si prova con un argomento che non misura (una cartella piccola, un solo giro), o si scrivono prima i numeri |
 | P2.2c | **Un ramo che cancellava.** All'apertura, un segmento illeggibile dopo quello buono veniva cancellato; le prove passavano | Spostato in `journal/aside/` e contato. Il codice che gira quando qualcosa è andato storto non distrugge nulla |
 | P2.2c | **Tre scelte di formato prese scrivendo.** L'ADR del journal non diceva dove sta un punto di ripristino in un segmento, né che cosa copre l'impronta | Scritte nell'ADR come precisazioni datate, e chieste all'utente nella consegna |
+| P2.2d | **Una prova che un difetto non poteva far fallire.** Un bus tolto lasciando le mandate verso di lui: il controllo dopo il comando rifiutava il comando, e la prova a caso accettava il rifiuto | Trovato mettendo il difetto apposta. La prova ora pretende che togliere una cosa che c'è non sia mai rifiutato. Dopo aver scritto una prova generale, le si rompe il codice sotto per vedere se se ne accorge |
+| P2.2d | **Un confronto più lento del dovuto, visto solo misurando.** Per ogni traccia cambiata rifaceva l'elenco delle sue 200 clip, anche identiche | Due elenchi uguali si riconoscono prima. Da 3,6 a 2,4 ms sulla transazione grande |
 
 ## Che cosa ha mostrato solo l'hardware
 
@@ -203,6 +207,7 @@ Per giustizia, e perché dicono dove le stime sono affidabili.
 - **La prova generale della campagna** (P1.10a): undici previsioni su dodici, e tra queste due mai misurate prima (il giro a 48 kHz con quattro thread, il bus a 192 kHz). Reggevano perché ognuna veniva da una misura vicina: stessa forma, stessa patch, un parametro solo cambiato.
 - **Le 24 ore** (P1.10b): verdetto, giro, margine, risveglio (18,68 µs contro «sotto i 30»), bus. E una previsione retta su cui avevo scritto «ci credo poco»: nessun microframe saltato. Una stima pessimista scritta come tale non è un errore; lo sarebbe stata se l'avessi data per certa.
 - **Il modello su un altro processore** (P2.2b): prove, dimensioni al byte e tempi entro la forbice detta (la metà dei miei, su una forbice di due volte e mezza).
+- **I costi dei comandi** (P2.2d): sette su otto entro due volte e mezza, perché partivano dai numeri misurati in P2.2b e non da un'idea di quanto «dovrebbe» costare.
 
 Ciò che hanno in comune: sono conti fatti su **meccanismi nostri**, di cui si conosce ogni passaggio. Le stime sbagliate riguardano quasi tutte ciò che fanno il processore, il driver, il firmware e l'interfaccia.
 

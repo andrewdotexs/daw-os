@@ -62,11 +62,11 @@ impl fmt::Display for DecodeError {
 
 impl std::error::Error for DecodeError {}
 
-fn missing(what: &'static str) -> Error {
+pub(crate) fn missing(what: &'static str) -> Error {
     Error::message(what)
 }
 
-fn read_id(decoder: &mut Decoder<'_>) -> Result<Id, Error> {
+pub(crate) fn read_id(decoder: &mut Decoder<'_>) -> Result<Id, Error> {
     let at = decoder.position();
     let bytes: [u8; 16] = decoder
         .bytes()?
@@ -77,7 +77,7 @@ fn read_id(decoder: &mut Decoder<'_>) -> Result<Id, Error> {
 
 /// Read a list. The length it says is not trusted to set room aside:
 /// bytes cut short say any length they like.
-fn read_list<'b, T>(
+pub(crate) fn read_list<'b, T>(
     decoder: &mut Decoder<'b>,
     mut item: impl FnMut(&mut Decoder<'b>) -> Result<T, Error>,
 ) -> Result<Vec<T>, Error> {
@@ -88,7 +88,7 @@ fn read_list<'b, T>(
     Ok(list)
 }
 
-fn write_list<T>(items: &[T], item: impl Fn(&T) -> Vec<u8>) -> Vec<u8> {
+pub(crate) fn write_list<T>(items: &[T], item: impl Fn(&T) -> Vec<u8>) -> Vec<u8> {
     cbor::array(&items.iter().map(item).collect::<Vec<_>>())
 }
 
@@ -325,7 +325,7 @@ fn read_node(decoder: &mut Decoder<'_>) -> Result<Node, Error> {
 // parameter of a node —, 2 the node, 3 the number of the parameter),
 // 2 points (a list of maps: 1 place, 2 value, 3 shape — absent step,
 // 1 straight line).
-fn write_curve(curve: &Curve) -> Vec<u8> {
+pub(crate) fn write_curve(curve: &Curve) -> Vec<u8> {
     let mut target = Map::new();
     match curve.target {
         Target::Gain => target.u64(1, 0),
@@ -349,7 +349,7 @@ fn write_curve(curve: &Curve) -> Vec<u8> {
     map.finish()
 }
 
-fn read_curve(decoder: &mut Decoder<'_>) -> Result<Curve, Error> {
+pub(crate) fn read_curve(decoder: &mut Decoder<'_>) -> Result<Curve, Error> {
     let (mut target, mut points) = (None, Vec::new());
     cbor::read_map(decoder, |key, decoder| {
         match key {
@@ -416,7 +416,7 @@ fn read_curve(decoder: &mut Decoder<'_>) -> Result<Curve, Error> {
 
 // Clip: 1 identifier, 2 resource, 3 place, 4 start in the resource,
 // 5 length, 6 gain, 7 fade at the start, 8 fade at the end, 9 muted.
-fn write_clip(clip: &Clip) -> Vec<u8> {
+pub(crate) fn write_clip(clip: &Clip) -> Vec<u8> {
     let mut map = Map::new();
     map.bytes(1, &clip.id.to_bytes())
         .bytes(2, &clip.resource.to_bytes())
@@ -440,7 +440,7 @@ fn write_clip(clip: &Clip) -> Vec<u8> {
     map.finish()
 }
 
-fn read_clip(decoder: &mut Decoder<'_>) -> Result<Clip, Error> {
+pub(crate) fn read_clip(decoder: &mut Decoder<'_>) -> Result<Clip, Error> {
     let (mut id, mut resource, mut at, mut length) = (None, None, None, None);
     let (mut offset, mut gain_mdb, mut fade_in, mut fade_out, mut muted) = (0, 0, 0, 0, false);
     cbor::read_map(decoder, |key, decoder| {
@@ -474,7 +474,7 @@ fn read_clip(decoder: &mut Decoder<'_>) -> Result<Clip, Error> {
 // Resource: 1 identifier, 2 what it is (0 sound, 1 MIDI), 3 length,
 // 4 rate, 5 channels, 6 format of the samples (0 16 bits, 1 24 bits,
 // 2 floating point of 32), 7 hash, 8 take (a map: 1 sample, 2 track).
-fn write_resource(resource: &Resource) -> Vec<u8> {
+pub(crate) fn write_resource(resource: &Resource) -> Vec<u8> {
     let mut map = Map::new();
     map.bytes(1, &resource.id.to_bytes());
     match resource.media {
@@ -511,7 +511,7 @@ fn write_resource(resource: &Resource) -> Vec<u8> {
     map.finish()
 }
 
-fn read_resource(decoder: &mut Decoder<'_>) -> Result<Resource, Error> {
+pub(crate) fn read_resource(decoder: &mut Decoder<'_>) -> Result<Resource, Error> {
     let (mut id, mut what, mut length, mut rate, mut channels, mut format) =
         (None, None, None, None, None, None);
     let (mut hash, mut take) = (None, None);
@@ -600,7 +600,7 @@ fn read_base(decoder: &mut Decoder<'_>) -> Result<TimeBase, Error> {
 // Track: 1 identifier, 2 name, 3 what it carries (0 sound, 1 MIDI),
 // 4 channels, 5 clock (0 musical, 1 absolute), 6 input, 7 output,
 // 8 armed, 9 live, 10 strip, 11 sends, 12 nodes, 13 clips, 14 curves.
-fn write_track(track: &Track) -> Vec<u8> {
+pub(crate) fn write_track(track: &Track) -> Vec<u8> {
     let mut map = Map::new();
     map.bytes(1, &track.id.to_bytes())
         .text(2, &track.name)
@@ -637,7 +637,7 @@ fn write_track(track: &Track) -> Vec<u8> {
     map.finish()
 }
 
-fn read_track(decoder: &mut Decoder<'_>) -> Result<Track, Error> {
+pub(crate) fn read_track(decoder: &mut Decoder<'_>) -> Result<Track, Error> {
     let (mut id, mut name, mut content, mut channels, mut base) = (None, None, None, None, None);
     let (mut input, mut output, mut armed, mut live, mut strip) =
         (None, Output::None, false, false, Strip::default());
@@ -693,7 +693,7 @@ fn read_track(decoder: &mut Decoder<'_>) -> Result<Track, Error> {
 
 // Bus: 1 identifier, 2 name, 3 channels, 4 clock, 5 output, 6 of the
 // assistant, 7 strip, 8 sends, 9 nodes, 10 curves.
-fn write_bus(bus: &Bus) -> Vec<u8> {
+pub(crate) fn write_bus(bus: &Bus) -> Vec<u8> {
     let mut map = Map::new();
     map.bytes(1, &bus.id.to_bytes())
         .text(2, &bus.name)
@@ -720,7 +720,7 @@ fn write_bus(bus: &Bus) -> Vec<u8> {
     map.finish()
 }
 
-fn read_bus(decoder: &mut Decoder<'_>) -> Result<Bus, Error> {
+pub(crate) fn read_bus(decoder: &mut Decoder<'_>) -> Result<Bus, Error> {
     let (mut id, mut name, mut channels, mut base) = (None, None, None, None);
     let (mut output, mut assistant, mut strip) = (Output::None, false, Strip::default());
     let (mut sends, mut nodes, mut curves) = (Vec::new(), Vec::new(), Vec::new());
@@ -756,7 +756,7 @@ fn read_bus(decoder: &mut Decoder<'_>) -> Result<Bus, Error> {
 
 // Point of tempo: 1 tick, 2 nanoseconds per quarter, 3 how it goes to
 // the next (absent: it stays).
-fn write_tempo_point(point: &TempoPoint) -> Vec<u8> {
+pub(crate) fn write_tempo_point(point: &TempoPoint) -> Vec<u8> {
     let mut map = Map::new();
     map.i64(1, point.tick).u64(2, point.ns_per_quarter);
     match point.curve {
@@ -765,7 +765,7 @@ fn write_tempo_point(point: &TempoPoint) -> Vec<u8> {
     map.finish()
 }
 
-fn read_tempo_point(decoder: &mut Decoder<'_>) -> Result<TempoPoint, Error> {
+pub(crate) fn read_tempo_point(decoder: &mut Decoder<'_>) -> Result<TempoPoint, Error> {
     let (mut tick, mut ns_per_quarter) = (None, None);
     cbor::read_map(decoder, |key, decoder| {
         match key {
@@ -789,7 +789,7 @@ fn read_tempo_point(decoder: &mut Decoder<'_>) -> Result<TempoPoint, Error> {
 }
 
 // Point of metre: 1 tick, 2 beats in a bar, 3 the note that is a beat.
-fn write_meter_point(point: &MeterPoint) -> Vec<u8> {
+pub(crate) fn write_meter_point(point: &MeterPoint) -> Vec<u8> {
     let mut map = Map::new();
     map.i64(1, point.tick)
         .u64(2, point.beats.into())
@@ -797,7 +797,7 @@ fn write_meter_point(point: &MeterPoint) -> Vec<u8> {
     map.finish()
 }
 
-fn read_meter_point(decoder: &mut Decoder<'_>) -> Result<MeterPoint, Error> {
+pub(crate) fn read_meter_point(decoder: &mut Decoder<'_>) -> Result<MeterPoint, Error> {
     let (mut tick, mut beats, mut unit) = (None, None, None);
     cbor::read_map(decoder, |key, decoder| {
         match key {

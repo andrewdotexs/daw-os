@@ -8,6 +8,8 @@
 //!   the old what did not change;
 //! - [`codec`]: a project as bytes, for the restore points of the
 //!   journal;
+//! - [`delta`]: what changed between two projects, found by comparing
+//!   them; applied, inverted, written as bytes (P2.2d);
 //! - [`sample`]: projects made by rule, for the tests and the measures.
 //!
 //! Nothing here opens a file, knows a command or talks to the engine:
@@ -16,6 +18,7 @@
 #![forbid(unsafe_code)]
 
 pub mod codec;
+pub mod delta;
 pub mod project;
 pub mod sample;
 pub mod time;

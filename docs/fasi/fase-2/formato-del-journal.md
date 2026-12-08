@@ -49,10 +49,10 @@ Il primo record di un segmento continua l'impronta scritta nell'intestazione.
 
 | Tipo | Nome | Corpo |
 | --- | --- | --- |
-| 1 | `COMMIT` | Un comando o una transazione, con le modifiche fatte. Da definire in P2.2d |
+| 1 | `COMMIT` | Un comando o una transazione, con le modifiche fatte. Vedi sotto |
 | 2 | `CHECKPOINT` | Vedi sotto. È il primo record di ogni segmento |
 | 3 | `SESSION` | Il progetto è stato aperto o chiuso. Da definire in P2.2e |
-| 4 | `MARK` | Un segno messo dall'utente. Da definire in P2.2d |
+| 4 | `MARK` | Un segno messo dall'utente. Vedi sotto |
 | 5 | `TAKE` | Una take è cominciata, è arrivata a una lunghezza, è finita. Da definire in P2.5 |
 
 Un tipo sconosciuto ferma la lettura in quel punto, come un record rovinato.
@@ -67,6 +67,69 @@ Una mappa CBOR con chiavi numeriche, con le regole del [registro](formato-del-pr
 | 2 | Lunghezza del file | Intero | Obbligatorio |
 
 Il file è `journal/checkpoints/RRRRRRRRRR.cbor`, dove R è la revisione del record.
+
+## Corpo di COMMIT
+
+Il codice è `crates/dawos-command/src/commit.rs`, `envelope.rs`, `args.rs` e `crates/dawos-model/src/delta.rs`.
+
+| N. | Campo | Tipo | Se manca |
+| --- | --- | --- | --- |
+| 1 | I comandi: uno, o quelli di una transazione con in fondo quello che l'ha chiusa | Lista di buste | Obbligatorio |
+| 2 | Le modifiche che hanno fatto | Lista di modifiche | Obbligatorio |
+| 3 | La revisione che questo record annulla | Intero | Non è un annullamento |
+| 4 | La revisione che questo record rifà | Intero | Non è un rifacimento |
+
+All'apertura si applicano **le modifiche**; i comandi non si rieseguono, e servono a dire chi ha fatto che cosa.
+
+## Busta
+
+| N. | Campo | Tipo | Se manca |
+| --- | --- | --- | --- |
+| 1 | Forma della busta | Intero: 1 | Obbligatorio |
+| 2 | Identificativo del comando | 16 byte | Obbligatorio |
+| 3 | Orologio di chi l'ha mandato, in millisecondi dal 1970 | Intero | 0 |
+| 4 | Autore | Mappa: 1 il numero dell'utente di sistema, oppure 2 il nome del servizio | Obbligatorio |
+| 5 | Origine | Intero: 0 riga di comando, 1 palette, 2 superficie di controllo, 3 MCP, 4 script, 5 interno | Riga di comando |
+| 6 | Transazione | 16 byte | Nessuna |
+| 7 | Revisione su cui è stato deciso | Intero | Non detta |
+| 8 | Nome del comando | Testo | Obbligatorio |
+| 9 | Argomenti | Mappa: la chiave è il numero dell'argomento in [comandi.md](comandi.md) | Nessuno; e non letti, se il programma non conosce il comando |
+
+Un argomento è scritto secondo il suo tipo: un identificativo come 16 byte; dove può essere una traccia o un bus, 17 byte, il primo 1 (traccia) o 2 (bus); una scelta tra parole come il posto della parola nell'elenco, da 0; una tabella come lista di liste di interi.
+
+## Modifica
+
+Dice di una cosa com'era e com'è. Un lato che manca vuol dire «non c'era» o «non c'è più».
+
+| N. | Campo | Tipo | Se manca |
+| --- | --- | --- | --- |
+| 1 | Di che cosa parla | Intero, vedi sotto | Obbligatorio, e per primo |
+| 2 | La traccia o il bus in cui sta | 16 byte | Solo per clip e curve |
+| 3 | Com'era | Secondo il genere | Non c'era |
+| 4 | Com'è | Secondo il genere | Non c'è più |
+
+| Genere | Di che cosa parla | I due lati |
+| --- | --- | --- |
+| 1 | Il nome del progetto | Testo; entrambi obbligatori |
+| 2 | La mappa del tempo, intera | Lista di punti di tempo; entrambi obbligatori |
+| 3 | La metrica, intera | Lista di punti di metrica; entrambi obbligatori |
+| 4 | Una traccia, senza clip e senza curve | Traccia del [registro](formato-del-progetto.md), con quei due campi assenti |
+| 5 | Un bus, senza curve | Bus del registro, con quel campo assente |
+| 6 | L'ordine delle tracce | Mappa: 1 gli identificativi, 16 byte l'uno di fila; entrambi obbligatori |
+| 7 | L'ordine dei bus | Come sopra |
+| 8 | Una clip | Clip del registro |
+| 9 | Una curva | Curva del registro; i due lati hanno lo stesso bersaglio |
+| 10 | Una risorsa | Risorsa del registro |
+
+Un genere sconosciuto è un errore (regola 3 del registro). Le modifiche di un record si applicano in quest'ordine, qualunque sia quello in cui sono scritte: prima ciò che si aggiunge, poi ciò che cambia, poi ciò che si toglie, infine l'ordine. Una modifica si applica solo se la cosa è com'è scritto nel lato «com'era»: se no il record non è di questo progetto, e l'apertura si ferma.
+
+## Corpo di MARK
+
+| N. | Campo | Tipo | Se manca |
+| --- | --- | --- | --- |
+| 1 | Il comando `history.mark` che ha lasciato il segno; il suo argomento è il nome | Busta | Obbligatorio |
+
+La revisione del record è quella a cui il progetto era: un segno non la cambia.
 
 ## Dove finisce un segmento
 
