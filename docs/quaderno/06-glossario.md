@@ -64,6 +64,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **IPI** | Un'interruzione mandata da un processore a un altro | Cap. 2, Il tempo reale |
 | **Isolamento** (`isolcpus`, `nohz_full`, `rcu_nocbs`) | Le opzioni del kernel che tengono il sistema lontano dai processori live | Cap. 2, Il tempo reale |
 | **Journal** | Il file in cui ogni cambiamento del progetto si aggiunge in fondo e non si riscrive mai: è la verità del progetto, e dopo una caduta lo si rilegge | Cap. 4, P2.1 |
+| **Manifest** (`manifest.json`) | Il file che dice che cos'è una cartella di progetto a chi la guarda da fuori. Non è la verità: quella è il journal | Cap. 4, P2.2c |
 | **KVM** | La virtualizzazione fatta dal processore vero: senza, la macchina virtuale è emulata e lentissima | Cap. 2, La piattaforma |
 | **Latenza** | Il tempo tra un suono che entra e lo stesso suono che esce; anche, per un thread, il ritardo di risveglio | Cap. 2 |
 | **Lavoro** (_work_) | La somma dei costi di tutti i nodi: il ciclo su un thread solo | Cap. 2, Il grafo |
@@ -87,12 +88,14 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **Programma che chiama** (un core live) | Il programma che, da un altro processore, chiede a un core live di eseguire una funzione del kernel. Lo dice `tools/live-callers.sh` | Cap. 3; cap. 4, P1.9a |
 | **PREEMPT_RT** | La variante real-time del kernel Linux | Cap. 2, Il tempo reale |
 | **Profilo di avvio** | Le opzioni del kernel che dipendono dalla macchina: `285k`, `generic` | Cap. 2, La piattaforma |
+| **Punto di ripristino** (_checkpoint_) | Il progetto intero scritto in un file, ogni tanto, perché aprirlo non voglia dire rileggere tutta la sua storia | Cap. 4, P2.2c |
 | **Quanto** | La lunghezza di un periodo in frame: 96, 192 o 384 secondo la frequenza | Cap. 2, L'audio come numeri |
 | **Quota** (_share_) | La parte della potenza di un segnale ascoltato che è il tono di prova: 1,0000 se è pulito | Cap. 3, strumenti nel motore |
 | **Raffica** (_burst_) | Un breve rumore suonato e riconosciuto al ritorno: misura il giro attraverso i convertitori | Cap. 3, strumenti nel motore |
 | **RAPL** | I limiti di potenza del processore, e i contatori da cui si legge quanto consuma | Cap. 2, Il tempo reale |
 | **Rapporto d'avvio** | La riga `DAWOS-BOOT-REPORT` che il sistema scrive a ogni avvio | Cap. 3 |
-| **Recupero** | Far ripartire i flussi della scheda dopo un xrun | Cap. 2, L'audio come numeri |
+| **Recupero** | Far ripartire i flussi della scheda dopo un xrun. Per il journal: rileggere un progetto dopo una caduta, fermandosi al primo record che non torna | Cap. 2, L'audio come numeri |
+| **Revisione** | Il numero che cresce di uno a ogni cambiamento del progetto: dice a che punto della sua storia si è | Cap. 4, P2.2c |
 | **Registro dei cicli** | Una riga per ogni ciclo di ogni thread, da cui si ricavano tutte le statistiche | Cap. 2, Il motore |
 | **Retroazione implicita** | L'uscita della scheda regolata sul ritmo dell'ingresso | Cap. 2, La scheda audio |
 | **Riferimento contato** (`Arc`) | Un oggetto che vive finché qualcuno lo tiene: così un thread tiene il grafo del suo ciclo | Cap. 2, Il grafo |
@@ -106,7 +109,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **SCHED_FIFO** | La classe di schedulazione real-time: gira chi ha la priorità più alta, finché non cede | Cap. 2, Il tempo reale |
 | **Scrittura corta** (_short write_) | Un periodo di uscita che la scheda non prende per intero perché il suo buffer è pieno: ciò che non entra non viene suonato | Cap. 3, Le righe della scheda |
 | **Secure Boot** | Il firmware avvia solo file firmati | Cap. 2, La piattaforma |
-| **Segmento** | Una catena di nodi che va per intero su un thread | Cap. 2, Il grafo |
+| **Segmento** | Una catena di nodi che va per intero su un thread. Nel journal: uno dei file in cui è diviso, 64 MiB già scritti a zero | Cap. 2, Il grafo; cap. 4, P2.2c |
 | **Segno** (_stamp_) | Il numero dell'ultimo ciclo per cui un nodo è stato eseguito: lo legge chi lo aspetta | Cap. 2, Il grafo |
 | **Slittamento** (_slip_) | Il segnale che si sposta di qualche campione senza che nessuno segnali un errore | Cap. 2, L'audio come numeri |
 | **Slot** | Il posto di un thread live nel motore (lo slot 0 tiene la scheda); anche, uno dei due posti del sistema sul disco | Cap. 2 |

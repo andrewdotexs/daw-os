@@ -56,6 +56,25 @@ pub(crate) fn sleep_until_ns(deadline_ns: u64) {
     }
 }
 
+/// Take the whole-file lock of the kernel on an open file, for this
+/// open file alone, without waiting. `Ok(false)` when another open
+/// file holds it. The kernel lets go of it when the file is closed,
+/// and so when the process dies, however it dies.
+pub(crate) fn lock_exclusive(fd: i32) -> io::Result<bool> {
+    // SAFETY: flock only reads its two whole-number arguments; a
+    // descriptor that is not open gives an error, checked below.
+    let result = unsafe { libc::flock(fd, libc::LOCK_EX | libc::LOCK_NB) };
+    if result == 0 {
+        return Ok(true);
+    }
+    let error = io::Error::last_os_error();
+    if error.kind() == io::ErrorKind::WouldBlock {
+        Ok(false)
+    } else {
+        Err(error)
+    }
+}
+
 /// Bind the calling thread to one CPU.
 pub(crate) fn pin_current_thread(cpu: usize) -> io::Result<()> {
     if cpu >= libc::CPU_SETSIZE as usize {

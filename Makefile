@@ -103,6 +103,10 @@ engine-test: $(ENGINE_VENDOR) ## Run the tests of the engine on this PC
 model-speed: $(ENGINE_VENDOR) ## Measure what the model of the project costs on this PC
 	$(ENGINE_CARGO) run --offline --locked --release -q -p dawos-model --example model-speed
 
+.PHONY: journal-speed
+journal-speed: $(ENGINE_VENDOR) ## Measure what the journal costs on a disk of this PC (DIR=folder, default the temporary one)
+	$(ENGINE_CARGO) run --offline --locked --release -q -p dawos-journal --example journal-speed -- $(DIR)
+
 .PHONY: engine-lint
 engine-lint: $(ENGINE_VENDOR) ## Check the Rust code: formatting, and clippy without a single warning
 	cd $(CRATES_DIR) && cargo fmt --all --check

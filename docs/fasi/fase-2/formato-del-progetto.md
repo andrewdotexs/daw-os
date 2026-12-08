@@ -8,6 +8,8 @@ Tre regole, che valgono per sempre:
 2. **Un campo al valore che ha quando manca non si scrive.** La colonna «Se manca» dice quel valore. Un campo senza valore di assenza è obbligatorio.
 3. **Una scelta tra tipi è un numero, e un numero sconosciuto è un errore.** Un campo sconosciuto si salta; un _tipo_ sconosciuto (un orologio, una forma di curva, un genere di risorsa) no: un programma che non sa che cosa sia non può far finta di nulla.
 
+Come questi byte stanno nei file del journal (segmenti, record, punti di ripristino, manifest) è in [formato-del-journal.md](formato-del-journal.md).
+
 Il codice è `crates/dawos-model/src/codec.rs`. Una prova (`the_bytes_of_a_known_project_do_not_change`) fallisce se i byte di un progetto noto cambiano: chi tocca il formato se ne accorge prima di consegnare.
 
 **Forma attuale: 1.** Stato: in costruzione fino alla chiusura di P2.2; da allora ogni cambiamento segue le regole qui sopra.

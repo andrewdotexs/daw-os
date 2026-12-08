@@ -920,6 +920,26 @@ Il secondo crate della fase (`dawos-model`) dice che cos'è un progetto: tracce,
 
 **Sette previsioni sui costi, due giuste.** Tutte sbagliate di meno di quattro volte, quasi tutte per difetto. Quelle giuste erano i conti semplici (una divisione, una copia); quelle sbagliate avevano dentro l'allocatore di memoria e la cache del processore, che non avevo stimato. Due dei numeri veri cambiano il lavoro dei passi dopo: controllare un progetto grande per intero costa 6 ms, troppo per farlo a ogni comando; scriverlo in byte ne costa 25.
 
+Sul PC di sviluppo le quattro previsioni hanno retto: stesse prove, stesse dimensioni al byte, e tempi circa la metà di quelli misurati dove il codice è stato scritto.
+
+### P2.2c: il journal su disco
+
+Il terzo crate (`dawos-journal`) è il primo che tocca il disco. Non sa che cosa sia un comando: gli si danno dei byte da ricordare, e lui garantisce una cosa sola, che dopo una caduta si ritrovi tutto ciò che era stato messo al sicuro e niente di inventato.
+
+**Scrivere in fondo, e sapere dove si è arrivati.** Un journal è un file a cui si aggiunge soltanto. Il problema non è scrivere, è rileggere dopo una caduta: dove finisce ciò che è buono? Ogni record porta tre cose per rispondere. La **lunghezza**, che se è assurda dice che lì non c'è un record. Il **CRC**, che non torna se il record è stato scritto a metà. L'**impronta** che lo lega al record prima, che non torna se quel record è di un'altra storia: un file riusato è pieno di record vecchi perfetti, ognuno con il suo CRC giusto. La lettura si ferma al primo che non passa, e dice per quale dei tre motivi.
+
+**Il file nasce già pieno.** Un file che cresce costringe il file system, a ogni sincronizzazione, a mettere al sicuro anche la propria contabilità (dove sta il file, quanto è lungo): nel raccordo era il doppio del tempo. Perciò un segmento nasce di 64 MiB di zeri **scritti**, e i record ci vanno sopra. Scriverli costa (decine di millisecondi), e si fa prima, su un file di scorta: quando serve un segmento nuovo, è una rinomina.
+
+**Un punto di ripristino è una sequenza, e l'ordine è tutto.** Ogni tanto il progetto intero va in un file, perché aprire non voglia dire rileggere centomila comandi. Sono cinque scritture su file diversi, e la corrente può mancare tra due qualunque. L'ordine è scelto perché a ogni istante ci sia **un** modo valido di aprire: prima il file del progetto, poi il segmento vecchio al sicuro, poi il segmento nuovo che nomina quel file con la sua impronta, e solo allora si taglia il vecchio e si aggiorna il manifest. Una prova interrompe dopo ognuno dei cinque passi e riapre.
+
+**Tre scelte che la decisione scritta non conteneva.** L'ADR diceva che cosa il journal deve garantire; scrivendo il codice sono servite tre cose in più (ogni segmento comincia con un punto di ripristino; un segmento chiuso viene tagliato; l'impronta copre anche tipo e revisione). Sono scritte nell'ADR con la loro data e segnate «da confermare»: una decisione presa da chi scrive il codice, mentre lo scrive, è la più facile da non vedere più.
+
+**Cancellare ciò che non si capisce.** La prima stesura dell'apertura, trovato un segmento illeggibile dopo quello buono, lo cancellava. Funzionava in tutte le prove. Ma quel ramo scatta proprio quando qualcosa è andato in un modo che non avevo previsto, cioè quando ho meno ragione di fidarmi del mio giudizio su che cosa sia «illeggibile». Ora lo sposta in una cartella e lo conta.
+
+**Misurato prima di prevedere.** Il programma di misura l'ho lanciato appena compilava, per vedere se andava; e i numeri erano sullo schermo prima che avessi scritto che cosa mi aspettavo. Dopo, una previsione non si può più scrivere onestamente. Non ne è venuto un danno (su questa macchina il disco è finto, e i numeri non decidono nulla), ma è la regola 1, e la tentazione viene proprio dagli strumenti nuovi.
+
+**Ciò che le prove non dicono.** Le prove imitano una caduta tagliando i file a programma fermo. Verificano la logica del recupero, non che il disco faccia ciò che promette quando la corrente manca davvero. Quella prova si fa sul 285K, staccando la spina.
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |

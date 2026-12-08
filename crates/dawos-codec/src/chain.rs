@@ -21,13 +21,29 @@ pub const FIRST: Link = [0; LINK_BYTES];
 /// record whose fingerprint is `previous`.
 #[must_use]
 pub fn link(previous: &Link, body: &[u8]) -> Link {
+    link_of_parts(previous, &[body])
+}
+
+/// As [`link`], the body given in pieces: the fingerprint is the one of
+/// the pieces one after the other.
+#[must_use]
+pub fn link_of_parts(previous: &Link, parts: &[&[u8]]) -> Link {
     let mut hasher = blake3::Hasher::new();
     hasher.update(previous);
-    hasher.update(body);
+    for part in parts {
+        hasher.update(part);
+    }
     let hash = hasher.finalize();
     let mut link = [0; LINK_BYTES];
     link.copy_from_slice(&hash.as_bytes()[..LINK_BYTES]);
     link
+}
+
+/// The whole BLAKE3 hash of `bytes`, 32 bytes: the fingerprint of a
+/// file.
+#[must_use]
+pub fn hash(bytes: &[u8]) -> [u8; 32] {
+    *blake3::hash(bytes).as_bytes()
 }
 
 #[cfg(test)]
