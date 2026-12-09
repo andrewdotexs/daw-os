@@ -960,6 +960,24 @@ Il quarto crate (`dawos-command`) sta tra un comando che arriva e i byte che van
 
 **Otto previsioni sui costi, sette giuste.** Molto meglio di P2.2b, perché ho usato i numeri di P2.2b. Quella sbagliata, di otto volte, aveva lo stesso errore di allora: contato il calcolo, dimenticata la scrittura in byte.
 
+### P2.2e: il processo che tiene il progetto, e come gli si parla
+
+Fin qui c'erano quattro librerie e nessun programma. Ora ce ne sono due: `dawos-session`, che tiene aperto un progetto, e `dawos-ctl`, che gli manda comandi da un terminale. È il primo momento in cui il criterio «si spegne di colpo, si riapre, c'è tutto» si può provare con le mani.
+
+**Un socket che consegna messaggi, non byte.** Due processi sulla stessa macchina si parlano con un socket Unix. Quello solito (`SOCK_STREAM`) è un tubo di byte: chi legge deve capire da sé dove finisce un messaggio. Qui si usa `SOCK_SEQPACKET`: ogni invio è un pacchetto, e arriva intero e in ordine o non arriva. Metà degli errori possibili in un protocollo (messaggi incollati, messaggi a metà) non esistono più. Il prezzo: la libreria standard di Rust non lo conosce, e sono servite dieci chiamate al sistema scritte a mano, nell'unico modulo dove il codice non sicuro è permesso.
+
+**Chi sei lo dice il kernel.** Ogni comando nel journal ha un autore. Se lo dichiarasse il client, chiunque potrebbe firmarsi come un altro. Il kernel però sa quale utente ha aperto la connessione, e lo dice a chi glielo chiede (`SO_PEERCRED`). La sessione legge quello e ignora ciò che la busta dichiara. La prova manda una busta con un autore falso e va a leggere nel journal che cosa c'è scritto.
+
+**«Fatto» e «sicuro» sono due notizie.** Scrivere un record in un file costa un microsecondo; farlo arrivare davvero sul disco (`fdatasync`) costa da un decimo di millisecondo a parecchi. Se ogni comando aspettasse il disco, girare una manopola darebbe cento attese al secondo. La sessione risponde «fatto» appena il record è scritto, e al più ogni 100 ms sincronizza tutto insieme e manda a tutti un evento: «fino alla revisione tale è sicuro». Ciò che si può perdere a uno spegnimento è al più un decimo di secondo di comandi, ed era già dichiarato (D-35). Chi vuole la certezza prima di proseguire aspetta l'evento: `dawos-ctl --safe`.
+
+**Un thread solo, apposta.** La sessione serve tutti i client con un thread, un pacchetto alla volta. Sembra povero, ed è la scelta: i comandi hanno un ordine solo, che è quello in cui il thread li prende ed è quello del journal. Nessun lucchetto, nessuna gara. Si può fare perché un comando costa decine di microsecondi. L'unica regola aggiunta: la sessione non aspetta nessuno. Se un client non legge le risposte, è lui a essere chiuso.
+
+**Morire male non è un caso speciale.** Una sessione uccisa non fa nulla prima di morire, e non serve che lo faccia. Il journal ha già tutto: all'apertura si prende l'ultimo punto di ripristino e si riapplicano i record che lo seguono. Il blocco sul progetto lo toglie il kernel quando il processo muore. Il socket resta sul disco, ma nessuno ci ascolta: chi parte dopo lo capisce provando a collegarsi. La chiusura regolare fa due cose in più (un punto di ripristino e un record «chiuso»), che servono a ripartire più in fretta e a saperlo, non a non perdere dati.
+
+**Due difetti trovati perché un pezzo nuovo usava i vecchi.** Il documento dei comandi diceva che sul socket viaggia il JSON; la specifica dice CBOR. E, più serio: un comando letto dal CBOR non veniva controllato per gli argomenti mancanti; lo faceva solo la lettura dal JSON, che fino a ieri era l'unica porta. Nessuna prova di P2.2d poteva vederlo, perché nessuna entrava da lì. Ora il controllo sta dove passano tutti.
+
+**Quattro previsioni su otto, e una ha cambiato il progetto.** Aprire costava più del previsto. Cercando perché, è uscito che l'apertura rileggeva **tutta** la storia del progetto per sapere che cosa si può annullare: 13 µs per ogni record mai scritto. Su un progetto di prova non si vede; su uno vero, dopo un anno, sarebbero stati secondi. Ora si ricordano le ultime diecimila revisioni. L'altra smentita (chiudere) era un'attesa inutile: la sessione, uscendo, preparava un file per sé stessa.
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |

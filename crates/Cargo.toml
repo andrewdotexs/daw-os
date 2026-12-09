@@ -16,9 +16,11 @@
 #                   points, manifest.
 #   dawos-command   the commands that change a project, the record of
 #                   what they changed, undo and redo.
+#   dawos-session   the process that holds the open project (dawos-session)
+#                   and the command line that talks to it (dawos-ctl).
 [workspace]
 resolver = "2"
-members = ["dawos-rt", "dawos-audio-io", "dawos-graph", "dawos-engine", "dawos-codec", "dawos-model", "dawos-journal", "dawos-command"]
+members = ["dawos-rt", "dawos-audio-io", "dawos-graph", "dawos-engine", "dawos-codec", "dawos-model", "dawos-journal", "dawos-command", "dawos-session"]
 
 [workspace.package]
 version = "0.1.0"

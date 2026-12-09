@@ -691,3 +691,63 @@ fn a_project_of_the_model_goes_through_a_restore_point_and_comes_back() {
         fs::read(place.project().join("journal/checkpoints/0000000000.cbor")).expect("a file");
     assert_eq!(Project::from_bytes(&first).expect("a project"), project);
 }
+
+#[test]
+fn a_long_segment_is_read_as_far_as_its_records_go_and_no_further() {
+    // Segments are read a piece at a time: records that cross the end
+    // of a piece, and a fault far into the file, are found as when the
+    // whole file is read.
+    let place = Place::new("long");
+    let big = Options {
+        segment_bytes: 8 << 20,
+        ..options()
+    };
+    let mut journal = Journal::create(
+        &place.project(),
+        big.clone(),
+        id(),
+        "Brano",
+        96_000,
+        b"the project at zero",
+    )
+    .expect("made");
+    let body_of = |revision: u64| vec![(revision % 251) as u8; 300_000 + revision as usize];
+    for revision in 1..=20 {
+        journal
+            .append(Kind::Commit, revision, &body_of(revision))
+            .expect("written");
+    }
+    journal.sync().expect("safe");
+    drop(journal);
+    let (journal, found) = Journal::open(&place.project(), big.clone()).expect("opened");
+    assert_eq!(revisions(&found.records), (1..=20).collect::<Vec<_>>());
+    assert_eq!(found.end, End::Clean);
+    for record in &found.records {
+        assert!(record.body == body_of(record.revision));
+    }
+    // The writing goes on where the records end.
+    let mut journal = journal;
+    journal.append(Kind::Commit, 21, b"after").expect("written");
+    journal.sync().expect("safe");
+    drop(journal);
+    let (journal, found) = Journal::open(&place.project(), big.clone()).expect("opened");
+    assert_eq!(found.records.len(), 21);
+    drop(journal);
+
+    // One byte changed in the body of the fifteenth record, past four
+    // million bytes: the fourteen before are found, and the reason.
+    let path = segment_path(&place, 1);
+    let file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&path)
+        .expect("the segment");
+    let at = 14 * 300_100 + 150_000;
+    let mut byte = [0_u8; 1];
+    file.read_exact_at(&mut byte, at).expect("read");
+    file.write_all_at(&[byte[0] ^ 0x40], at).expect("written");
+    drop(file);
+    let (_, found) = Journal::open(&place.project(), big).expect("opened");
+    assert_eq!(revisions(&found.records), (1..=14).collect::<Vec<_>>());
+    assert_eq!(found.end, End::Crc);
+}

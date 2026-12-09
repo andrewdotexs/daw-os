@@ -142,19 +142,35 @@ impl Args {
 
     fn whole(spec: &Spec, mut args: Vec<(u32, Val)>) -> Result<Self, Refusal> {
         args.sort_by_key(|(key, _)| *key);
-        if let Some(pair) = args.windows(2).find(|pair| pair[0].0 == pair[1].0) {
-            let name = spec.arg_of_key(pair[0].0).map_or("", |arg| arg.name);
+        let args = Self(args);
+        args.check(spec)?;
+        Ok(args)
+    }
+
+    /// Whether these are arguments the command can be done with: none
+    /// given twice, none missing that it cannot do without. Arguments
+    /// read from bytes ([`Args::read`]) are of the right types and
+    /// within their limits, and may still fail this.
+    ///
+    /// # Errors
+    ///
+    /// [`Refusal::BadArgument`].
+    pub fn check(&self, spec: &Spec) -> Result<(), Refusal> {
+        let mut keys: Vec<u32> = self.0.iter().map(|(key, _)| *key).collect();
+        keys.sort_unstable();
+        if let Some(pair) = keys.windows(2).find(|pair| pair[0] == pair[1]) {
+            let name = spec.arg_of_key(pair[0]).map_or("", |arg| arg.name);
             return Err(Refusal::BadArgument {
                 name: name.to_owned(),
                 why: "given twice",
             });
         }
         for arg in spec.args {
-            if arg.needed && !args.iter().any(|(key, _)| *key == arg.key) {
+            if arg.needed && !keys.contains(&arg.key) {
                 return Err(bad(arg, "the command cannot do without it"));
             }
         }
-        Ok(Self(args))
+        Ok(())
     }
 
     /// The arguments of `spec` from the JSON a client sent: an object

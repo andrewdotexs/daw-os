@@ -8,7 +8,7 @@ L'elenco di ciò che si può chiedere a un progetto, con argomenti e rifiuti. È
 
 ## La busta
 
-Ogni comando viaggia in una busta, uguale sul socket (JSON) e nel journal (CBOR).
+Ogni comando viaggia in una busta: **la stessa mappa CBOR sul socket e nel journal** ([protocollo-della-sessione.md](protocollo-della-sessione.md), [formato-del-journal.md](formato-del-journal.md)). Il JSON qui sotto è come la mostrano gli strumenti e come `dawos-ctl` la prende da una persona (`dawos-ctl send`); `v`, `id` e `issued_at`, se mancano, li mette lui. _(Corretto in P2.2e: fino a P2.2d questo documento diceva che sul socket viaggia il JSON.)_
 
 ```json
 {

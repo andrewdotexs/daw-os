@@ -309,27 +309,52 @@ struct Read1 {
     end: End,
 }
 
+/// How much of a segment is read at first: most segments hold less,
+/// and what follows is zeros nobody needs to read.
+const FIRST_READ: u64 = 1 << 20;
+
+/// Read a segment: as much of the file as it takes to know where its
+/// records end. The answer is the one reading the whole file gives.
 fn read_segment(folder: &Path, sequence: u64, project: Option<Id>) -> Option<Read1> {
+    let mut file = File::open(folder.join(segment_name(sequence))).ok()?;
+    let length = file.metadata().ok()?.len();
     let mut bytes = Vec::new();
-    File::open(folder.join(segment_name(sequence)))
-        .ok()?
-        .read_to_end(&mut bytes)
-        .ok()?;
-    let header = SegmentHeader::from_bytes(&bytes).ok()?;
-    if header.sequence != sequence || project.is_some_and(|project| project != header.project) {
-        return None;
+    let mut wanted = FIRST_READ;
+    loop {
+        let more = wanted.min(length).saturating_sub(bytes.len() as u64);
+        let got = (&mut file).take(more).read_to_end(&mut bytes).ok()?;
+        // The file is all read; or it gave less than its length said,
+        // and then there is no more to be had.
+        let whole = bytes.len() as u64 >= length || (got as u64) < more;
+        let header = SegmentHeader::from_bytes(&bytes).ok()?;
+        if header.sequence != sequence || project.is_some_and(|project| project != header.project) {
+            return None;
+        }
+        let (records, used, end) = scan(
+            &bytes[SEGMENT_HEADER_BYTES..],
+            &header.previous,
+            header.first_revision,
+        );
+        let used = SEGMENT_HEADER_BYTES + used;
+        // What was read is enough when the reading stopped for a reason
+        // that is all in it: a record that is whole and wrong, or the
+        // zeros of a header never written. A record that goes beyond
+        // what was read may only be one not read yet.
+        let decided = match end {
+            End::Clean => used + crate::record::RECORD_HEADER_BYTES <= bytes.len(),
+            End::Length => false,
+            End::Crc | End::Chain | End::Strange => true,
+        };
+        if whole || decided {
+            return Some(Read1 {
+                header,
+                records,
+                used: used as u64,
+                end,
+            });
+        }
+        wanted = wanted.saturating_mul(4);
     }
-    let (records, used, end) = scan(
-        &bytes[SEGMENT_HEADER_BYTES..],
-        &header.previous,
-        header.first_revision,
-    );
-    Some(Read1 {
-        header,
-        records,
-        used: (SEGMENT_HEADER_BYTES + used) as u64,
-        end,
-    })
 }
 
 /// The bytes of the restore point a segment begins with, if the

@@ -29,6 +29,14 @@ pub const TXN_SILENCE_MS: u64 = 5000;
 /// How many answers are kept to answer again a command sent twice.
 pub const SEEN_MAX: usize = 4096;
 
+/// How many revisions can be undone, at least: the oldest are
+/// forgotten beyond this (and up to [`HISTORY_SLACK`] more are kept,
+/// so that forgetting is done now and then and not at every command).
+pub const HISTORY_MAX: usize = 10_000;
+
+/// See [`HISTORY_MAX`].
+pub const HISTORY_SLACK: usize = 1000;
+
 /// What goes in the journal for a command.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Record {
@@ -204,18 +212,31 @@ impl Book {
         undoes: Option<u64>,
         redoes: Option<u64>,
     ) {
+        // A record may undo or redo a revision this book never heard
+        // of: when the history it was given begins after it. Then there
+        // is nothing to put back or to do again.
         if let Some(undone) = undoes {
             self.done.retain(|other| *other != undone);
-            self.undone.push(undone);
+            if self.changes.contains_key(&undone) {
+                self.undone.push(undone);
+            }
         } else if let Some(redone) = redoes {
             self.undone.retain(|other| *other != redone);
-            self.done.push(redone);
+            if self.changes.contains_key(&redone) {
+                self.done.push(redone);
+            }
         } else {
             for closed in self.undone.drain(..) {
                 self.changes.remove(&closed);
             }
             self.changes.insert(revision, changes);
             self.done.push(revision);
+        }
+        if self.done.len() > HISTORY_MAX + HISTORY_SLACK {
+            let forgotten = self.done.len() - HISTORY_MAX;
+            for old in self.done.drain(..forgotten) {
+                self.changes.remove(&old);
+            }
         }
     }
 
@@ -302,6 +323,9 @@ impl Book {
         let spec = envelope
             .spec()
             .ok_or_else(|| Refusal::UnknownCommand(envelope.name.clone()))?;
+        // What came from a socket was read from bytes: of the right
+        // types, and not yet known to be all there.
+        envelope.args.check(spec)?;
         if let Some(base) = envelope.base.filter(|base| *base != self.revision) {
             return Err(Refusal::Stale {
                 base,
