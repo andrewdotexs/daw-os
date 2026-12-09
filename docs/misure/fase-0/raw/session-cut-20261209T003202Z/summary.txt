@@ -1,0 +1,11 @@
+dawOS, the machine stopped at once while the session writes (step P2.2f)
+  how: power; rounds: 2
+  image: 0.0.1.20261209002358; kernel: 6.18.64-dawos
+
+start: dawos-session: made the project ("Taglio", 48000 Hz)
+round 1: ok: 877 answers seen, the last safe at revision 3508; found at 3508 (0 more)
+  dawos-session: opened the project at revision 3508: restore point 3000, 508 records done again, NOT closed as it should
+round 2: ok: 403 answers seen, the last safe at revision 5120; found at 5120 (0 more)
+  dawos-session: opened the project at revision 5120: restore point 5000, 120 records done again, NOT closed as it should
+
+cut: all 2 rounds passed

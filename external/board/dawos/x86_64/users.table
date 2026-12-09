@@ -5,3 +5,9 @@
 # systemd 258 udev rules give RTC and PTP devices to group "clock", which
 # Buildroot 2026.02.3 does not create: without it udev logs a warning.
 - -1 clock -1 * - - - Clock devices (RTC, PTP)
+#
+# Who may talk to the session of the DAW: its socket is made by a
+# process of this group and can be written by the group (step P2.2f).
+# Until there are users (Phase 6) nobody is in it; the tests run a
+# client in it.
+- -1 dawos -1 * - - - Clients of the dawOS session

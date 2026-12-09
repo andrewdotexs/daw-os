@@ -1,0 +1,8 @@
+session-speed in /run/dawos-home/home/dawos-session-speed-2144
+command through the socket, safe within 100 ms (2000): median 8.2 us, 99% 39.5 us, worst 113.33 ms
+from a command to the news that it is safe (20): median 106.1 ms, worst 106.6 ms
+the project asked for by a client (160 KiB): 0.48 ms
+closing, with a restore point: 73.5 ms
+opening after a close as it should be: 44.0 ms
+command through the socket, safe before its answer (500): median 5.18 ms, 99% 6.58 ms, worst 10.04 ms
+opening with 2000 records to do again: 50.4 ms

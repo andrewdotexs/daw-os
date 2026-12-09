@@ -182,6 +182,9 @@ Lo strumento che misura è codice anche lui, e sbaglia.
 | P2.2e | **Un documento che contraddiceva la specifica.** `comandi.md` (P2.2d) diceva che sul socket viaggia il JSON; la specifica 2.3 dice CBOR | Corretto il documento. Trovato solo rileggendo la specifica prima di scrivere il socket |
 | P2.2e | **Un costo che cresceva con l'età del progetto.** L'apertura rileggeva ogni record di ogni segmento per ricostruire ciò che si può annullare. Le prove, con progetti di minuti, non potevano mostrarlo | Tetto di 10 000 revisioni. Di ogni ciclo che legge «tutto» va chiesto quanto sarà «tutto» tra un anno |
 | P2.2e | **Un nome che la shell non lascia usare.** `dawos-ctl do …`: `do` è una parola riservata, e `shellcheck` l'ha segnalato sul primo script che lo usava | Si chiama `cmd` |
+| P2.2f | **Uno script che poteva perdere sé stesso.** `session-cut.sh` copiava i suoi strumenti sulla macchina una volta, poi la fermava di colpo: un file appena copiato è tra ciò che un taglio può cancellare | Ricopiati dopo ogni giro, con `sync` |
+| P2.2f | **Un nome di socket troppo lungo.** `session-speed` in una cartella dal percorso lungo si ferma: il nome di un socket Unix non supera i 108 byte | Lasciato: sul 285K e nella cartella temporanea il percorso è corto. Annotato, perché l'errore non spiega sé stesso |
+| P2.2f | **Quattro previsioni mai misurate.** In P2.2e ho chiesto sette comandi e ne sono tornati sei: i tempi sul PC non sono arrivati, e ho chiuso il conto con «cinque su cinque» solo perché l'ho detto | Richiesti di nuovo in P2.2f. Una previsione non misurata non è una previsione retta |
 
 ## Che cosa ha mostrato solo l'hardware
 

@@ -1,0 +1,11 @@
+  ok      a session started as a unit of systemd, group dawos
+  FAILED  the socket is root:dawos 660: it is 
+  ok      the session runs on the system domain (16-19)
+  ok      a command of root is done
+  ok      a command of another user in the group is done
+  ok      a client outside the group cannot connect
+  ok      another user cannot close the session
+  ok      a second session on the same project does not start
+  ok      stopped by systemd, the session closes the project
+  ok      the journal names root as the author of its command
+  ok      the journal names the other user (65534) as the author of its command

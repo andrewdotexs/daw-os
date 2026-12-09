@@ -1,0 +1,90 @@
+dawOS, the session on the real disk (step P2.2f)
+  image: 0.0.1.20261209002358
+  kernel: 6.18.64-dawos
+  system_cpus: 16-19
+  home:  in all,  free
+  dm_crypt: 0 524255232 crypt aes-xts-plain64 0 7:0 32768 2 no_read_workqueue no_write_workqueue
+  runs: 3
+
+In the encrypted home, run 1:
+  a new project, its first segment made in place      81.73 ms
+  a spare segment of 64 MiB                            47.99 ms
+  a record written, not yet safe                         879 ns
+  ten thousand records made safe at once                5.31 ms
+  a record written and made safe, 200 times             4.67 ms the quickest, 4.80 the middle one, 9.70 the slowest
+  a restore point of 333252 bytes, spare ready         57.49 ms
+  the same, no spare: the segment made in place        89.86 ms
+  the project opened: a restore point and 1000 records    1.34 ms
+  command through the socket, safe within 100 ms (2000): median 8.2 us, 99% 39.5 us, worst 113.33 ms
+  from a command to the news that it is safe (20): median 106.1 ms, worst 106.6 ms
+  the project asked for by a client (160 KiB): 0.48 ms
+  closing, with a restore point: 73.5 ms
+  opening after a close as it should be: 44.0 ms
+  command through the socket, safe before its answer (500): median 5.18 ms, 99% 6.58 ms, worst 10.04 ms
+  opening with 2000 records to do again: 50.4 ms
+
+In the encrypted home, run 2:
+  a new project, its first segment made in place      80.70 ms
+  a spare segment of 64 MiB                            49.42 ms
+  a record written, not yet safe                         882 ns
+  ten thousand records made safe at once                5.86 ms
+  a record written and made safe, 200 times             4.68 ms the quickest, 4.79 the middle one, 6.51 the slowest
+  a restore point of 333252 bytes, spare ready         59.30 ms
+  the same, no spare: the segment made in place        89.96 ms
+  the project opened: a restore point and 1000 records    1.49 ms
+  command through the socket, safe within 100 ms (2000): median 8.6 us, 99% 42.1 us, worst 115.14 ms
+  from a command to the news that it is safe (20): median 105.0 ms, worst 105.2 ms
+  the project asked for by a client (160 KiB): 0.47 ms
+  closing, with a restore point: 70.8 ms
+  opening after a close as it should be: 42.7 ms
+  command through the socket, safe before its answer (500): median 4.98 ms, 99% 5.09 ms, worst 8.77 ms
+  opening with 2000 records to do again: 49.5 ms
+
+In the encrypted home, run 3:
+  a new project, its first segment made in place      75.62 ms
+  a spare segment of 64 MiB                            44.75 ms
+  a record written, not yet safe                         885 ns
+  ten thousand records made safe at once                5.26 ms
+  a record written and made safe, 200 times             4.68 ms the quickest, 4.80 the middle one, 8.00 the slowest
+  a restore point of 333252 bytes, spare ready         67.00 ms
+  the same, no spare: the segment made in place        96.94 ms
+  the project opened: a restore point and 1000 records    1.67 ms
+  command through the socket, safe within 100 ms (2000): median 8.5 us, 99% 50.5 us, worst 130.85 ms
+  from a command to the news that it is safe (20): median 106.4 ms, worst 106.9 ms
+  the project asked for by a client (160 KiB): 0.47 ms
+  closing, with a restore point: 79.7 ms
+  opening after a close as it should be: 43.9 ms
+  command through the socket, safe before its answer (500): median 5.88 ms, 99% 6.73 ms, worst 10.57 ms
+  opening with 2000 records to do again: 49.6 ms
+
+On the state partition, not encrypted:
+  a new project, its first segment made in place      52.93 ms
+  a spare segment of 64 MiB                            33.47 ms
+  a record written, not yet safe                         788 ns
+  ten thousand records made safe at once                1.67 ms
+  a record written and made safe, 200 times             0.85 ms the quickest, 1.30 the middle one, 1.38 the slowest
+  a restore point of 333252 bytes, spare ready         36.77 ms
+  the same, no spare: the segment made in place        61.79 ms
+  the project opened: a restore point and 1000 records    1.14 ms
+  command through the socket, safe within 100 ms (2000): median 8.2 us, 99% 11.3 us, worst 67.14 ms
+  from a command to the news that it is safe (20): median 101.5 ms, worst 101.6 ms
+  the project asked for by a client (160 KiB): 0.42 ms
+  closing, with a restore point: 36.3 ms
+  opening after a close as it should be: 36.2 ms
+  command through the socket, safe before its answer (500): median 1.37 ms, 99% 1.51 ms, worst 1.73 ms
+  opening with 2000 records to do again: 45.2 ms
+
+Checks:
+  ok      a session started as a unit of systemd, group dawos
+  FAILED  the socket is root:dawos 660: it is 
+  ok      the session runs on the system domain (16-19)
+  ok      a command of root is done
+  ok      a command of another user in the group is done
+  ok      a client outside the group cannot connect
+  ok      another user cannot close the session
+  ok      a second session on the same project does not start
+  ok      stopped by systemd, the session closes the project
+  ok      the journal names root as the author of its command
+  ok      the journal names the other user (65534) as the author of its command
+
+checks: 1 FAILED

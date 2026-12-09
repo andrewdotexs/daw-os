@@ -40,11 +40,19 @@ Il raccordo della Fase 2 ha misurato il disco nella home cifrata (ADR 0004) con 
 
 ## Precisazioni del 9 dicembre 2026 (P2.2e)
 
-**Da confermare dall'utente.** Il protocollo è in [protocollo-della-sessione.md](../fasi/fase-2/protocollo-della-sessione.md).
+**Confermate dall'utente il 9 dicembre 2026.** Il protocollo è in [protocollo-della-sessione.md](../fasi/fase-2/protocollo-della-sessione.md).
 
 1. **La sessione serve tutti i client con un thread solo**, un pacchetto alla volta: l'ordine dei comandi è uno, ed è quello del journal. Non aspetta nessun client: chi non legge le risposte viene chiuso.
 2. **Una risposta più lunga di una trama viaggia in più trame**, segnate con un flag nuovo (bit 2). La specifica prevedeva per i corpi grandi un descrittore allegato: resta possibile, e non serve per i 160 KiB di un progetto.
 3. **`dawos-session` e `dawos-ctl` sono due programmi dello stesso crate** (`crates/dawos-session`): hanno in comune il protocollo, e le prove li lanciano insieme.
+
+## Precisazioni del 9 dicembre 2026 (P2.2f)
+
+**Da confermare dall'utente.**
+
+1. **Il socket della sessione è del gruppo `dawos`**, con permessi `0660`: parla alla sessione chi è nel gruppo. L'immagine ha il gruppo; i client futuri (interfaccia, agente) avranno utenti propri che ne fanno parte.
+2. **L'unità di systemd della sessione si scrive in P2.3**, insieme a quella del motore. In P2.2f la sessione si avvia con un'unità transitoria: quale progetto aprire non lo decide ancora nessuno.
+3. **`dawos-session` e `dawos-ctl` arrivano nell'immagine dal pacchetto `dawos-engine`**, con i due programmi di misura del disco.
 
 ## Alternative scartate
 

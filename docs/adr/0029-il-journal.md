@@ -44,12 +44,19 @@ E una regola del recupero (punto 8): un segmento che l'apertura non sa leggere v
 
 ## Precisazioni del 9 dicembre 2026 (P2.2e)
 
-**Da confermare dall'utente.**
+**Confermate dall'utente il 9 dicembre 2026.**
 
 1. **La risposta a un comando parte quando il record è scritto, non quando è sicuro** (punto 9: sincronizzazione a gruppi entro 100 ms). Che è sul disco lo dice un evento a parte. Chi vuole il contrario avvia la sessione con `--sync-ms 0`.
 2. **Il punto di ripristino si fa sul thread dei comandi**: la sessione non risponde finché non è fatto (20–35 ms sul PC di sviluppo). Un altro thread prepara solo il segmento di scorta, che è la parte lenta. Alla chiusura non se ne prepara uno.
 3. **Un record che non entra nel segmento** va nel segmento nuovo, dopo il punto di ripristino che lo contiene già, con la stessa revisione; all'apertura non si riapplica. Un punto di ripristino si fa anche quando al segmento restano meno di 16 MiB.
 4. **Il record `SESSION`** dice che il progetto è stato aperto o chiuso, da quale programma e quando.
+
+## Precisazioni del 9 dicembre 2026 (P2.2f)
+
+**Da confermare dall'utente.**
+
+1. **Il journal si può leggere senza aprire il progetto** (`dawos-ctl log`): sola lettura, senza blocco, anche con la sessione al lavoro. Un record a metà è la fine della lettura, e viene detto.
+2. **La prova della caduta è in due gradi**: il kernel riavviato all'istante senza sincronizzare (cinque giri, automatici) e la corrente tolta a mano (due giri). Solo il secondo prova il disco.
 
 ## Alternative scartate
 

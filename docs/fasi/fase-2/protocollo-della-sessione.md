@@ -6,7 +6,7 @@ Che cosa passa sul canale C1, tra `dawos-session` e i suoi client (`dawos-ctl` o
 
 ## Il socket
 
-Un socket Unix di tipo `SOCK_SEQPACKET` in `/run/dawos/session.sock` (altrove con `--socket`). Ogni pacchetto arriva intero e in ordine, o non arriva: non serve cercare dove finisce un messaggio. Il file ha permessi `0660`: parla alla sessione chi può scriverci. Quale utente e quale gruppo lo dirà l'unità di systemd (P2.2f).
+Un socket Unix di tipo `SOCK_SEQPACKET` in `/run/dawos/session.sock` (altrove con `--socket`). Ogni pacchetto arriva intero e in ordine, o non arriva: non serve cercare dove finisce un messaggio. Il file ha permessi `0660`: parla alla sessione chi può scriverci. Il gruppo è `dawos` (P2.2f): lo dà chi avvia la sessione (`Group=dawos` nell'unità di systemd), e un client entra perché ne fa parte. Per guardare un progetto senza sessione c'è `dawos-ctl log CARTELLA [N]`, che legge il journal dal disco e non passa dal socket.
 
 Chi sta all'altro capo lo dice il kernel (`SO_PEERCRED`), al momento della connessione. È quell'utente l'**autore** di ogni comando mandato da lì, qualunque cosa dica la busta (ADR 0031, punto 6).
 

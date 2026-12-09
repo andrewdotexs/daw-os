@@ -43,16 +43,32 @@ define DAWOS_ENGINE_BUILD_CMDS
 		$(TARGET_MAKE_ENV) $(TARGET_CONFIGURE_OPTS) $(PKG_CARGO_ENV) \
 		$(DAWOS_ENGINE_PROFILE) \
 		cargo --config cargo/vendored.toml build --offline --locked --release \
-			--package dawos-engine
+			--package dawos-engine --package dawos-session --package dawos-journal \
+			--bins --example session-speed --example journal-speed
 endef
 
-# With the engine, the graphs that come with its sources: the ones the
+# With the engine: the session and its command line (step P2.2f), and
+# the two programs that measure what the journal and the session cost
+# on the disk they are pointed at, under the names dawos-journal-speed
+# and dawos-session-speed. And the graphs that come with its sources: the ones the
 # tests and the measures of step P1.7 run (dawos-engine graph FILE says
 # what each live thread would do with one).
 define DAWOS_ENGINE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 \
 		$(@D)/target/$(RUSTC_TARGET_NAME)/release/dawos-engine \
 		$(TARGET_DIR)/usr/bin/dawos-engine
+	$(INSTALL) -D -m 0755 \
+		$(@D)/target/$(RUSTC_TARGET_NAME)/release/dawos-session \
+		$(TARGET_DIR)/usr/bin/dawos-session
+	$(INSTALL) -D -m 0755 \
+		$(@D)/target/$(RUSTC_TARGET_NAME)/release/dawos-ctl \
+		$(TARGET_DIR)/usr/bin/dawos-ctl
+	$(INSTALL) -D -m 0755 \
+		$(@D)/target/$(RUSTC_TARGET_NAME)/release/examples/session-speed \
+		$(TARGET_DIR)/usr/bin/dawos-session-speed
+	$(INSTALL) -D -m 0755 \
+		$(@D)/target/$(RUSTC_TARGET_NAME)/release/examples/journal-speed \
+		$(TARGET_DIR)/usr/bin/dawos-journal-speed
 	$(INSTALL) -d $(TARGET_DIR)/usr/share/dawos/graphs
 	$(INSTALL) -m 0644 $(@D)/dawos-graph/graphs/*.graph \
 		$(TARGET_DIR)/usr/share/dawos/graphs/

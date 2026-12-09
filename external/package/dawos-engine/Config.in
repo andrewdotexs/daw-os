@@ -15,7 +15,11 @@ config BR2_PACKAGE_DAWOS_ENGINE
 	  Buildroot installs for the build machine and linked with the
 	  toolchain of the image.
 
-	  Installs /usr/bin/dawos-engine.
+	  Installs /usr/bin/dawos-engine and, from the same workspace,
+	  the session of Phase 2 and its command line
+	  (/usr/bin/dawos-session, /usr/bin/dawos-ctl) with the two
+	  programs that measure them on a disk
+	  (/usr/bin/dawos-journal-speed, /usr/bin/dawos-session-speed).
 
 	  The external crates it depends on are not downloaded by the
 	  image build: "make engine-vendor" puts them in crates/vendor
