@@ -12,10 +12,14 @@ use std::process::ExitCode;
 
 use dawos_codec::id::{Id, Kind, Source};
 use dawos_codec::json::Value;
+use dawos_command::commit::{mark_from_bytes, Commit};
 use dawos_command::envelope::{Author, Envelope, Heard};
 use dawos_command::spec::{self, Spec, Type, COMMANDS};
+use dawos_journal::journal::read_all;
+use dawos_journal::record::{End, Kind as RecordKind};
 use dawos_model::project::Project;
 use dawos_session::client::Client;
+use dawos_session::desk::Mark;
 use dawos_session::wire::SOCKET;
 
 const USAGE: &str = "\
@@ -28,6 +32,9 @@ usage: dawos-ctl [--socket PATH] [--safe] WHAT
   status         how the session is
   project        what is in the project
   commands       the commands there are (asks nothing of the session)
+  log FOLDER [N] the last N records (default 20) of the journal of the project in
+                 FOLDER, read from the disk: asks nothing of the session, and may
+                 be used while one has the project open
   stop           have the session close the project and end
 
   --socket PATH  where the session listens (/run/dawos/session.sock)
@@ -210,6 +217,76 @@ fn commands() {
     }
 }
 
+fn who(author: &Author) -> String {
+    match author {
+        Author::User(user) => format!("user {user}"),
+        Author::System(service) => format!("service {service}"),
+    }
+}
+
+/// The last `count` records of the journal in `folder`, one a line:
+/// segment, revision, what it is, who asked, what was asked.
+fn log(folder: &str, count: usize) -> Result<(), String> {
+    let segments =
+        read_all(std::path::Path::new(folder)).map_err(|error| format!("{folder}: {error}"))?;
+    let mut lines = Vec::new();
+    let mut ends = Vec::new();
+    for (sequence, records, end) in &segments {
+        for record in records {
+            let what = match record.kind {
+                RecordKind::Commit => match Commit::from_bytes(&record.body) {
+                    Ok(commit) => {
+                        let names: Vec<&str> = commit
+                            .envelopes
+                            .iter()
+                            .map(|envelope| envelope.name.as_str())
+                            .collect();
+                        let author = commit
+                            .envelopes
+                            .first()
+                            .map_or_else(String::new, |first| format!("{}  ", who(&first.author)));
+                        let about = match (commit.undoes, commit.redoes) {
+                            (Some(undone), _) => format!("  (undoes {undone})"),
+                            (_, Some(redone)) => format!("  (redoes {redone})"),
+                            _ => String::new(),
+                        };
+                        format!("commit      {author}{}{about}", names.join(" "))
+                    }
+                    Err(error) => format!("commit      not read: {error}"),
+                },
+                RecordKind::Checkpoint => "checkpoint".to_owned(),
+                RecordKind::Session => match Mark::from_bytes(&record.body) {
+                    Ok(mark) => format!(
+                        "session     {}  {}",
+                        if mark.closed { "closed" } else { "opened" },
+                        mark.by
+                    ),
+                    Err(error) => format!("session     not read: {error}"),
+                },
+                RecordKind::Mark => match mark_from_bytes(&record.body) {
+                    Ok(envelope) => format!("mark        {}", who(&envelope.author)),
+                    Err(error) => format!("mark        not read: {error}"),
+                },
+                RecordKind::Take => "take".to_owned(),
+            };
+            lines.push(format!("{sequence:06}  {:>10}  {what}", record.revision));
+        }
+        if *end != End::Clean {
+            ends.push(format!(
+                "segment {sequence:06}: the reading stopped: {end:?}"
+            ));
+        }
+    }
+    println!("segments: {}  records: {}", segments.len(), lines.len());
+    for line in &lines[lines.len().saturating_sub(count)..] {
+        println!("{line}");
+    }
+    for end in ends {
+        println!("{end}");
+    }
+    Ok(())
+}
+
 fn run(args: &[String]) -> Result<bool, String> {
     let mut socket = PathBuf::from(SOCKET);
     let (mut safe, mut txn, mut base) = (false, None, None);
@@ -242,6 +319,16 @@ fn run(args: &[String]) -> Result<bool, String> {
     if *what == "commands" {
         commands();
         return Ok(true);
+    }
+    if *what == "log" {
+        let folder = rest.first().ok_or("log wants the folder of a project")?;
+        let count = match rest.get(1) {
+            Some(text) => text
+                .parse()
+                .map_err(|_| format!("\"{text}\" is not a number of records"))?,
+            None => 20,
+        };
+        return log(folder, count).map(|()| true);
     }
     let connect = || {
         Client::connect(&socket, "ctl").map_err(|error| format!("{}: {error}", socket.display()))

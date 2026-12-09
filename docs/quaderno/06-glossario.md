@@ -60,6 +60,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **FTZ, DAZ** | I due bit che dicono al processore di prendere per zero i numeri denormalizzati | Cap. 2, Il calcolo |
 | **Giro** (_way round_, _round trip_) | Il percorso di un campione dall'uscita all'ingresso, e il tempo che ci mette | Cap. 3 |
 | **Grafo** | I nodi e i loro collegamenti: ciò che il motore calcola in un ciclo | Cap. 2, Il grafo |
+| **Gruppo** (Unix) | Un insieme di utenti a cui un file può dare permessi. Il socket della sessione è del gruppo `dawos`: le parla chi ne fa parte | Cap. 4, P2.2f |
 | **Immagine** | Il file con tutto il sistema, costruito in un colpo e scritto su uno slot | Cap. 2, La piattaforma |
 | **Impronta** (_hash_, BLAKE3) | Un numero calcolato da una sequenza di byte, tale che non si sa costruirne un'altra con lo stesso numero. Nel journal ogni record porta l'impronta di sé e del precedente: la «concatenazione» | Cap. 4, P2.2a |
 | **Interruzione** (_interrupt_, IRQ) | Un evento che ferma ciò che il processore sta facendo per far girare un gestore del kernel | Cap. 2, Il tempo reale |
@@ -123,6 +124,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **Socket a pacchetti** (`SOCK_SEQPACKET`) | Un socket tra due processi della stessa macchina in cui ogni invio arriva intero e in ordine, o non arriva. Il kernel dice quale utente c'è all'altro capo | Cap. 4, P2.2e |
 | **Stadio** (_stage_) | Una sezione di filtro passata su tutto il blocco: l'unità di costo del carico | Cap. 2, Il calcolo |
 | **Syscall User Dispatch** | Il meccanismo con cui il motore ferma le proprie chiamate di sistema nel calcolo | Cap. 2, Il tempo reale |
+| **SysRq** | Comandi che il kernel esegue subito, senza passare dai programmi. `b` riavvia all'istante, senza sincronizzare i dischi | Cap. 4, P2.2f |
 | **Thread** | Un filo di esecuzione di un programma. I thread live sono quelli del ciclo audio | Cap. 2, Il motore |
 | **Throttling** | Il processore che rallenta da solo perché è troppo caldo | Cap. 2, Il tempo reale |
 | **Tick** | L'interruzione periodica del timer del kernel; sui processori live è fermata | Cap. 2, Il tempo reale |
@@ -134,6 +136,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **Transazione** | Più comandi che contano come un cambiamento solo: un record, una revisione, un annullamento; o niente, se viene abbandonata | Cap. 4, P2.2d |
 | **UKI** | Kernel e riga di comando in un solo file firmato | Cap. 2, La piattaforma |
 | **`unsafe`** | Codice Rust che il compilatore non può verificare: ammesso in un solo modulo | Cap. 2, Il calcolo |
+| **Unità transitoria** | Un servizio di systemd creato al momento da un comando (`systemd-run`), senza un file che lo descriva; sparisce quando finisce | Cap. 4, P2.2f |
 | **URB** | Il blocco di lavoro del driver USB (un trasferimento): per l'audio, da uno a otto pacchetti, cioè da 125 µs a un millisecondo secondo il periodo chiesto | Cap. 2, La scheda audio |
 | **usbmon** | Lo strumento del kernel che mostra ogni trasferimento che passa su un bus USB | Cap. 3 |
 | **UUID** (versione 7) | Un identificativo di 128 bit che comincia con il momento in cui è stato creato: due identificativi in ordine sono in ordine di tempo. In dawOS porta davanti che cosa nomina (`trk_`, `clp_`) | Cap. 4, P2.2a |

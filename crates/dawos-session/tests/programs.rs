@@ -170,6 +170,34 @@ fn a_session_killed_loses_nothing_that_was_answered_as_safe() {
         .collect();
     assert_eq!(names, ["Voce", "Basso", "Batteria"]);
 
+    // The journal read from the disk while the session has it open:
+    // who asked for what, and that the session was opened twice and
+    // never closed.
+    let folder = place.project();
+    let log = place.ctl(&["log", folder.to_str().expect("a path"), "50"]);
+    assert!(log.status.success());
+    let printed = String::from_utf8_lossy(&log.stdout).into_owned();
+    assert!(
+        printed.starts_with("segments: 1  records: 7\n"),
+        "{printed}"
+    );
+    assert_eq!(
+        printed.matches("session     opened").count(),
+        2,
+        "{printed}"
+    );
+    assert_eq!(
+        printed.matches("session     closed").count(),
+        0,
+        "{printed}"
+    );
+    assert_eq!(printed.matches("  track.add").count(), 3, "{printed}");
+    assert_eq!(printed.matches("commit      user ").count(), 4, "{printed}");
+    assert_eq!(
+        place.ctl(&["log", "/nowhere/at/all"]).status.code(),
+        Some(2)
+    );
+
     // Commands from the input, one a line; then undone.
     let mut send = Command::new(CTL)
         .arg("--socket")

@@ -284,6 +284,26 @@ fn segments(folder: &Path) -> io::Result<Vec<u64>> {
     Ok(found)
 }
 
+/// The records of every segment of the project in `folder`, read
+/// without opening it: nothing is locked, nothing is written, and a
+/// session may have the project open meanwhile. For the tools that
+/// show a journal. Gives, for each segment in ascending order, its
+/// number, its records and why their reading stopped; a segment that
+/// cannot be read is left out.
+///
+/// # Errors
+///
+/// The error of listing the folder.
+pub fn read_all(folder: &Path) -> io::Result<Vec<(u64, Vec<Record>, End)>> {
+    Ok(segments(folder)?
+        .into_iter()
+        .filter_map(|sequence| {
+            read_segment(folder, sequence, None)
+                .map(|segment| (sequence, segment.records, segment.end))
+        })
+        .collect())
+}
+
 /// Move a segment that cannot be opened out of the way, under a name
 /// no other has, and keep it.
 fn put_aside(folder: &Path, sequence: u64) -> io::Result<()> {

@@ -25,7 +25,7 @@
 
 ## Precisazioni del 9 dicembre 2026 (P2.2e)
 
-**Da confermare dall'utente.**
+**Confermate dall'utente il 9 dicembre 2026.**
 
 1. **Si annullano almeno le ultime 10 000 revisioni**; le più vecchie si dimenticano (restano nel journal). Alla riapertura la cronologia si rilegge dai segmenti più recenti fino a coprirne altrettante. Senza un tetto, aprire un progetto costava in proporzione a tutta la sua vita: 13 µs per record mai scritto.
 2. **L'autore è l'utente che il kernel dice all'altro capo del socket** (punto 6, ora nel codice). La busta che arriva ha un campo autore: non viene letto.

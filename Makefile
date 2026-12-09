@@ -234,6 +234,15 @@ test-home: ## Step P2.0b on a real machine: the encrypted home of the projects, 
 	@ssh -o ConnectTimeout=10 root@$(HOST) 'mkdir -p /var/lib/dawos && cat > /var/lib/dawos/test-home.sh.new && mv /var/lib/dawos/test-home.sh.new /var/lib/dawos/test-home.sh' < tools/test-home.sh
 	@ssh -o ConnectTimeout=10 root@$(HOST) $(if $(TRACKS),TRACKS=$(TRACKS)) $(if $(PLAY_SECONDS),PLAY_SECONDS=$(PLAY_SECONDS)) $(if $(RUN_SECONDS),RUN_SECONDS=$(RUN_SECONDS)) $(if $(CASES),CASES='"$(CASES)"') sh /var/lib/dawos/test-home.sh $(or $(DO),--status)
 
+.PHONY: session-disk
+session-disk: ## Step P2.2f on a real machine: the session and the journal on the disk of the encrypted home, and the checks of the session as a service: make session-disk HOST=<address> [DO="--run LABEL"] [RUNS=3] (nothing: the last summary)
+	@ssh -o ConnectTimeout=10 root@$(HOST) 'mkdir -p /var/lib/dawos && cat > /var/lib/dawos/session-disk.sh.new && mv /var/lib/dawos/session-disk.sh.new /var/lib/dawos/session-disk.sh' < tools/session-disk.sh
+	@ssh -o ConnectTimeout=10 root@$(HOST) $(if $(RUNS),RUNS=$(RUNS)) sh /var/lib/dawos/session-disk.sh $(DO)
+
+.PHONY: session-cut
+session-cut: ## Step P2.2f on a real machine: the machine stopped at once while the session writes, and what is found after: make session-cut HOST=<address> [ROUNDS=5] [HOW=sysrq|power]
+	@tools/session-cut.sh $(if $(ROUNDS),--rounds $(ROUNDS)) $(if $(HOW),--how $(HOW)) $(HOST)
+
 .PHONY: audio-hours
 audio-hours: ## Steps P1.6e and P1.7g on a real machine: the engine on the sound card for hours, in the background: make audio-hours HOST=<address> DO="--start LABEL" [CASES="swap"] [RATE=48000] [REQUIRE_CAMPAIGN=1] [ASAP=1] [BUS_LOOK=0] [BUS_EVERY=900] [SECONDS_JUDGED=86400] (or DO=--stop; nothing: the status)
 	@ssh -o ConnectTimeout=10 root@$(HOST) 'mkdir -p /var/lib/dawos && cat > /var/lib/dawos/audio-hours.sh.new && mv /var/lib/dawos/audio-hours.sh.new /var/lib/dawos/audio-hours.sh' < tools/audio-hours.sh

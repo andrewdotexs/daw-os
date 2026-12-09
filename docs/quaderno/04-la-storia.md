@@ -978,6 +978,22 @@ Fin qui c'erano quattro librerie e nessun programma. Ora ce ne sono due: `dawos-
 
 **Quattro previsioni su otto, e una ha cambiato il progetto.** Aprire costava più del previsto. Cercando perché, è uscito che l'apertura rileggeva **tutta** la storia del progetto per sapere che cosa si può annullare: 13 µs per ogni record mai scritto. Su un progetto di prova non si vede; su uno vero, dopo un anno, sarebbero stati secondi. Ora si ricordano le ultime diecimila revisioni. L'altra smentita (chiudere) era un'attesa inutile: la sessione, uscendo, preparava un file per sé stessa.
 
+### P2.2f: il disco vero, e la spina
+
+Tutto ciò che P2.2 ha costruito è stato provato su dischi che non sono dischi: una sincronizzazione in un decimo di millisecondo vuol dire che sotto c'è la memoria di un'altra macchina. L'ultimo sottopasso porta i due programmi sul 285K e fa le due domande che solo lì hanno risposta: quanto costa, e se è vero.
+
+**Un programma diventa parte del sistema.** Finché si lancia a mano, un programma gira con l'utente di chi lo lancia. Nell'immagine deve dire chi è e chi gli può parlare. La risposta di Unix è il **gruppo**: il socket appartiene al gruppo `dawos`, e parla alla sessione chi ne fa parte. Non serve una lista di utenti nel programma: la tiene il sistema.
+
+**Un'unità che non si scrive ancora.** Verrebbe naturale dare alla sessione il suo file di systemd. Ma quel file dovrebbe dire quale progetto aprire, e chi lo sa (l'interfaccia) non esiste. Scriverlo ora vorrebbe dire inventare una risposta provvisoria e poi doverla togliere. La sessione parte con un'unità **transitoria**, fatta al momento da un comando, e quella vera si scrive quando partirà insieme al motore.
+
+**Uccidere un processo non è togliere la corrente.** Quando un processo muore, ciò che aveva scritto è nella memoria del kernel, e il kernel lo porta al disco con calma: non si perde nulla. Per questo la prova di P2.2e (SIGKILL) provava la logica del recupero e niente sul disco. Ci sono due gradi in più. Riavviare il kernel all'istante butta via ciò che il kernel teneva in memoria: resta solo ciò per cui `fdatasync` era tornata. Togliere la corrente butta via anche ciò che il **disco** teneva nella sua memoria: resta solo ciò che `fdatasync` ha davvero fatto scrivere. Un disco può mentire su questo, e si scopre solo così.
+
+**Il testimone sta su un'altra macchina.** Come si sa che cosa era «sicuro» un istante prima del buio? Non lo si può chiedere alla macchina che si è spenta. Le risposte di un client viaggiano via SSH fino al PC: l'ultima revisione arrivata lì è una che la sessione aveva dichiarato sicura. Al ritorno il progetto deve essere a quella revisione o oltre. Oltre va bene (il disco può aver scritto più di quanto ha fatto in tempo a dire); prima sarebbe una promessa non mantenuta.
+
+**Uno script che si protegge dalla propria prova.** Lo script copia sé stesso sulla macchina e poi la spegne di colpo. Un file copiato un attimo prima di un taglio è proprio ciò che un taglio può far sparire. Perciò dopo ogni giro lo ricopia, e dopo la copia chiede al disco di scriverlo.
+
+**Una previsione di guaio.** Tra le previsioni ce n'è una che spero sbagliata: il punto di ripristino, fatto sul thread dei comandi, fermerà la sessione per 20–60 ms, perché sul disco vero ogni sincronizzazione costa cinque millisecondi e lì ce ne sono quattro o cinque in fila. Scriverla prima serve a non scoprirla dopo come una sorpresa.
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
