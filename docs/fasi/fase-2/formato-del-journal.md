@@ -13,6 +13,7 @@ Tutti i numeri sono scritti con il byte meno significativo per primo (_little en
 | `journal/NNNNNN.dwj` | Un segmento, numerato da 1 con sei cifre. Quello con il numero più alto è in uso: 64 MiB, zeri dopo l'ultimo record. Gli altri sono chiusi e lunghi quanto ciò che contengono |
 | `journal/spare.dwj` | La scorta: 64 MiB di zeri già scritti. Diventa il prossimo segmento con una rinomina |
 | `journal/spare.tmp` | La scorta mentre viene scritta. Se c'è all'apertura, è di un lavoro interrotto |
+| `journal/next.tmp` | Il prossimo segmento mentre un punto di ripristino viene fatto (P2.3a). Non è un segmento: l'apertura lo cancella |
 | `journal/checkpoints/RRRRRRRRRR.cbor` | Il progetto intero alla revisione R (dieci cifre), non compresso |
 | `journal/aside/` | Segmenti che un'apertura non ha saputo leggere: spostati qui, mai cancellati dal programma |
 | `manifest.json` | La porta d'ingresso: che cos'è questa cartella, per chi la guarda da fuori |
@@ -168,6 +169,10 @@ Tre regole aggiunte in P2.2e:
 - **Un segmento si legge a pezzi** (1 MiB, poi quattro volte tanto), fermandosi quando la fine dei record è dentro ciò che si è letto. Il risultato è quello della lettura intera; gli zeri che seguono non si leggono.
 - **La cronologia di prima del punto di ripristino** si legge dai segmenti precedenti, dall'ultimo all'indietro, finché copre 10 000 revisioni (ADR 0031). Un segmento che manca la accorcia e basta.
 
+Una regola aggiunta in P2.3a:
+
+- **Record oltre il punto di ripristino del segmento successivo.** Un segmento chiuso può contenere record con revisione maggiore di quella con cui comincia il segmento dopo: sono stati scritti mentre quel punto di ripristino veniva fatto, stanno anche nel segmento dopo, e il taglio che li toglie non era ancora avvenuto. Leggendo la cronologia **non si contano**.
+
 ## Fare un punto di ripristino
 
 1. Il file del progetto: scritto come `.tmp`, sincronizzato, rinominato; cartella sincronizzata.
@@ -192,3 +197,17 @@ JSON, senza numeri con la virgola. Si riscrive solo alla creazione e ai punti di
 | `ticks_per_quarter` | 15 360. Un altro valore è rifiutato |
 | `head.revision`, `.segment`, `.checkpoint` | Dove era il progetto all'ultimo punto di ripristino. **Un'indicazione, non la verità**: l'apertura guarda i segmenti |
 | `requires.modules` | Lista vuota, per ora |
+
+## Fare un punto di ripristino senza fermare chi scrive
+
+Da P2.3a è il modo ordinario; quello sopra resta per la nascita del progetto, per la chiusura e per un segmento che si riempie. In ogni istante c'è un solo modo valido di aprire.
+
+| Passo | Chi | Che cosa | Se la macchina si ferma qui |
+| --- | --- | --- | --- |
+| 1 | Thread dei comandi | Prende una copia del progetto alla revisione R e annota dove finisce il segmento. Continua a scrivere nel segmento vecchio | Nulla è cambiato |
+| 2 | Altro thread | Il file del progetto a R, sicuro. `journal/next.tmp` (la scorta rinominata) con intestazione e `CHECKPOINT` a R, sicuro | Si apre dal segmento vecchio, con tutto. `next.tmp` viene cancellato |
+| 3 | Thread dei comandi | Riscrive in `next.tmp` i record successivi a R e da lì in poi scrive solo lì. Nessuna sincronizzazione | Come sopra: ciò che è stato scritto dopo questo passo è perso, e non è mai stato dichiarato sicuro |
+| 4 | Altro thread | Sincronizza il vecchio, poi il nuovo; dà a `next.tmp` il nome di segmento; sincronizza la cartella | Prima del nome come al passo 3; dopo, si apre dal nuovo |
+| 5 | Altro thread | Taglia il vecchio dov'era a R; riscrive `manifest.json` | Il vecchio ha record doppi: la regola sopra |
+
+Dal passo 3 alla fine del 4 la sessione non manda la notizia «sicuro».

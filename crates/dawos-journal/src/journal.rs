@@ -179,6 +179,10 @@ fn checkpoint_name(revision: u64) -> String {
 
 const SPARE: &str = "journal/spare.dwj";
 
+/// The segment a restore point is being made in, away from the thread
+/// that writes: it has no name of a segment until it is one.
+const NEXT: &str = "journal/next.tmp";
+
 /// Make the entries of a folder safe: the names in it, not what the
 /// files hold.
 fn sync_folder(folder: &Path) -> io::Result<()> {
@@ -239,6 +243,138 @@ pub fn prepare_spare(folder: &Path, segment_bytes: u64) -> io::Result<()> {
     write_zeros(&temporary, segment_bytes)?;
     fs::rename(&temporary, &spare)?;
     sync_folder(&folder.join("journal"))
+}
+
+/// What another thread needs to make the next segment while the
+/// journal goes on writing in this one: [`Journal::ahead`] gives it,
+/// [`make_ahead`] uses it.
+#[derive(Clone, Debug)]
+pub struct Ahead {
+    folder: PathBuf,
+    segment_bytes: u64,
+    project: Id,
+    /// The number the new segment will have.
+    sequence: u64,
+    /// The revision of the restore point.
+    revision: u64,
+    /// The fingerprint of the last record at that revision.
+    previous: Link,
+    /// Where the segment before ended at that revision.
+    cut: u64,
+}
+
+/// A segment made ahead by [`make_ahead`]: its restore point is safe on
+/// the disk, and it is not yet a segment of the journal.
+#[derive(Debug)]
+pub struct Made {
+    ahead: Ahead,
+    file: File,
+    at: u64,
+    link: Link,
+}
+
+/// The slow part of a restore point, for a thread that is not the one
+/// that writes records: the file of the project (`checkpoint`, the
+/// whole project at the revision [`Journal::ahead`] was asked for),
+/// and a new segment that begins with it, both safe. The segment is
+/// made under a name that is not one of a segment: who opens the
+/// project does not see it, and the journal goes on in the segment it
+/// has until [`Journal::take`].
+///
+/// # Errors
+///
+/// The error of the disk. Nothing of the journal is harmed by it.
+pub fn make_ahead(ahead: Ahead, checkpoint: &[u8]) -> io::Result<Made> {
+    let folder = &ahead.folder;
+    write_whole(&folder.join(checkpoint_name(ahead.revision)), checkpoint)?;
+    let path = folder.join(NEXT);
+    let spare = folder.join(SPARE);
+    let file = if fs::metadata(&spare).is_ok_and(|found| found.len() == ahead.segment_bytes) {
+        fs::rename(&spare, &path)?;
+        OpenOptions::new().read(true).write(true).open(&path)?
+    } else {
+        write_zeros(&path, ahead.segment_bytes)?
+    };
+    let header = SegmentHeader {
+        project: ahead.project,
+        sequence: ahead.sequence,
+        first_revision: ahead.revision,
+        previous: ahead.previous,
+    };
+    let mut bytes = header.to_bytes().to_vec();
+    let link = encode(
+        Kind::Checkpoint,
+        ahead.revision,
+        &ahead.previous,
+        &checkpoint_body(checkpoint),
+        &mut bytes,
+    );
+    file.write_all_at(&bytes, 0)?;
+    file.sync_data()?;
+    Ok(Made {
+        at: bytes.len() as u64,
+        ahead,
+        file,
+        link,
+    })
+}
+
+/// What is left to do of a restore point after [`Journal::take`], for
+/// a thread that is not the one that writes records.
+#[derive(Debug)]
+pub struct Handover {
+    folder: PathBuf,
+    old: File,
+    new: File,
+    cut: u64,
+    sequence: u64,
+    manifest: Manifest,
+}
+
+impl Handover {
+    /// Make the new segment the one a reader opens: what the old one
+    /// holds safe, then what the new one holds, then its name. Until
+    /// this returns, a record written after [`Journal::take`] is not
+    /// safe, whatever [`Journal::sync`] said.
+    ///
+    /// # Errors
+    ///
+    /// The error of the disk: the journal must be opened again.
+    pub fn publish(&self) -> io::Result<()> {
+        self.old.sync_data()?;
+        self.new.sync_data()?;
+        fs::rename(
+            self.folder.join(NEXT),
+            self.folder.join(segment_name(self.sequence)),
+        )?;
+        sync_folder(&self.folder.join("journal"))
+    }
+
+    /// After [`Handover::publish`]: cut the old segment to what it held
+    /// at the restore point (what it took after is in the new one),
+    /// and write the manifest.
+    ///
+    /// # Errors
+    ///
+    /// The error of the disk.
+    pub fn tidy(self) -> io::Result<()> {
+        self.old.set_len(self.cut)?;
+        self.old.sync_all()?;
+        write_whole(
+            &self.folder.join("manifest.json"),
+            self.manifest.to_text().as_bytes(),
+        )
+    }
+
+    /// [`Handover::publish`], then [`Handover::tidy`].
+    ///
+    /// # Errors
+    ///
+    /// The error of the disk.
+    pub fn finish(self) -> io::Result<()> {
+        self.publish()?;
+        self.tidy()
+    }
 }
 
 /// The body of a `CHECKPOINT` record: 1 the BLAKE3 hash of the file of
@@ -469,6 +605,8 @@ impl Journal {
             Ok(Err(ManifestError::Shape(_))) | Err(_) => None,
         };
         let project = manifest.as_ref().map(|manifest| manifest.project);
+        // What was left of a restore point being made ahead.
+        let _ = fs::remove_file(folder.join(NEXT));
         let all = segments(folder)?;
         let mut discarded = Vec::new();
         for sequence in all.iter().rev().copied() {
@@ -718,6 +856,109 @@ impl Journal {
         self.revision = revision;
         self.unsynced = 0;
         Ok(())
+    }
+
+    /// What [`make_ahead`] needs to make, on another thread, a restore
+    /// point of the project at `revision`, which is the project as it
+    /// is now: the journal goes on writing meanwhile.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Broken`]; [`Error::Refused`] for a revision before the
+    /// last record.
+    pub fn ahead(&self, revision: u64) -> Result<Ahead, Error> {
+        if self.broken {
+            return Err(Error::Broken);
+        }
+        if revision < self.revision || self.sequence == 0 {
+            return Err(Error::Refused);
+        }
+        Ok(Ahead {
+            folder: self.folder.clone(),
+            segment_bytes: self.options.segment_bytes,
+            project: self.project,
+            sequence: self.sequence + 1,
+            revision,
+            previous: self.link,
+            cut: self.at,
+        })
+    }
+
+    /// Go on in the segment made ahead. `later` are the records
+    /// written since [`Journal::ahead`], in order: they are written
+    /// again in the new segment, after its restore point. Nothing is
+    /// asked of the disk. What is left to do is in the [`Handover`];
+    /// until its [`Handover::publish`] returns, the records written
+    /// from now on are not safe.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Refused`] when the segment was not made for this state
+    /// of the journal; [`Error::Full`] when `later` does not fit: in
+    /// both cases nothing changed, and a restore point can be made the
+    /// slow way. [`Error::Io`], and from then on [`Error::Broken`].
+    pub fn take(
+        &mut self,
+        made: Made,
+        later: &[(Kind, u64, Vec<u8>)],
+        name: &str,
+        rate: u32,
+    ) -> Result<Handover, Error> {
+        if self.broken {
+            return Err(Error::Broken);
+        }
+        let ahead = &made.ahead;
+        if ahead.sequence != self.sequence + 1 || ahead.project != self.project {
+            return Err(Error::Refused);
+        }
+        let mut bytes = Vec::new();
+        let mut link = made.link;
+        let mut revision = ahead.revision;
+        for (kind, at, body) in later {
+            if body.len() > BODY_BYTES_MAX || *at < revision {
+                return Err(Error::Refused);
+            }
+            link = encode(*kind, *at, &link, body, &mut bytes);
+            revision = *at;
+        }
+        if made.at + bytes.len() as u64 > self.options.segment_bytes {
+            return Err(Error::Full);
+        }
+        let done = made
+            .file
+            .write_all_at(&bytes, made.at)
+            .and_then(|()| made.file.try_clone());
+        let new = match done {
+            Ok(new) => new,
+            Err(error) => {
+                self.broken = true;
+                return Err(Error::Io(error));
+            }
+        };
+        let manifest = Manifest {
+            project: self.project,
+            name: name.to_owned(),
+            created: self.created.clone(),
+            written_by: self.options.written_by.clone(),
+            rate,
+            revision: ahead.revision,
+            segment: segment_name(ahead.sequence),
+            checkpoint: checkpoint_name(ahead.revision),
+        };
+        let old = std::mem::replace(&mut self.segment, made.file);
+        self.sequence = ahead.sequence;
+        self.at = made.at + bytes.len() as u64;
+        self.link = link;
+        self.revision = revision;
+        self.unsynced = self.unsynced.max(1);
+        Ok(Handover {
+            folder: self.folder.clone(),
+            old,
+            new,
+            cut: ahead.cut,
+            sequence: ahead.sequence,
+            manifest,
+        })
     }
 
     /// The records of an earlier segment, for the history: its first

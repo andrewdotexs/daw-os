@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use dawos_codec::id::Id;
 
-use crate::journal::{prepare_spare, Error, Journal, Options, Recovered};
+use crate::journal::{make_ahead, prepare_spare, Error, Journal, Options, Recovered};
 use crate::manifest::Manifest;
 use crate::record::{record_bytes, End, Kind, Record};
 
@@ -750,4 +750,115 @@ fn a_long_segment_is_read_as_far_as_its_records_go_and_no_further() {
     let (_, found) = Journal::open(&place.project(), big).expect("opened");
     assert_eq!(revisions(&found.records), (1..=14).collect::<Vec<_>>());
     assert_eq!(found.end, End::Crc);
+}
+
+/// The folder of a project copied as it is: what a machine that stops
+/// now leaves, opened.
+fn stopped_now(place: &Place, name: &str) -> (PathBuf, Journal, Recovered) {
+    let copy = place.0.join(name);
+    copy_folder(&place.project(), &copy);
+    let (journal, found) = Journal::open(&copy, options()).expect("the copy opens");
+    (copy, journal, found)
+}
+
+#[test]
+fn a_restore_point_made_ahead_takes_what_was_written_meanwhile() {
+    let place = Place::new("ahead");
+    let mut journal = create(&place);
+    commits(&mut journal, 1, 6);
+    journal.sync().expect("safe");
+    let cut = SEGMENT - journal.room();
+    let ahead = journal.ahead(5).expect("a ticket");
+    // The journal goes on while the restore point is made.
+    commits(&mut journal, 6, 9);
+    let later: Vec<_> = (6..9).map(|at| (Kind::Commit, at, body(at))).collect();
+    let made = make_ahead(ahead, b"at five").expect("made ahead");
+    journal.sync().expect("safe");
+
+    // Stopped here: the segment made ahead is no segment yet.
+    let (copy, _, found) = stopped_now(&place, "made");
+    assert_eq!((found.revision, found.discarded), (0, 0));
+    assert_eq!(revisions(&found.records), (1..9).collect::<Vec<_>>());
+    assert!(!copy.join("journal/next.tmp").exists());
+
+    let handover = journal.take(made, &later, "Brano", 96_000).expect("taken");
+    assert_eq!(journal.sequence(), 2);
+    commits(&mut journal, 9, 11);
+
+    // Stopped here: what was written after the taking is lost, and
+    // nothing said it was safe.
+    let (_, _, found) = stopped_now(&place, "taken");
+    assert_eq!(found.revision, 0);
+    assert_eq!(revisions(&found.records), (1..9).collect::<Vec<_>>());
+
+    handover.publish().expect("published");
+    journal.sync().expect("safe");
+
+    // Stopped here: the new segment is the one opened; the old one
+    // still holds what it took meanwhile.
+    let (_, old, found) = stopped_now(&place, "published");
+    assert_eq!(
+        (found.revision, found.checkpoint.as_slice()),
+        (5, &b"at five"[..])
+    );
+    assert_eq!(revisions(&found.records), (6..11).collect::<Vec<_>>());
+    assert_eq!(
+        revisions(&old.history(1).expect("the old segment")),
+        (0..9).collect::<Vec<_>>()
+    );
+
+    handover.tidy().expect("tidied");
+    assert_eq!(
+        fs::metadata(segment_path(&place, 1))
+            .expect("a segment")
+            .len(),
+        cut
+    );
+    commits(&mut journal, 11, 13);
+    journal.sync().expect("safe");
+    drop(journal);
+    let (journal, found) = open(&place);
+    assert_eq!((found.revision, found.end), (5, End::Clean));
+    assert_eq!(revisions(&found.records), (6..13).collect::<Vec<_>>());
+    assert_eq!(
+        found.manifest.expect("a manifest").segment,
+        "journal/000002.dwj"
+    );
+    assert_eq!(
+        revisions(&journal.history(1).expect("the old segment")),
+        (0..6).collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn a_segment_made_ahead_for_another_state_is_not_taken() {
+    let place = Place::new("ahead-refused");
+    let mut journal = create(&place);
+    commits(&mut journal, 1, 4);
+    assert!(matches!(journal.ahead(2), Err(Error::Refused)));
+    let ahead = journal.ahead(3).expect("a ticket");
+    let made = make_ahead(ahead, b"at three").expect("made ahead");
+    // A restore point made the slow way in between: the segment made
+    // ahead has the number of another.
+    journal
+        .checkpoint(3, b"at three", "Brano", 96_000)
+        .expect("a restore point");
+    assert!(matches!(
+        journal.take(made, &[], "Brano", 96_000),
+        Err(Error::Refused)
+    ));
+    // What does not fit is not taken, and the journal is as it was.
+    let ahead = journal.ahead(3).expect("a ticket");
+    let made = make_ahead(ahead, b"at three").expect("made ahead");
+    let much: Vec<_> = (4..40).map(|at| (Kind::Commit, at, vec![7; 600])).collect();
+    assert!(matches!(
+        journal.take(made, &much, "Brano", 96_000),
+        Err(Error::Full)
+    ));
+    assert_eq!(journal.sequence(), 2);
+    commits(&mut journal, 4, 6);
+    journal.sync().expect("safe");
+    drop(journal);
+    let (_, found) = open(&place);
+    assert_eq!(revisions(&found.records), vec![4, 5]);
 }

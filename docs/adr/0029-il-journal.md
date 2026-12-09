@@ -53,10 +53,19 @@ E una regola del recupero (punto 8): un segmento che l'apertura non sa leggere v
 
 ## Precisazioni del 9 dicembre 2026 (P2.2f)
 
-**Da confermare dall'utente.**
+**Confermate dall'utente il 9 dicembre 2026.**
 
 1. **Il journal si può leggere senza aprire il progetto** (`dawos-ctl log`): sola lettura, senza blocco, anche con la sessione al lavoro. Un record a metà è la fine della lettura, e viene detto.
 2. **La prova della caduta è in due gradi**: il kernel riavviato all'istante senza sincronizzare (cinque giri, automatici) e la corrente tolta a mano (due giri). Solo il secondo prova il disco.
+
+## Precisazioni del 9 dicembre 2026 (P2.3a)
+
+**Da confermare dall'utente.** Misura che le motiva: sul 285K un punto di ripristino fermava la sessione per 60–130 ms (P2.2f).
+
+1. **Il punto di ripristino periodico lo fa un altro thread.** Il thread dei comandi non aspetta mai il disco per un punto di ripristino: ne chiede l'inizio, continua a scrivere nel segmento che ha, e quando il nuovo è pronto ci passa. Restano sul thread dei comandi il punto di ripristino della chiusura e quello di un segmento che si riempie prima che l'altro thread abbia finito.
+2. **Il segmento nuovo nasce senza nome di segmento** (`journal/next.tmp`): chi apre non lo vede. I record scritti mentre veniva preparato stanno nel segmento vecchio, e vengono **riscritti nel nuovo** dopo il suo punto di ripristino. Solo allora il nuovo prende il suo nome, e il vecchio viene tagliato dov'era alla revisione del punto di ripristino.
+3. **Ciò che è scritto in un segmento senza nome non è dichiarato sicuro**, qualunque cosa il disco dica dei suoi byte. Per la durata di quattro sincronizzazioni, una volta ogni mille revisioni, la notizia «sicuro» aspetta.
+4. **Una regola di lettura in più**: se la macchina si ferma tra il nome e il taglio, il segmento vecchio contiene record che stanno anche nel nuovo. Un record con revisione oltre il punto di ripristino del segmento successivo non conta per la cronologia.
 
 ## Alternative scartate
 

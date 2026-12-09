@@ -994,9 +994,22 @@ Tutto ciò che P2.2 ha costruito è stato provato su dischi che non sono dischi:
 
 **Una previsione di guaio.** Tra le previsioni ce n'è una che spero sbagliata: il punto di ripristino, fatto sul thread dei comandi, fermerà la sessione per 20–60 ms, perché sul disco vero ogni sincronizzazione costa cinque millisecondi e lì ce ne sono quattro o cinque in fila. Scriverla prima serve a non scoprirla dopo come una sorpresa.
 
+**Com'è andata.** Dodici previsioni su diciotto. La corrente tolta due volte, mentre quattro client scrivevano: il progetto si è riaperto ogni volta esattamente all'ultima revisione che il PC aveva visto dichiarata sicura. Il criterio 5 è raggiunto. La previsione di guaio ha retto oltre le attese: non 20–60 ms di pausa ma 113–131. E una cosa che credevo di sapere era sbagliata: nella home cifrata una sincronizzazione costa quasi quattro volte quella della partizione accanto.
+
+### P2.3a: chi aspetta il disco
+
+La pausa misurata è il primo lavoro del passo nuovo, prima ancora di toccare il motore: tra poco un parametro dovrà arrivare al motore in 20 ms al massimo, e una sessione che ogni mille comandi tace per 60 non può prometterlo.
+
+**Spostare un lavoro non basta: bisogna che il mondo resti coerente mentre è a metà.** Mandare il punto di ripristino su un altro thread è una riga. Il problema è che nel frattempo arrivano comandi. Se vanno nel segmento vecchio, il nuovo nasce già indietro. Se vanno nel nuovo, stanno in un file che non è ancora al sicuro. La soluzione scelta li scrive due volte: nel vecchio mentre il nuovo viene preparato, e poi di nuovo nel nuovo, prima di passarci.
+
+**Un file senza nome non esiste.** Il segmento nuovo viene preparato sotto un nome che l'apertura ignora. Finché non riceve il suo nome vero (una rinomina, che il file system fa tutta o per niente), tutto ciò che contiene è come se non ci fosse. Da qui una regola che sembra pignola ed è il centro: per quel tratto la sessione non dice «sicuro», nemmeno se il disco ha già scritto ogni byte. Sicuro vuol dire «si ritrova dopo», non «è sul disco».
+
+**Una prova che passava anche con il codice rotto.** La prova principale fa quattrocento comandi, copia la cartella a caso 134 volte e la riapre. Passava. Ho tolto la regola del «sicuro»: passava ancora. Ho tolto quella dei record doppi: passava ancora. Su un disco finto le finestre pericolose durano mezzo millisecondo, e una copia a caso non ci cade mai. Una prova a caso dice che il caso comune funziona; per i casi rari serve fermare il programma **nel punto esatto**. Le due prove scritte dopo trattengono l'altro thread a metà, e con quelle ogni regola tolta fa fallire qualcosa. La seconda ha chiesto un passo in più: i record doppi fanno danno solo se tra loro c'è un annullamento, e la prima versione non ne aveva.
+
+Sulla macchina dove il codice è nato, il comando più lento su duemila è passato da 20 ms a meno di uno.
+
 ### Che cosa viene dopo
 
 | Passo | Che cosa |
 | --- | --- |
-| P2.2 | Il modello, i comandi e il journal, senza audio |
 | P2.3 | Il motore comandato dalla sessione |

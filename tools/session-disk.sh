@@ -43,7 +43,8 @@
 #                   nothing is unmounted, no process is told
 #   --cut-clean     stop the session and remove the project of the test
 #
-# In the environment: RUNS.
+# In the environment: RUNS; CUT_EVERY (a restore point every so many
+# revisions in the test of the cut, default 25).
 
 set -u
 
@@ -58,6 +59,9 @@ CHECK_SOCKET=/run/dawos/check.sock
 CUT_UNIT=dawos-session-cut
 CUT_SOCKET=/run/dawos/cut.sock
 CUT_PROJECT="${HOME_DIR}/session-cut.dawos"
+# A restore point every so many revisions in the test of the cut: often,
+# so that the machine stops while one is being made (step P2.3a).
+CUT_EVERY=${CUT_EVERY:-25}
 
 die() {
 	echo "${PROG}: $*" >&2
@@ -158,8 +162,10 @@ run_checks() {
 	fi
 	checked ok "a session started as a unit of systemd, group dawos"
 
-	found=$(stat -c '%U:%G %a' "${CHECK_SOCKET}" 2> /dev/null)
-	if [ "${found}" = "root:dawos 660" ]; then
+	# From ls, which every image has: "srw-rw---- 1 root dawos ...".
+	# shellcheck disable=SC2012
+	found=$(ls -ld "${CHECK_SOCKET}" 2> /dev/null | awk '{ print $3 ":" $4, $1 }')
+	if [ "${found}" = "root:dawos srw-rw----" ]; then
 		checked ok "the socket is root:dawos 660"
 	else
 		checked "it is ${found}" "the socket is root:dawos 660"
@@ -248,7 +254,7 @@ run_all() {
 		echo "image: $(. /etc/os-release && echo "${IMAGE_VERSION:-unknown}")"
 		echo "kernel: $(uname -r)"
 		echo "system_cpus: ${system_cpus:-none named}"
-		echo "home: $(df -h "${HOME_DIR}" | awk 'NR == 2 { print $2 " in all, " $4 " free" }')"
+		echo "home: $(df -hP "${HOME_DIR}" | awk 'NR == 2 { print $2 " in all, " $4 " free" }')"
 		echo "dm_crypt: $(dmsetup table dawos-test-home 2> /dev/null | cut -d ' ' -f 1-4,6-)"
 		echo "runs: ${RUNS}"
 	} > "${dir}/meta.txt"
@@ -312,10 +318,10 @@ cut_start() {
 	systemctl is-active --quiet "${CUT_UNIT}" && die "the session of the test is running already"
 	rm -f "${CUT_SOCKET}"
 	if [ -d "${CUT_PROJECT}" ]; then
-		start_session "${CUT_UNIT}" "${CUT_SOCKET}" --project "${CUT_PROJECT}" ||
+		start_session "${CUT_UNIT}" "${CUT_SOCKET}" --checkpoint-every "${CUT_EVERY}" --project "${CUT_PROJECT}" ||
 			die "the session did not start: $(journalctl -b -u "${CUT_UNIT}" -o cat | tail -n 1)"
 	else
-		start_session "${CUT_UNIT}" "${CUT_SOCKET}" --project "${CUT_PROJECT}" --create "Taglio" ||
+		start_session "${CUT_UNIT}" "${CUT_SOCKET}" --checkpoint-every "${CUT_EVERY}" --project "${CUT_PROJECT}" --create "Taglio" ||
 			die "the session did not start: $(journalctl -b -u "${CUT_UNIT}" -o cat | tail -n 1)"
 	fi
 	# How the project was found: the line the session wrote on opening.

@@ -8,9 +8,12 @@
 //! one wait for the disk (decision D-35: at most 100 ms).
 //!
 //! A restore point is made every so many revisions, when the segment
-//! of the journal is nearly full, and when the project is closed. The
-//! file the next one will take is written ahead by another thread: it
-//! is the slow part.
+//! of the journal is nearly full, and when the project is closed. But
+//! for the last, another thread makes it: a restore point asks the
+//! disk eight times to make something safe, and the thread that takes
+//! the commands waits for none of them. It goes on writing in the
+//! segment it has; when the new one is ready it writes in it again
+//! what it wrote meanwhile, and goes on there ([`Stage`]).
 
 use std::fmt;
 use std::fs::File;
@@ -23,7 +26,9 @@ use dawos_codec::cbor::{self, Map};
 use dawos_codec::id::{Id, Source};
 use dawos_command::book::{Book, Record, ReplayError, HISTORY_MAX};
 use dawos_command::envelope::{Author, Envelope, Refusal, Reply};
-use dawos_journal::journal::{self, prepare_spare, Journal, Options, SEGMENT_BYTES};
+use dawos_journal::journal::{
+    self, make_ahead, prepare_spare, Handover, Journal, Made, Options, SEGMENT_BYTES,
+};
 use dawos_journal::record::{record_bytes, End, Kind, BODY_BYTES_MAX};
 use dawos_model::codec::DecodeError;
 use dawos_model::project::Project;
@@ -177,6 +182,30 @@ fn room_wanted(segment_bytes: u64) -> u64 {
     (record_bytes(BODY_BYTES_MAX) as u64).min(segment_bytes / 4)
 }
 
+/// How often the thread of the commands looks whether the other one is
+/// done with its part of a restore point.
+const STAGE_POLL_MS: u64 = 2;
+
+/// A restore point on its way, made by another thread.
+pub(crate) enum Stage {
+    /// The file of the project and the new segment are being written.
+    /// The journal goes on in the old segment, and what it writes is
+    /// kept, to be written again in the new one.
+    Making {
+        thread: JoinHandle<io::Result<Made>>,
+        revision: u64,
+        name: String,
+        rate: u32,
+        later: Vec<(Kind, u64, Vec<u8>)>,
+    },
+    /// The journal writes in the new segment, which is being given its
+    /// name: until it has it, nothing written in it is safe.
+    Handing {
+        thread: JoinHandle<io::Result<()>>,
+        revision: u64,
+    },
+}
+
 /// The open project.
 pub struct Desk {
     journal: Journal,
@@ -192,6 +221,11 @@ pub struct Desk {
     waiting: Option<Instant>,
     /// The thread that writes the spare segment.
     spare: Option<JoinHandle<io::Result<()>>>,
+    /// The restore point another thread is making.
+    pub(crate) stage: Option<Stage>,
+    /// What the other thread does with a segment that was taken:
+    /// [`Handover::finish`], but in the tests, which stop it half way.
+    pub(crate) hand: fn(Handover) -> io::Result<()>,
     /// Why nothing more can be written.
     broken: Option<&'static str>,
 }
@@ -238,6 +272,8 @@ impl Desk {
             restore: 0,
             waiting: None,
             spare: None,
+            stage: None,
+            hand: Handover::finish,
             broken: None,
         };
         desk.opened()?;
@@ -261,12 +297,23 @@ impl Desk {
         // segment that is not there, or a record that cannot be read,
         // makes the history shorter and nothing else: the project does
         // not need them.
+        //
+        // A segment may hold records later than the restore point of
+        // the one after it: written while that restore point was being
+        // made, they are in the later segment too, and the cut that
+        // removes them here had not been made when the machine
+        // stopped. They are not counted twice.
         let (mut earlier, mut commits) = (Vec::new(), 0);
+        let mut limit = found.revision;
         for sequence in (1..journal.sequence()).rev() {
             if commits >= HISTORY_MAX {
                 break;
             }
-            let records = journal.history(sequence).unwrap_or_default();
+            let mut records = journal.history(sequence).unwrap_or_default();
+            records.retain(|record| record.revision <= limit);
+            if let Some(first) = records.first() {
+                limit = first.revision;
+            }
             commits += records
                 .iter()
                 .filter(|record| record.kind == Kind::Commit)
@@ -311,6 +358,8 @@ impl Desk {
             started: Instant::now(),
             waiting: None,
             spare: None,
+            stage: None,
+            hand: Handover::finish,
             broken: None,
         };
         desk.opened()?;
@@ -391,12 +440,111 @@ impl Desk {
         self.journal.room()
     }
 
-    /// Wait until the spare segment is written, if a thread is writing
-    /// it: for the measures, and for who is about to remove the folder.
+    /// Wait until no other thread is at work for this project: the
+    /// restore point on its way is made, the spare segment is written.
+    /// For the measures, and for who is about to remove the folder.
     pub fn settle(&mut self) {
+        let _ = self.finish();
         if let Some(thread) = self.spare.take() {
             let _ = thread.join();
         }
+    }
+
+    /// Whether a restore point is on its way.
+    #[must_use]
+    pub const fn restoring(&self) -> bool {
+        self.stage.is_some()
+    }
+
+    /// Have another thread begin a restore point of the project as it
+    /// is. `false` when it could not be begun: the slow way is left.
+    pub(crate) fn begin(&mut self) -> bool {
+        let revision = self.book.revision();
+        let Ok(ahead) = self.journal.ahead(revision) else {
+            return false;
+        };
+        // A copy of the project costs nothing: it shares all it holds
+        // with the one that goes on changing.
+        let project = self.book.project().clone();
+        let (name, rate) = (project.name.clone(), project.rate());
+        let Ok(thread) = std::thread::Builder::new()
+            .name("restore".to_owned())
+            .spawn(move || make_ahead(ahead, &project.to_bytes()))
+        else {
+            return false;
+        };
+        self.stage = Some(Stage::Making {
+            thread,
+            revision,
+            name,
+            rate,
+            later: Vec::new(),
+        });
+        true
+    }
+
+    /// Take the restore point on its way one step further, if the
+    /// other thread is done with the step before. With `wait`, wait
+    /// for it. Nothing here asks anything of the disk.
+    fn advance(&mut self, wait: bool) -> Result<(), Error> {
+        loop {
+            match self.stage.take() {
+                None => return Ok(()),
+                Some(Stage::Making {
+                    thread,
+                    revision,
+                    name,
+                    rate,
+                    later,
+                }) => {
+                    if !wait && !thread.is_finished() {
+                        self.stage = Some(Stage::Making {
+                            thread,
+                            revision,
+                            name,
+                            rate,
+                            later,
+                        });
+                        return Ok(());
+                    }
+                    let made = thread
+                        .join()
+                        .map_err(|_| io::Error::other("the thread of the restore point died"))??;
+                    match self.journal.take(made, &later, &name, rate) {
+                        Ok(handover) => {
+                            let hand = self.hand;
+                            let thread = std::thread::Builder::new()
+                                .name("restore".to_owned())
+                                .spawn(move || hand(handover))?;
+                            self.stage = Some(Stage::Handing { thread, revision });
+                        }
+                        // The segment made ahead cannot be used (what
+                        // was written meanwhile does not fit in it):
+                        // the journal is as it was, and the restore
+                        // point is made the slow way when it is due.
+                        Err(journal::Error::Full | journal::Error::Refused) => return Ok(()),
+                        Err(error) => return Err(error.into()),
+                    }
+                }
+                Some(Stage::Handing { thread, revision }) => {
+                    if !wait && !thread.is_finished() {
+                        self.stage = Some(Stage::Handing { thread, revision });
+                        return Ok(());
+                    }
+                    thread
+                        .join()
+                        .map_err(|_| io::Error::other("the thread of the restore point died"))??;
+                    self.restore = revision;
+                    self.prepare();
+                    return Ok(());
+                }
+            }
+        }
+    }
+
+    /// Wait for the restore point on its way, if there is one.
+    fn finish(&mut self) -> Result<(), Error> {
+        self.advance(true)
     }
 
     /// The book, to read.
@@ -426,12 +574,22 @@ impl Desk {
     /// Write a record; when the segment has no room, after a restore
     /// point.
     fn write(&mut self, kind: Kind, revision: u64, body: &[u8]) -> Result<(), Error> {
-        match self.journal.append(kind, revision, body) {
+        let mut appended = self.journal.append(kind, revision, body);
+        if matches!(appended, Err(journal::Error::Full)) && self.stage.is_some() {
+            // The segment filled before the restore point on its way
+            // was made: wait for it.
+            self.finish()?;
+            appended = self.journal.append(kind, revision, body);
+        }
+        match appended {
             Err(journal::Error::Full) => {
                 self.checkpoint()?;
                 self.journal.append(kind, revision, body)?;
             }
             other => other?,
+        }
+        if let Some(Stage::Making { later, .. }) = &mut self.stage {
+            later.push((kind, revision, body.to_vec()));
         }
         if self.waiting.is_none() {
             self.waiting = Some(Instant::now());
@@ -439,12 +597,17 @@ impl Desk {
         Ok(())
     }
 
-    /// Make a restore point of the project as it is.
+    /// Make a restore point of the project as it is, on this thread:
+    /// it is made and safe on return.
     ///
     /// # Errors
     ///
     /// [`Error::Journal`]: nothing more can be written.
     pub fn checkpoint(&mut self) -> Result<(), Error> {
+        self.finish()?;
+        if self.book.revision() == self.restore {
+            return Ok(());
+        }
         self.restore_point()?;
         self.prepare();
         Ok(())
@@ -468,6 +631,9 @@ impl Desk {
     pub fn command(&mut self, envelope: Envelope) -> Reply {
         if let Some(why) = self.broken {
             return Reply::Refused(Refusal::Broken(why));
+        }
+        if let Err(error) = self.advance(false) {
+            return self.fail(self.book.revision(), &error);
         }
         let now_ms = self.now_ms();
         let ids = &mut self.ids;
@@ -502,22 +668,33 @@ impl Desk {
             && (revision.saturating_sub(self.restore) >= self.settings.checkpoint_every
                 || self.journal.room() < room_wanted(self.settings.segment_bytes))
             && revision > self.restore
+            && self.stage.is_none()
+            && !self.begin()
         {
             written = self.checkpoint();
         }
         if let Err(error) = written {
-            // The project in memory is ahead of what is written: no
-            // answer says "done", and nothing more is taken.
-            eprintln!("dawos-session: revision {before}: the journal failed: {error}");
-            self.broken = Some("the journal failed: the project must be opened again");
-            return Reply::Refused(Refusal::Broken(
-                "the journal failed: the project must be opened again",
-            ));
+            return self.fail(before, &error);
         }
         outcome.reply
     }
 
+    /// The project in memory is ahead of what is written: no answer
+    /// says "done", and nothing more is taken.
+    fn fail(&mut self, revision: u64, error: &Error) -> Reply {
+        eprintln!("dawos-session: revision {revision}: the journal failed: {error}");
+        self.broken = Some("the journal failed: the project must be opened again");
+        Reply::Refused(Refusal::Broken(
+            "the journal failed: the project must be opened again",
+        ))
+    }
+
     fn sync(&mut self) -> Result<(), Error> {
+        // What is written in a segment that has no name yet is not
+        // safe, whatever the disk says of its bytes.
+        if matches!(self.stage, Some(Stage::Handing { .. })) {
+            self.finish()?;
+        }
         self.journal.sync()?;
         self.safe = self.book.revision();
         self.waiting = None;
@@ -528,8 +705,20 @@ impl Desk {
     /// when nothing waits.
     #[must_use]
     pub fn wait_ms(&self) -> Option<u64> {
-        let waiting = self.waiting?;
-        let waited = u64::try_from(waiting.elapsed().as_millis()).unwrap_or(u64::MAX);
+        let sync = self.waiting.map(|waiting| {
+            let waited = u64::try_from(waiting.elapsed().as_millis()).unwrap_or(u64::MAX);
+            self.settings.sync_ms.saturating_sub(waited)
+        });
+        if self.stage.is_some() {
+            return Some(sync.map_or(STAGE_POLL_MS, |sync| sync.clamp(1, STAGE_POLL_MS)));
+        }
+        sync
+    }
+
+    /// Milliseconds until the records that wait should be made safe;
+    /// `None` when none waits.
+    fn sync_due_ms(&self) -> Option<u64> {
+        let waited = u64::try_from(self.waiting?.elapsed().as_millis()).unwrap_or(u64::MAX);
         Some(self.settings.sync_ms.saturating_sub(waited))
     }
 
@@ -538,7 +727,17 @@ impl Desk {
     /// revision that became safe, if one did.
     pub fn tick(&mut self) -> Option<u64> {
         self.book.tick(self.now_ms());
-        if self.broken.is_some() || self.wait_ms()? > 0 {
+        if self.broken.is_some() {
+            return None;
+        }
+        if let Err(error) = self.advance(false) {
+            let _ = self.fail(self.book.revision(), &error);
+            return None;
+        }
+        // While the new segment is given its name, what is in it
+        // cannot be called safe: the news waits for the other thread,
+        // and this one waits for nothing.
+        if self.sync_due_ms()? > 0 || matches!(self.stage, Some(Stage::Handing { .. })) {
             return None;
         }
         let before = self.safe;
@@ -568,6 +767,7 @@ impl Desk {
         if self.broken.is_some() {
             return Err(Error::Journal(journal::Error::Broken));
         }
+        self.finish()?;
         // The spare segment first: its thread must not be writing it
         // while the restore point looks for it.
         if let Some(thread) = self.spare.take() {

@@ -48,7 +48,7 @@ Il raccordo della Fase 2 ha misurato il disco nella home cifrata (ADR 0004) con 
 
 ## Precisazioni del 9 dicembre 2026 (P2.2f)
 
-**Da confermare dall'utente.**
+**Confermate dall'utente il 9 dicembre 2026.**
 
 1. **Il socket della sessione è del gruppo `dawos`**, con permessi `0660`: parla alla sessione chi è nel gruppo. L'immagine ha il gruppo; i client futuri (interfaccia, agente) avranno utenti propri che ne fanno parte.
 2. **L'unità di systemd della sessione si scrive in P2.3**, insieme a quella del motore. In P2.2f la sessione si avvia con un'unità transitoria: quale progetto aprire non lo decide ancora nessuno.

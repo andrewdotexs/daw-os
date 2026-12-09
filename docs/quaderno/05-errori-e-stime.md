@@ -63,6 +63,11 @@ Ciò che era stato scritto come attesa, e ciò che è stato misurato sul 285K.
 | P2.2e | Chiudere con un punto di ripristino: 20–40 ms | 68,9 ms | La sessione, uscendo, aspettava di aver scritto 64 MiB di scorta per sé stessa. Tolto: 24–37 ms |
 | P2.2e | Un comando reso sicuro prima della risposta: 0,3–2 ms | 0,13 ms | Il disco della macchina virtuale sincronizza in un decimo di millisecondo: non è un disco, e lo sapevo da P2.2c |
 | P2.2e | Il comando più lento di 2000 (con un punto di ripristino dentro): 20–60 ms | 17,8 ms | Di poco, dalla parte buona |
+| P2.2f | Un punto di ripristino nella home cifrata: 15–45 ms | 57–67 ms | Contate «quattro o cinque» sincronizzazioni senza rileggere il codice: sono otto |
+| P2.2f | Il comando più lento di 2000 sul 285K: 20–60 ms | 113–131 ms | L'errore sopra, più un difetto della misura: il primo punto di ripristino arriva prima che la scorta sia pronta |
+| P2.2f | Un comando dal socket sul 285K: 20–60 µs | 8,2–8,6 µs | Scalato dal PC con prudenza; gli E-core sono cinque volte più svelti della macchina virtuale |
+| P2.2f | Sincronizzare un record sulla partizione non cifrata: come nella home, 3,5–6,5 ms | 1,3 ms | «La cifratura non si vede» era vero per le letture (P2.0b); per le sincronizzazioni non l'avevo mai confrontato |
+| P2.2f | Chiudere un progetto: 25–70 ms | 71–80 ms | La stessa causa del punto di ripristino |
 | P1.10b | Zero ingressi non richiesti nel calcolo in 24 ore («ci credo poco») | 32, in otto momenti: cinque connessioni SSH dopo la caduta della rete, tre pulizie della memoria del kernel | Le connessioni si sapevano. Le pulizie succedono sei volte al giorno: in un'ora non si vedono |
 | P1.10b | Tra 900 e 1200 cicli «cominciati in ritardo» in 24 ore (40–48 l'ora) | 756 (31,5 l'ora) | Non si sa. Ipotesi: la differenza tra i due orologi cambia con la temperatura |
 | P1.10b | Traffico tra 100 e 115 GiB l'ora per verso | 93 e 95 | In parte i quaranta minuti senza rete; il resto non si sa |
@@ -185,6 +190,9 @@ Lo strumento che misura è codice anche lui, e sbaglia.
 | P2.2f | **Uno script che poteva perdere sé stesso.** `session-cut.sh` copiava i suoi strumenti sulla macchina una volta, poi la fermava di colpo: un file appena copiato è tra ciò che un taglio può cancellare | Ricopiati dopo ogni giro, con `sync` |
 | P2.2f | **Un nome di socket troppo lungo.** `session-speed` in una cartella dal percorso lungo si ferma: il nome di un socket Unix non supera i 108 byte | Lasciato: sul 285K e nella cartella temporanea il percorso è corto. Annotato, perché l'errore non spiega sé stesso |
 | P2.2f | **Quattro previsioni mai misurate.** In P2.2e ho chiesto sette comandi e ne sono tornati sei: i tempi sul PC non sono arrivati, e ho chiuso il conto con «cinque su cinque» solo perché l'ho detto | Richiesti di nuovo in P2.2f. Una previsione non misurata non è una previsione retta |
+| P2.2f | **Un controllo che falliva per colpa sua.** Lo script leggeva i permessi del socket con `stat` e ne scartava gli errori: sul 285K non ha stampato nulla, e il controllo è risultato fallito senza dire perché | Legge da `ls`. Un errore scartato in uno strumento di misura diventa una misura sbagliata |
+| P2.3a | **Una prova che passava con il codice rotto.** La prova a caso del punto di ripristino passava anche togliendo due delle tre regole nuove: le finestre durano mezzo millisecondo | Due prove che fermano l'altro thread nel punto esatto. Trovato solo perché le regole le ho tolte apposta |
+| P2.3a | **Cartelle di prova lasciate in `/tmp`.** Le prove fatte fallire apposta non puliscono, e il conteggio dei residui dava 7 | Tolte a mano prima della consegna; il conteggio è tra i comandi proprio per questo |
 
 ## Che cosa ha mostrato solo l'hardware
 

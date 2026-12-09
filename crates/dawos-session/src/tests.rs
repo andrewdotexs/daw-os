@@ -19,7 +19,7 @@ use dawos_model::project::Project;
 use dawos_rt::socket::Connection;
 
 use crate::client::{self, Client};
-use crate::desk::{Desk, Error, Mark, Settings};
+use crate::desk::{Desk, Error, Mark, Settings, Stage};
 use crate::serve::{listen, owner_of, serve};
 use crate::wire::{self, Event, Fault, Hello, Request, Status};
 
@@ -273,9 +273,14 @@ fn restore_points_are_made_by_count_and_when_the_segment_fills() {
     let small = settings(SEGMENT_BYTES_MIN, 10);
     let mut desk = Desk::create(&place.project(), "Canzone", 48_000, small.clone()).expect("made");
     // By count: every ten revisions.
+    // By count: every ten revisions, made by another thread while the
+    // commands go on.
     work(&mut desk, &mut hand, 25);
+    desk.settle();
+    assert!(desk.restore() >= 10, "restore point at {}", desk.restore());
+    work(&mut desk, &mut hand, 15);
+    desk.settle();
     assert!(desk.restore() >= 20, "restore point at {}", desk.restore());
-    assert_eq!(desk.safe().max(desk.restore()), desk.safe());
 
     // A record that does not fit in what is left of the segment: one
     // transaction that renames the project with long names. The
@@ -283,11 +288,15 @@ fn restore_points_are_made_by_count_and_when_the_segment_fills() {
     // segment at the revision of the restore point.
     let long = |letter: char| text(&letter.to_string().repeat(250));
     let mut fills = 0;
+    desk.settle();
     while desk.room() > 1900 {
+        // One restore point by count every thousand: none comes
+        // between, and the segment fills.
         work(&mut desk, &mut hand, 1);
         fills += 1;
-        assert!(fills < 100, "the segment never fills");
+        assert!(fills < 400, "the segment never fills");
     }
+    assert!(!desk.restoring());
     let (restore, segment) = (desk.restore(), desk.status(0).segment);
     let begin = desk.command(hand.envelope("txn.begin", Vec::new()));
     let txn = applied(&begin).1[0].1;
@@ -336,6 +345,230 @@ fn restore_points_are_made_by_count_and_when_the_segment_fills() {
     assert_eq!(desk.project().to_bytes(), bytes);
     desk.settle();
     drop(desk);
+    place.done();
+}
+
+fn copy_folder(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).expect("a folder");
+    for entry in std::fs::read_dir(from).expect("a folder") {
+        let entry = entry.expect("an entry");
+        let target = to.join(entry.file_name());
+        if entry.file_type().expect("a type").is_dir() {
+            copy_folder(&entry.path(), &target);
+        } else if std::fs::copy(entry.path(), target).is_err() {
+            // A file given another name while it was looked at: as
+            // when the machine stops between the two.
+        }
+    }
+}
+
+#[test]
+fn stopped_at_any_moment_of_a_restore_point_made_meanwhile_nothing_safe_is_lost() {
+    let place = Place::new("meanwhile");
+    let mut hand = Hand::new();
+    let often = Settings {
+        segment_bytes: 1 << 20,
+        sync_ms: 3,
+        checkpoint_every: 10,
+    };
+    let mut desk = Desk::create(&place.project(), "Canzone", 48_000, often.clone()).expect("made");
+    // The project at every revision.
+    let mut at = vec![desk.project().to_bytes()];
+    let (mut during, mut stops) = (0, 0);
+    for step in 0..400 {
+        work(&mut desk, &mut hand, 1);
+        at.push(desk.project().to_bytes());
+        desk.tick();
+        if step % 5 == 0 {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        if step % 3 != 0 {
+            continue;
+        }
+        // The folder as it is now is what a machine that stops now
+        // leaves, or more: the safe revision is read first.
+        let safe = desk.safe();
+        during += usize::from(desk.restoring());
+        let copy = place.0.join("copy");
+        copy_folder(&place.project(), &copy);
+        let (mut found, _) = Desk::open(&copy, often.clone()).expect("the copy opens");
+        let revision = usize::try_from(found.revision()).expect("a revision");
+        assert!(
+            found.revision() >= safe && revision < at.len(),
+            "step {step}: found at {revision}, safe was {safe}"
+        );
+        assert_eq!(found.project().to_bytes(), at[revision], "step {step}");
+        // What the history offers can be done, back to the last
+        // thing it remembers.
+        let mut back = revision;
+        while matches!(
+            found.command(hand.envelope("history.undo", Vec::new())),
+            Reply::Applied { .. }
+        ) {
+            back -= 1;
+            assert_eq!(
+                found.project().to_bytes(),
+                at[back],
+                "step {step}, undo to {back}"
+            );
+        }
+        assert!(back == 0 || revision - back >= 1, "step {step}");
+        found.settle();
+        drop(found);
+        std::fs::remove_dir_all(&copy).expect("removed");
+        stops += 1;
+    }
+    assert!(stops > 100);
+    assert!(during > 0, "never stopped during a restore point");
+    desk.settle();
+    assert!(desk.restore() >= 300, "restore point at {}", desk.restore());
+    let revision = desk.revision();
+    assert_eq!(desk.close().expect("closed"), revision);
+    place.done();
+}
+
+/// A project with a restore point begun at revision 5 and three
+/// commands done while it is made (the last of them an undo, with
+/// `undo`); the other thread is done with its first part.
+fn begun(place: &Place, undo: bool) -> (Desk, Hand, Vec<Vec<u8>>, Settings) {
+    let mut hand = Hand::new();
+    let rare = settings(1 << 20, 1_000_000);
+    let mut desk = Desk::create(&place.project(), "Canzone", 48_000, rare.clone()).expect("made");
+    let mut at = vec![desk.project().to_bytes()];
+    let step = |desk: &mut Desk, hand: &mut Hand, at: &mut Vec<Vec<u8>>| {
+        work(desk, hand, 1);
+        at.push(desk.project().to_bytes());
+    };
+    for _ in 0..5 {
+        step(&mut desk, &mut hand, &mut at);
+    }
+    assert!(desk.begin());
+    for _ in 0..2 {
+        step(&mut desk, &mut hand, &mut at);
+    }
+    if undo {
+        applied(&desk.command(hand.envelope("history.undo", Vec::new())));
+        at.push(desk.project().to_bytes());
+    } else {
+        step(&mut desk, &mut hand, &mut at);
+    }
+    let started = Instant::now();
+    while !matches!(&desk.stage, Some(Stage::Making { thread, .. }) if thread.is_finished()) {
+        assert!(started.elapsed() < Duration::from_secs(20));
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    (desk, hand, at, rare)
+}
+
+/// Open a copy of the project as it is now, and undo all its history
+/// offers: every step back is the project as it was.
+fn stopped_now(place: &Place, hand: &mut Hand, at: &[Vec<u8>], rare: &Settings) -> (u64, usize) {
+    let copy = place.0.join("copy");
+    copy_folder(&place.project(), &copy);
+    let (mut found, _) = Desk::open(&copy, rare.clone()).expect("the copy opens");
+    let revision = usize::try_from(found.revision()).expect("a revision");
+    assert_eq!(found.project().to_bytes(), at[revision]);
+    let mut back = revision;
+    while matches!(
+        found.command(hand.envelope("history.undo", Vec::new())),
+        Reply::Applied { .. }
+    ) {
+        back -= 1;
+        assert_eq!(found.project().to_bytes(), at[back], "undo to {back}");
+    }
+    found.settle();
+    drop(found);
+    std::fs::remove_dir_all(&copy).expect("removed");
+    (revision as u64, back)
+}
+
+static HOLD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+#[test]
+fn what_is_written_in_a_segment_without_a_name_is_not_called_safe() {
+    let place = Place::new("no-name");
+    let (mut desk, mut hand, mut at, rare) = begun(&place, false);
+    // The other thread waits before it gives the new segment its name.
+    desk.hand = |handover| {
+        while HOLD.load(std::sync::atomic::Ordering::Relaxed) {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        handover.finish()
+    };
+    // The next command takes the new segment and is written in it.
+    for _ in 0..2 {
+        work(&mut desk, &mut hand, 1);
+        at.push(desk.project().to_bytes());
+    }
+    assert!(matches!(desk.stage, Some(Stage::Handing { .. })));
+    assert_eq!(desk.status(0).segment, 2);
+    std::thread::sleep(Duration::from_millis(30));
+    // Time has passed, and the news does not come: a machine that
+    // stops now is found at revision 8.
+    assert_eq!(desk.tick(), None);
+    assert!(desk.safe() <= 8, "safe at {}", desk.safe());
+    assert!(desk.wait_ms().is_some_and(|wait| wait <= 2));
+    assert_eq!(stopped_now(&place, &mut hand, &at, &rare), (8, 0));
+    HOLD.store(false, std::sync::atomic::Ordering::Relaxed);
+    let started = Instant::now();
+    while desk.tick() != Some(10) {
+        assert!(started.elapsed() < Duration::from_secs(20));
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert_eq!(
+        (desk.safe(), desk.restore(), desk.restoring()),
+        (10, 5, false)
+    );
+    assert_eq!(stopped_now(&place, &mut hand, &at, &rare), (10, 0));
+    desk.settle();
+    drop(desk);
+    place.done();
+}
+
+#[test]
+fn records_left_in_the_segment_before_are_not_counted_twice() {
+    let place = Place::new("twice");
+    let (mut desk, mut hand, at, rare) = begun(&place, true);
+    // The other thread gives the new segment its name and stops
+    // there: the old one keeps what it took meanwhile (revisions 6 to
+    // 8, the last of which undoes 7), which is in the new one too.
+    desk.hand = |handover| handover.publish();
+    assert_eq!(desk.tick(), None);
+    assert!(matches!(desk.stage, Some(Stage::Handing { .. })));
+    desk.settle();
+    let both = dawos_journal::journal::read_all(&place.project()).expect("read");
+    let revisions = |index: usize| -> Vec<u64> {
+        both[index]
+            .1
+            .iter()
+            .filter(|record| record.kind == RecordKind::Commit)
+            .map(|record| record.revision)
+            .collect()
+    };
+    assert_eq!(revisions(0), (1..9).collect::<Vec<_>>());
+    assert_eq!(revisions(1), (6..9).collect::<Vec<_>>());
+
+    // Found as it is: what can be undone and done again is what the
+    // session that wrote it has, each thing once.
+    let copy = place.0.join("copy");
+    copy_folder(&place.project(), &copy);
+    let (mut found, report) = Desk::open(&copy, rare).expect("the copy opens");
+    assert_eq!(
+        (found.revision(), report.restore, report.replayed),
+        (8, 5, 3)
+    );
+    assert_eq!(found.project().to_bytes(), at[8]);
+    assert_eq!(found.book().undoable(), desk.book().undoable());
+    assert_eq!(found.book().redoable(), desk.book().redoable());
+    assert_eq!(found.book().redoable(), [7]);
+    applied(&found.command(hand.envelope("history.redo", Vec::new())));
+    assert_eq!(found.project().to_bytes(), at[7]);
+    assert!(!matches!(
+        found.command(hand.envelope("history.redo", Vec::new())),
+        Reply::Applied { .. }
+    ));
+    found.settle();
+    drop((found, desk));
     place.done();
 }
 
