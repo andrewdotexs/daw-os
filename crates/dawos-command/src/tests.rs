@@ -5,6 +5,7 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
+use dawos_codec::cbor::{self, Map};
 use dawos_codec::id::{Id, Kind};
 use dawos_codec::json::Value;
 use dawos_journal::journal::{Journal, Options};
@@ -14,9 +15,9 @@ use dawos_model::project::{Output, Position, Project, TimeBase};
 use dawos_model::sample::{self, Ids};
 
 use crate::args::{Args, Val};
-use crate::book::{Book, Outcome, Record, ReplayError, TXN_SILENCE_MS};
+use crate::book::{Book, Outcome, Record, ReplayError, HISTORY_MAX, HISTORY_SLACK, TXN_SILENCE_MS};
 use crate::commit::Commit;
-use crate::envelope::{Author, Envelope, Origin, Refusal, Reply};
+use crate::envelope::{Author, Envelope, Heard, Origin, Refusal, Reply};
 use crate::run::run;
 use crate::spec::{self, Type, COMMANDS};
 
@@ -1483,4 +1484,145 @@ fn the_document_of_the_commands_says_what_the_list_says() {
         rows, args,
         "an argument in the document that is not in the list"
     );
+}
+
+#[test]
+fn an_answer_is_heard_from_its_bytes_as_it_was_given() {
+    let mut ids = Ids::new();
+    let done = Reply::Applied {
+        revision: 12,
+        made: vec![(Kind::Track, ids.make()), (Kind::Node, ids.make())],
+    };
+    let no = Reply::Refused(Refusal::NotFound("trk_x".to_owned()));
+    for reply in [done, no] {
+        let heard = cbor::read_whole(&reply.write(), Heard::read).expect("an answer");
+        assert_eq!(heard, reply.heard());
+        assert_eq!(heard.to_json(None), reply.to_json(None));
+    }
+    let Heard::Refused { code, .. } = Reply::Refused(Refusal::Busy).heard() else {
+        panic!("a refusal");
+    };
+    assert_eq!(code, "busy");
+    // Neither done nor refused, or both: not an answer.
+    assert!(cbor::read_whole(&Map::new().finish(), Heard::read).is_err());
+    let mut both = Map::new();
+    both.u64(1, 3).text(3, "busy");
+    assert!(cbor::read_whole(&both.finish(), Heard::read).is_err());
+}
+
+#[test]
+fn a_command_read_from_bytes_without_what_it_needs_is_refused() {
+    let mut rig = Rig::new(sample::project(2, 2));
+    let track = rig.book.project().tracks[0].id;
+    let spec = spec::find("track.rename").expect("a command");
+    let whole = Args::of(
+        spec,
+        vec![
+            ("track", Val::Id(Kind::Track, track)),
+            ("name", Val::Text("Voce".to_owned())),
+        ],
+    )
+    .expect("arguments");
+    // The same map with the name left out, as a client could send it.
+    let name_key = spec.arg("name").expect("an argument").key;
+    let track_key = spec.arg("track").expect("an argument").key;
+    assert!(track_key < name_key);
+    let mut short = Map::new();
+    short.bytes(track_key, &track.to_bytes());
+    let args = cbor::read_whole(&short.finish(), |decoder| Args::read(spec, decoder))
+        .expect("read as far as it goes");
+    assert_ne!(args, whole);
+    let mut envelope = rig.envelope("project.rename", vec![("name", text("x"))]);
+    envelope.name = "track.rename".to_owned();
+    envelope.args = args;
+    let reply = rig.submit(envelope).reply;
+    let Reply::Refused(refusal) = reply else {
+        panic!("done without a name");
+    };
+    assert_eq!(refusal.code(), "bad_argument");
+}
+
+#[test]
+fn the_oldest_of_what_can_be_undone_is_forgotten() {
+    let mut rig = Rig::new(sample::project(1, 0));
+    let total = HISTORY_MAX + HISTORY_SLACK + 500;
+    for sent in 0..total {
+        rig.done("project.rename", vec![("name", text(&format!("N{sent}")))]);
+        let kept = rig.book.undoable().len();
+        assert!(kept <= HISTORY_MAX + HISTORY_SLACK, "{kept} kept");
+        assert!(kept >= (sent + 1).min(HISTORY_MAX), "{kept} kept");
+    }
+    // The last ones are those kept, and they are undone as ever.
+    let kept = rig.book.undoable().to_vec();
+    assert_eq!(kept.last(), Some(&(total as u64)));
+    assert_eq!(kept.first(), Some(&((total - kept.len() + 1) as u64)));
+    for _ in 0..kept.len() {
+        rig.done("history.undo", Vec::new());
+    }
+    assert_eq!(
+        rig.refused("history.undo", Vec::new()).code(),
+        "nothing_to_undo"
+    );
+    let oldest = total - kept.len();
+    assert_eq!(rig.book.project().name, format!("N{}", oldest - 1));
+}
+
+#[test]
+fn a_history_that_begins_in_the_middle_is_a_shorter_history() {
+    // Names given, some undone, some done again; then a session opens
+    // the project knowing only the records from some point on.
+    let mut rig = Rig::new(sample::project(1, 0));
+    let script = "nnnuunurnnuuurrnunnruunnn";
+    for (at, step) in script.chars().enumerate() {
+        // A step that cannot be done (nothing to redo) is no step.
+        let _ = match step {
+            'n' => rig.send("project.rename", vec![("name", text(&format!("N{at}")))]),
+            'u' => rig.send("history.undo", Vec::new()),
+            _ => rig.send("history.redo", Vec::new()),
+        };
+    }
+    let (bytes, revision) = (rig.bytes(), rig.book.revision());
+    let whole = (rig.book.undoable().to_vec(), rig.book.redoable().to_vec());
+    assert!(rig.records.len() > 20 && !whole.0.is_empty());
+    for from in 0..=rig.records.len() {
+        let mut book = Book::new(Project::from_bytes(&bytes).expect("a project"), revision);
+        for record in &rig.records[from..] {
+            let Record::Commit { revision, body } = record else {
+                panic!("a mark");
+            };
+            book.replay(*revision, body, true).expect("known");
+        }
+        // Nothing the whole history does not have, and in its order.
+        let short = (book.undoable().to_vec(), book.redoable().to_vec());
+        if from == 0 {
+            assert_eq!(short, whole);
+        }
+        assert!(short.0.iter().all(|one| whole.0.contains(one)), "{from}");
+        assert!(short.1.iter().all(|one| whole.1.contains(one)), "{from}");
+        // Whatever is offered can be done: redone to the end, then
+        // undone to the end, never a refusal that says "broken".
+        let mut ids = Ids::new();
+        let mut sent = 1000;
+        let mut all = |book: &mut Book, name: &str| loop {
+            sent += 1;
+            let envelope = Envelope {
+                id: Id::from_parts(1_798_000_000_000, 0, sent),
+                issued_ms: 0,
+                author: Author::User(1000),
+                origin: Origin::Script,
+                txn: None,
+                base: None,
+                name: name.to_owned(),
+                args: Args::default(),
+            };
+            match book.submit(envelope, 0, &mut || ids.make()).reply {
+                Reply::Applied { .. } => {}
+                Reply::Refused(Refusal::NothingToUndo | Refusal::NothingToRedo) => break,
+                Reply::Refused(other) => panic!("from {from}: {name}: {other}"),
+            }
+        };
+        all(&mut book, "history.redo");
+        all(&mut book, "history.undo");
+        book.project().check().expect("a project that may exist");
+    }
 }

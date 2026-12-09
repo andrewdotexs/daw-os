@@ -15,13 +15,21 @@
 
 ## Precisazioni del 9 dicembre 2026 (P2.2d)
 
-**Da confermare dall'utente.**
+**Confermate dall'utente il 9 dicembre 2026.**
 
 1. **Una transazione alla volta.** Finché è aperta, un comando che non ne fa parte è rifiutato (`busy`) e va rimandato; cinque secondi di silenzio la chiudono.
 2. **Gli identificativi di ciò che un comando crea li fa la sessione**; il client sceglie solo quello del comando.
 3. **Togliere un bus non è rifiutato**: ciò che andava a lui non va più da nessuna parte, nello stesso record. Togliere una risorsa che una clip suona è rifiutato.
 4. **Annullare e rifare fanno crescere la revisione**, e il record nomina la revisione annullata o rifatta. Dentro una transazione non si annulla.
 5. **Tolta una traccia, le risorse registrate su di lei restano** e continuano a nominarla (punto 5: il file resta).
+
+## Precisazioni del 9 dicembre 2026 (P2.2e)
+
+**Da confermare dall'utente.**
+
+1. **Si annullano almeno le ultime 10 000 revisioni**; le più vecchie si dimenticano (restano nel journal). Alla riapertura la cronologia si rilegge dai segmenti più recenti fino a coprirne altrettante. Senza un tetto, aprire un progetto costava in proporzione a tutta la sua vita: 13 µs per record mai scritto.
+2. **L'autore è l'utente che il kernel dice all'altro capo del socket** (punto 6, ora nel codice). La busta che arriva ha un campo autore: non viene letto.
+3. **Chiudere il progetto lo può chiedere l'utente della sessione, o l'amministratore.** I comandi li può mandare chiunque possa scrivere sul socket (permessi `0660`).
 
 ## Alternative scartate
 

@@ -25,7 +25,7 @@ Sta nella home cifrata (immagine LUKS2 su loop). Lì una `fdatasync` costa 4,6�
 
 ## Precisazioni dell'8 dicembre 2026 (P2.2c)
 
-Scrivendo il codice sono servite tre scelte che la decisione non conteneva. **Da confermare dall'utente**; la forma su disco è in [formato-del-journal.md](../fasi/fase-2/formato-del-journal.md).
+Scrivendo il codice sono servite tre scelte che la decisione non conteneva. **Confermate dall'utente l'8 dicembre 2026**; la forma su disco è in [formato-del-journal.md](../fasi/fase-2/formato-del-journal.md).
 
 1. **Ogni segmento comincia con un record `CHECKPOINT`**, e a ogni punto di ripristino si passa a un segmento nuovo. Aprire un progetto è sempre: l'ultimo segmento buono, il file che il suo primo record nomina, i record che seguono.
 2. **Un segmento chiuso viene tagliato a ciò che contiene** (punto 7: «non si cancella» resta vero). Di 64 MiB già scritti è solo il segmento in uso, e la scorta.
@@ -35,12 +35,21 @@ E una regola del recupero (punto 8): un segmento che l'apertura non sa leggere v
 
 ## Precisazioni del 9 dicembre 2026 (P2.2d)
 
-**Da confermare dall'utente.** L'elenco dei comandi è in [comandi.md](../fasi/fase-2/comandi.md).
+**Confermate dall'utente il 9 dicembre 2026.** L'elenco dei comandi è in [comandi.md](../fasi/fase-2/comandi.md).
 
 1. **Le modifiche del punto 2 si trovano confrontando il progetto di prima con quello di dopo**; il comando non le dichiara. Un comando non può dimenticarne una.
 2. **Una modifica è di uno di dieci generi**: nome, tempo, metrica, testa di una traccia, testa di un bus, ordine delle tracce, ordine dei bus, una clip, una curva, una risorsa.
 3. **Una modifica si applica solo se la cosa è come la modifica dice che era.** All'apertura, un record che non combacia ferma il recupero in quel punto.
 4. **Un comando che non cambia nulla non scrive un record.**
+
+## Precisazioni del 9 dicembre 2026 (P2.2e)
+
+**Da confermare dall'utente.**
+
+1. **La risposta a un comando parte quando il record è scritto, non quando è sicuro** (punto 9: sincronizzazione a gruppi entro 100 ms). Che è sul disco lo dice un evento a parte. Chi vuole il contrario avvia la sessione con `--sync-ms 0`.
+2. **Il punto di ripristino si fa sul thread dei comandi**: la sessione non risponde finché non è fatto (20–35 ms sul PC di sviluppo). Un altro thread prepara solo il segmento di scorta, che è la parte lenta. Alla chiusura non se ne prepara uno.
+3. **Un record che non entra nel segmento** va nel segmento nuovo, dopo il punto di ripristino che lo contiene già, con la stessa revisione; all'apertura non si riapplica. Un punto di ripristino si fa anche quando al segmento restano meno di 16 MiB.
+4. **Il record `SESSION`** dice che il progetto è stato aperto o chiuso, da quale programma e quando.
 
 ## Alternative scartate
 

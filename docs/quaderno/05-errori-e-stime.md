@@ -59,6 +59,10 @@ Ciò che era stato scritto come attesa, e ciò che è stato misurato sul 285K.
 | P2.2b | Scrivere in byte un progetto grande: 15 ms; rileggerlo: 20 ms | 25 ms; 11 ms | Scrivere alloca un piccolo vettore per ogni mappa; leggere no. Avevo stimato il contrario |
 | P2.2c | Scrivere un segmento di 64 MiB sul PC di sviluppo: 20–400 ms | 263 ms sul posto, 491 ms la scorta | Stimato dal disco di un'altra macchina virtuale, dieci volte più svelto. Non so perché la scorta costi il doppio del segmento fatto sul posto |
 | P2.2d | Chiudere una transazione di 235 comandi: 300 µs | 2,4 ms | Contato il confronto, non la scrittura: 89 KiB a 10 µs per KiB, più 470 teste di traccia copiate. Lo stesso errore di P2.2b |
+| P2.2e | Aprire un progetto dopo una chiusura regolare: 45–80 ms | 88,8 ms | Credevo che il costo fosse leggere il segmento; per due terzi era rileggere tutta la cronologia, dalla nascita del progetto. Messo un tetto di 10 000 revisioni; 68–72 ms |
+| P2.2e | Chiudere con un punto di ripristino: 20–40 ms | 68,9 ms | La sessione, uscendo, aspettava di aver scritto 64 MiB di scorta per sé stessa. Tolto: 24–37 ms |
+| P2.2e | Un comando reso sicuro prima della risposta: 0,3–2 ms | 0,13 ms | Il disco della macchina virtuale sincronizza in un decimo di millisecondo: non è un disco, e lo sapevo da P2.2c |
+| P2.2e | Il comando più lento di 2000 (con un punto di ripristino dentro): 20–60 ms | 17,8 ms | Di poco, dalla parte buona |
 | P1.10b | Zero ingressi non richiesti nel calcolo in 24 ore («ci credo poco») | 32, in otto momenti: cinque connessioni SSH dopo la caduta della rete, tre pulizie della memoria del kernel | Le connessioni si sapevano. Le pulizie succedono sei volte al giorno: in un'ora non si vedono |
 | P1.10b | Tra 900 e 1200 cicli «cominciati in ritardo» in 24 ore (40–48 l'ora) | 756 (31,5 l'ora) | Non si sa. Ipotesi: la differenza tra i due orologi cambia con la temperatura |
 | P1.10b | Traffico tra 100 e 115 GiB l'ora per verso | 93 e 95 | In parte i quaranta minuti senza rete; il resto non si sa |
@@ -174,6 +178,10 @@ Lo strumento che misura è codice anche lui, e sbaglia.
 | P2.2c | **Tre scelte di formato prese scrivendo.** L'ADR del journal non diceva dove sta un punto di ripristino in un segmento, né che cosa copre l'impronta | Scritte nell'ADR come precisazioni datate, e chieste all'utente nella consegna |
 | P2.2d | **Una prova che un difetto non poteva far fallire.** Un bus tolto lasciando le mandate verso di lui: il controllo dopo il comando rifiutava il comando, e la prova a caso accettava il rifiuto | Trovato mettendo il difetto apposta. La prova ora pretende che togliere una cosa che c'è non sia mai rifiutato. Dopo aver scritto una prova generale, le si rompe il codice sotto per vedere se se ne accorge |
 | P2.2d | **Un confronto più lento del dovuto, visto solo misurando.** Per ogni traccia cambiata rifaceva l'elenco delle sue 200 clip, anche identiche | Due elenchi uguali si riconoscono prima. Da 3,6 a 2,4 ms sulla transazione grande |
+| P2.2e | **Un controllo che stava su una porta sola.** Gli argomenti obbligatori di un comando li verificava la lettura dal JSON, non quella dal CBOR. Finché l'unica porta era il JSON nessuna prova poteva vederlo; con il socket in CBOR un client avrebbe potuto mandare un comando a metà | Il controllo ora lo fa il libro dei comandi, dove passano tutti. Un controllo va messo dove le strade si riuniscono, non su ogni ingresso |
+| P2.2e | **Un documento che contraddiceva la specifica.** `comandi.md` (P2.2d) diceva che sul socket viaggia il JSON; la specifica 2.3 dice CBOR | Corretto il documento. Trovato solo rileggendo la specifica prima di scrivere il socket |
+| P2.2e | **Un costo che cresceva con l'età del progetto.** L'apertura rileggeva ogni record di ogni segmento per ricostruire ciò che si può annullare. Le prove, con progetti di minuti, non potevano mostrarlo | Tetto di 10 000 revisioni. Di ogni ciclo che legge «tutto» va chiesto quanto sarà «tutto» tra un anno |
+| P2.2e | **Un nome che la shell non lascia usare.** `dawos-ctl do …`: `do` è una parola riservata, e `shellcheck` l'ha segnalato sul primo script che lo usava | Si chiama `cmd` |
 
 ## Che cosa ha mostrato solo l'hardware
 
@@ -207,6 +215,7 @@ Per giustizia, e perché dicono dove le stime sono affidabili.
 - **La prova generale della campagna** (P1.10a): undici previsioni su dodici, e tra queste due mai misurate prima (il giro a 48 kHz con quattro thread, il bus a 192 kHz). Reggevano perché ognuna veniva da una misura vicina: stessa forma, stessa patch, un parametro solo cambiato.
 - **Le 24 ore** (P1.10b): verdetto, giro, margine, risveglio (18,68 µs contro «sotto i 30»), bus. E una previsione retta su cui avevo scritto «ci credo poco»: nessun microframe saltato. Una stima pessimista scritta come tale non è un errore; lo sarebbe stata se l'avessi data per certa.
 - **Il modello su un altro processore** (P2.2b): prove, dimensioni al byte e tempi entro la forbice detta (la metà dei miei, su una forbice di due volte e mezza).
+- **Il modello e i comandi sul PC di sviluppo** (P2.2d): sei su sei, e i tempi a 0,49–0,62 dei miei, come in P2.2b. Il rapporto tra due macchine, misurato una volta, vale per i conti che non toccano il disco.
 - **I costi dei comandi** (P2.2d): sette su otto entro due volte e mezza, perché partivano dai numeri misurati in P2.2b e non da un'idea di quanto «dovrebbe» costare.
 
 Ciò che hanno in comune: sono conti fatti su **meccanismi nostri**, di cui si conosce ogni passaggio. Le stime sbagliate riguardano quasi tutte ciò che fanno il processore, il driver, il firmware e l'interfaccia.

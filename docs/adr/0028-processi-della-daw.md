@@ -38,6 +38,14 @@ Il raccordo della Fase 2 ha misurato il disco nella home cifrata (ADR 0004) con 
 8. **Il piano attraversa il confine già compilato, come dati** (D-36): la sessione compila con `dawos-graph` e manda la struttura compilata, che contiene solo numeri e indici; il motore la convalida e ne costruisce la forma che esegue, in un thread non real-time.
 9. **La scheda audio si nomina per identità** (costruttore e prodotto USB), mai per numero o per posizione.
 
+## Precisazioni del 9 dicembre 2026 (P2.2e)
+
+**Da confermare dall'utente.** Il protocollo è in [protocollo-della-sessione.md](../fasi/fase-2/protocollo-della-sessione.md).
+
+1. **La sessione serve tutti i client con un thread solo**, un pacchetto alla volta: l'ordine dei comandi è uno, ed è quello del journal. Non aspetta nessun client: chi non legge le risposte viene chiuso.
+2. **Una risposta più lunga di una trama viaggia in più trame**, segnate con un flag nuovo (bit 2). La specifica prevedeva per i corpi grandi un descrittore allegato: resta possibile, e non serve per i 160 KiB di un progetto.
+3. **`dawos-session` e `dawos-ctl` sono due programmi dello stesso crate** (`crates/dawos-session`): hanno in comune il protocollo, e le prove li lanciano insieme.
+
 ## Alternative scartate
 
 - **Scrivere `dawosd` ora**: è il progetto, ma oggi il suo lavoro lo fa `systemd`, e la fase è già larga. Torna con l'host dei plugin (Fase 4).

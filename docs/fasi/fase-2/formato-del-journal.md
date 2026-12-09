@@ -51,7 +51,7 @@ Il primo record di un segmento continua l'impronta scritta nell'intestazione.
 | --- | --- | --- |
 | 1 | `COMMIT` | Un comando o una transazione, con le modifiche fatte. Vedi sotto |
 | 2 | `CHECKPOINT` | Vedi sotto. È il primo record di ogni segmento |
-| 3 | `SESSION` | Il progetto è stato aperto o chiuso. Da definire in P2.2e |
+| 3 | `SESSION` | Il progetto è stato aperto o chiuso. Vedi sotto |
 | 4 | `MARK` | Un segno messo dall'utente. Vedi sotto |
 | 5 | `TAKE` | Una take è cominciata, è arrivata a una lunghezza, è finita. Da definire in P2.5 |
 
@@ -131,6 +131,18 @@ Un genere sconosciuto è un errore (regola 3 del registro). Le modifiche di un r
 
 La revisione del record è quella a cui il progetto era: un segno non la cambia.
 
+## Corpo di SESSION
+
+Scritto da `dawos-session` quando apre un progetto e quando lo chiude; la revisione del record è quella a cui il progetto si trova.
+
+| Chiave | Tipo | Che cosa |
+| --- | --- | --- |
+| 1 | intero | 1 aperto, 2 chiuso |
+| 2 | testo | Il programma che scrive e la sua versione |
+| 3 | intero | L'orologio della macchina, in millisecondi dal 1970 |
+
+**Un progetto è stato chiuso come si deve** se l'ultimo record dopo il punto di ripristino è un `SESSION` di chiusura (o non ce n'è nessuno). Altrimenti la sessione è finita senza chiudere: non si è perso nulla di ciò che era sicuro, e chi apre lo dice.
+
 ## Dove finisce un segmento
 
 Si leggono i record dal byte 64. La lettura si ferma, e ciò che ha letto fin lì è buono, al primo di questi casi:
@@ -149,6 +161,12 @@ Si leggono i record dal byte 64. La lettura si ferma, e ciò che ha letto fin l�
 2. Leggere `manifest.json`, se c'è. Una forma maggiore più nuova ferma tutto; ogni altro difetto si annota e si va avanti.
 3. Dal segmento con il numero più alto all'indietro: il primo la cui intestazione torna, il cui primo record è un `CHECKPOINT` buono e il cui file ha lunghezza e impronta scritte nel record. I segmenti scartati per strada vanno in `journal/aside/`.
 4. Il progetto è quel file più i record che seguono nel segmento, fino a dove finisce.
+
+Tre regole aggiunte in P2.2e:
+
+- **Un `COMMIT` con la revisione del punto di ripristino.** Se un record non entra in ciò che resta del segmento, la sessione fa prima il punto di ripristino (che contiene già quel cambiamento) e poi scrive il record nel segmento nuovo. All'apertura un `COMMIT` la cui revisione non supera quella del punto di ripristino **non si riapplica**: serve solo alla cronologia.
+- **Un segmento si legge a pezzi** (1 MiB, poi quattro volte tanto), fermandosi quando la fine dei record è dentro ciò che si è letto. Il risultato è quello della lettura intera; gli zeri che seguono non si leggono.
+- **La cronologia di prima del punto di ripristino** si legge dai segmenti precedenti, dall'ultimo all'indietro, finché copre 10 000 revisioni (ADR 0031). Un segmento che manca la accorcia e basta.
 
 ## Fare un punto di ripristino
 

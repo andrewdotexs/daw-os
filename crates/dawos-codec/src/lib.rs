@@ -15,7 +15,9 @@
 //!   command line client need;
 //! - [`cbor`]: what is asked of CBOR, the encoding of the journal and of
 //!   the sockets (decision D-12): maps whose keys are numbers, read by
-//!   skipping the keys one does not know.
+//!   skipping the keys one does not know;
+//! - [`frame`]: the frame a packet of a socket of the control plane
+//!   holds (specification 2.3).
 //!
 //! None of this runs on a live thread: it allocates and reads files as
 //! it needs.
@@ -25,5 +27,6 @@
 pub mod cbor;
 pub mod chain;
 pub mod crc;
+pub mod frame;
 pub mod id;
 pub mod json;

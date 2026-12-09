@@ -1,9 +1,9 @@
 //! A command with what goes around it (specification 2.2), the answer
 //! to it, and the reasons a command is refused.
 //!
-//! The envelope is the same on the socket, where it is JSON, and in the
-//! journal, where it is CBOR. One field is never read from who sends:
-//! the author. The session writes it, from what the kernel says of the
+//! The envelope is the same on the socket and in the journal: one CBOR
+//! map. JSON is how it is shown and how the tools take it from a
+//! person. One field is never read from who sends: the author. The session writes it, from what the kernel says of the
 //! other end of the socket (ADR 0031, point 6).
 
 use std::fmt;
@@ -423,6 +423,105 @@ impl Reply {
     /// ```
     #[must_use]
     pub fn to_json(&self, id: Option<Id>) -> Value {
+        self.heard().to_json(id)
+    }
+}
+
+/// An answer as who asked hears it: read from the socket. A refusal
+/// arrives as its code and its words, not as the [`Refusal`] it was.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Heard {
+    /// Done.
+    Applied {
+        /// The revision of the project after it.
+        revision: u64,
+        /// What it made, in the order it made it.
+        made: Vec<(Kind, Id)>,
+    },
+    /// Not done.
+    Refused {
+        /// The code of the refusal: see [`Refusal::code`].
+        code: String,
+        /// The reason, in words.
+        what: String,
+    },
+}
+
+impl Reply {
+    /// The answer as one CBOR map, for the socket: 1 the revision and
+    /// 2 what was made (an array of identifiers in their text form)
+    /// when it was done; 3 the code and 4 the reason when it was not.
+    #[must_use]
+    pub fn write(&self) -> Vec<u8> {
+        let mut map = Map::new();
+        match self {
+            Self::Applied { revision, made } => {
+                let made: Vec<Vec<u8>> = made
+                    .iter()
+                    .map(|(kind, id)| cbor::text(&id.text(*kind)))
+                    .collect();
+                map.u64(1, *revision).item(2, &cbor::array(&made));
+            }
+            Self::Refused(refusal) => {
+                map.text(3, refusal.code()).text(4, &refusal.to_string());
+            }
+        }
+        map.finish()
+    }
+
+    /// The answer as who asks hears it.
+    #[must_use]
+    pub fn heard(&self) -> Heard {
+        match self {
+            Self::Applied { revision, made } => Heard::Applied {
+                revision: *revision,
+                made: made.clone(),
+            },
+            Self::Refused(refusal) => Heard::Refused {
+                code: refusal.code().to_owned(),
+                what: refusal.to_string(),
+            },
+        }
+    }
+}
+
+impl Heard {
+    /// An answer from the decoder: what [`Reply::write`] wrote.
+    ///
+    /// # Errors
+    ///
+    /// Bytes that are not an answer.
+    pub fn read(decoder: &mut Decoder<'_>) -> Result<Self, Error> {
+        let at = decoder.position();
+        let (mut revision, mut made, mut code, mut what) = (None, Vec::new(), None, String::new());
+        cbor::read_map(decoder, |key, decoder| {
+            match key {
+                1 => revision = Some(decoder.u64()?),
+                2 => {
+                    for _ in 0..cbor::read_array(decoder)? {
+                        let at = decoder.position();
+                        made.push(
+                            Id::parse_any(decoder.str()?)
+                                .map_err(|_| Error::message("not an identifier").at(at))?,
+                        );
+                    }
+                }
+                3 => code = Some(decoder.str()?.to_owned()),
+                4 => decoder.str()?.clone_into(&mut what),
+                _ => return Ok(false),
+            }
+            Ok(true)
+        })?;
+        match (revision, code) {
+            (Some(revision), None) => Ok(Self::Applied { revision, made }),
+            (None, Some(code)) => Ok(Self::Refused { code, what }),
+            _ => Err(Error::message("an answer that is neither done nor refused").at(at)),
+        }
+    }
+
+    /// The answer as JSON, as [`Reply::to_json`] gives it.
+    #[must_use]
+    pub fn to_json(&self, id: Option<Id>) -> Value {
         let mut fields = Vec::new();
         if let Some(id) = id {
             fields.push(("id".to_owned(), Value::Text(id.text(Kind::Command))));
@@ -445,11 +544,11 @@ impl Reply {
                     ),
                 ]),
             ),
-            Self::Refused(refusal) => (
+            Self::Refused { code, what } => (
                 "refused".to_owned(),
                 Value::Object(vec![
-                    ("code".to_owned(), Value::Text(refusal.code().to_owned())),
-                    ("what".to_owned(), Value::Text(refusal.to_string())),
+                    ("code".to_owned(), Value::Text(code.clone())),
+                    ("what".to_owned(), Value::Text(what.clone())),
                 ]),
             ),
         });

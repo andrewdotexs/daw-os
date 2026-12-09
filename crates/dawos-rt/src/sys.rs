@@ -6,7 +6,9 @@
 //! the state the kernel hands a signal handler (see `dispatch`); one
 //! calls the filter cascade in the form compiled for AVX2 and FMA, once
 //! the processor has said it has both (see `dsp`); one reads and writes
-//! the control register of the vector unit.
+//! the control register of the vector unit. Those of the sockets of the
+//! control plane make the two or three calls it takes to have a socket
+//! that listens or is connected, each checked.
 
 use std::io;
 use std::sync::atomic::AtomicU32;
@@ -73,6 +75,255 @@ pub(crate) fn lock_exclusive(fd: i32) -> io::Result<bool> {
     } else {
         Err(error)
     }
+}
+
+/// The address of a socket of the Unix family at `path`.
+fn unix_address(path: &std::path::Path) -> io::Result<(libc::sockaddr_un, libc::socklen_t)> {
+    use std::os::unix::ffi::OsStrExt;
+    let bytes = path.as_os_str().as_bytes();
+    // SAFETY: an all-zero sockaddr_un is a valid one: no family, an
+    // empty path.
+    let mut address: libc::sockaddr_un = unsafe { std::mem::zeroed() };
+    // One byte is kept for the zero that ends the path.
+    if bytes.is_empty() || bytes.len() >= address.sun_path.len() || bytes.contains(&0) {
+        return Err(io::Error::from_raw_os_error(libc::ENAMETOOLONG));
+    }
+    address.sun_family = libc::AF_UNIX as libc::sa_family_t;
+    for (to, from) in address.sun_path.iter_mut().zip(bytes) {
+        *to = *from as libc::c_char;
+    }
+    Ok((
+        address,
+        std::mem::size_of::<libc::sockaddr_un>() as libc::socklen_t,
+    ))
+}
+
+/// A new socket of the Unix family that carries whole packets in order
+/// (`SOCK_SEQPACKET`), closed by the kernel if the process becomes
+/// another program.
+fn packet_socket() -> io::Result<std::os::fd::OwnedFd> {
+    use std::os::fd::FromRawFd;
+    // SAFETY: socket only reads its three whole-number arguments.
+    let fd = unsafe { libc::socket(libc::AF_UNIX, libc::SOCK_SEQPACKET | libc::SOCK_CLOEXEC, 0) };
+    if fd < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    // SAFETY: `fd` was just given by the kernel, is open and belongs to
+    // nobody else: the OwnedFd is its only owner and closes it once.
+    Ok(unsafe { std::os::fd::OwnedFd::from_raw_fd(fd) })
+}
+
+/// A packet socket that listens at `path`. Its accepts do not wait.
+pub(crate) fn packet_listen(
+    path: &std::path::Path,
+    waiting: i32,
+) -> io::Result<std::os::fd::OwnedFd> {
+    use std::os::fd::AsRawFd;
+    let socket = packet_socket()?;
+    let (address, length) = unix_address(path)?;
+    // SAFETY: `address` is a valid sockaddr_un of `length` bytes that
+    // outlives the call, and bind only reads it.
+    let bound = unsafe { libc::bind(socket.as_raw_fd(), (&raw const address).cast(), length) };
+    if bound != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    // SAFETY: listen only reads its two whole-number arguments.
+    if unsafe { libc::listen(socket.as_raw_fd(), waiting) } != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    // SAFETY: fcntl with F_SETFL reads its whole-number arguments; the
+    // descriptor is open.
+    if unsafe { libc::fcntl(socket.as_raw_fd(), libc::F_SETFL, libc::O_NONBLOCK) } != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(socket)
+}
+
+/// A packet socket connected to the one that listens at `path`.
+pub(crate) fn packet_connect(path: &std::path::Path) -> io::Result<std::os::fd::OwnedFd> {
+    use std::os::fd::AsRawFd;
+    let socket = packet_socket()?;
+    let (address, length) = unix_address(path)?;
+    // SAFETY: `address` is a valid sockaddr_un of `length` bytes that
+    // outlives the call, and connect only reads it.
+    let done = unsafe { libc::connect(socket.as_raw_fd(), (&raw const address).cast(), length) };
+    if done != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(socket)
+}
+
+/// The next connection that waits at a listening socket, or `None` when
+/// none does.
+pub(crate) fn packet_accept(listener: i32) -> io::Result<Option<std::os::fd::OwnedFd>> {
+    use std::os::fd::FromRawFd;
+    // SAFETY: with two null pointers accept4 writes nothing: the
+    // address of who connected is not asked for.
+    let fd = unsafe {
+        libc::accept4(
+            listener,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            libc::SOCK_CLOEXEC,
+        )
+    };
+    if fd >= 0 {
+        // SAFETY: `fd` was just given by the kernel, is open and
+        // belongs to nobody else.
+        return Ok(Some(unsafe { std::os::fd::OwnedFd::from_raw_fd(fd) }));
+    }
+    let error = io::Error::last_os_error();
+    match error.kind() {
+        // Who connected went away before being taken: not an error of
+        // the listener.
+        io::ErrorKind::WouldBlock
+        | io::ErrorKind::Interrupted
+        | io::ErrorKind::ConnectionAborted => Ok(None),
+        _ => Err(error),
+    }
+}
+
+/// Send `bytes` as one packet. A peer that went away is an error
+/// (`BrokenPipe`), never a signal.
+pub(crate) fn packet_send(socket: i32, bytes: &[u8], wait: bool) -> io::Result<()> {
+    let flags = libc::MSG_NOSIGNAL | if wait { 0 } else { libc::MSG_DONTWAIT };
+    loop {
+        // SAFETY: `bytes` is a valid slice for the whole call, and send
+        // only reads `bytes.len()` bytes of it.
+        let sent = unsafe { libc::send(socket, bytes.as_ptr().cast(), bytes.len(), flags) };
+        if sent >= 0 {
+            // A packet socket takes a packet whole or not at all.
+            return Ok(());
+        }
+        let error = io::Error::last_os_error();
+        if error.kind() != io::ErrorKind::Interrupted {
+            return Err(error);
+        }
+    }
+}
+
+/// Receive one packet into `buffer`: its length, zero when the peer
+/// closed. A packet longer than the buffer is an error (`InvalidData`)
+/// and is lost. With `wait` false and nothing to read: `WouldBlock`.
+pub(crate) fn packet_receive(socket: i32, buffer: &mut [u8], wait: bool) -> io::Result<usize> {
+    // MSG_TRUNC: the length returned is that of the packet, also when
+    // it did not fit.
+    let flags = libc::MSG_TRUNC | if wait { 0 } else { libc::MSG_DONTWAIT };
+    loop {
+        // SAFETY: `buffer` is a valid, writable slice for the whole
+        // call, and recv writes at most `buffer.len()` bytes into it.
+        let got = unsafe { libc::recv(socket, buffer.as_mut_ptr().cast(), buffer.len(), flags) };
+        if got >= 0 {
+            let length = got as usize;
+            return if length > buffer.len() {
+                Err(io::Error::from(io::ErrorKind::InvalidData))
+            } else {
+                Ok(length)
+            };
+        }
+        let error = io::Error::last_os_error();
+        if error.kind() != io::ErrorKind::Interrupted {
+            return Err(error);
+        }
+    }
+}
+
+/// The user of the process at the other end of a connected socket, as
+/// the kernel recorded it when the connection was made: the process
+/// cannot say otherwise.
+pub(crate) fn peer_user(socket: i32) -> io::Result<u32> {
+    let mut peer = libc::ucred {
+        pid: 0,
+        uid: 0,
+        gid: 0,
+    };
+    let mut length = std::mem::size_of::<libc::ucred>() as libc::socklen_t;
+    // SAFETY: `peer` is a valid, writable ucred and `length` says its
+    // size; getsockopt writes at most that many bytes and the length
+    // it wrote.
+    let result = unsafe {
+        libc::getsockopt(
+            socket,
+            libc::SOL_SOCKET,
+            libc::SO_PEERCRED,
+            (&raw mut peer).cast(),
+            &raw mut length,
+        )
+    };
+    if result != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    if length as usize != std::mem::size_of::<libc::ucred>() {
+        return Err(io::Error::from(io::ErrorKind::InvalidData));
+    }
+    Ok(peer.uid)
+}
+
+/// Wait until one of `sockets` has something to read (or was closed by
+/// its peer), for at most `timeout_ms`. `ready` says which, in the same
+/// order. Nothing is ready when the time ran out or a signal came.
+pub(crate) fn wait_any_readable(
+    sockets: &[i32],
+    ready: &mut [bool],
+    timeout_ms: i32,
+) -> io::Result<()> {
+    let mut asked: Vec<libc::pollfd> = sockets
+        .iter()
+        .map(|fd| libc::pollfd {
+            fd: *fd,
+            events: libc::POLLIN,
+            revents: 0,
+        })
+        .collect();
+    ready.fill(false);
+    // SAFETY: `asked` is a valid, writable array of `asked.len()`
+    // pollfd for the whole call; poll writes only their `revents`.
+    let result = unsafe { libc::poll(asked.as_mut_ptr(), asked.len() as libc::nfds_t, timeout_ms) };
+    if result < 0 {
+        let error = io::Error::last_os_error();
+        return if error.kind() == io::ErrorKind::Interrupted {
+            Ok(())
+        } else {
+            Err(error)
+        };
+    }
+    for (ready, asked) in ready.iter_mut().zip(&asked) {
+        *ready = asked.revents != 0;
+    }
+    Ok(())
+}
+
+/// Set when the process was asked to end (see `watch_end`).
+static END_ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+extern "C" fn end_asked_handler(_signal: libc::c_int) {
+    // Storing in an atomic is all a handler of a signal may safely do,
+    // and all this one does.
+    END_ASKED.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// From now on SIGTERM and SIGINT do not end the process: they are
+/// remembered, for `end_asked` to tell. A system call that was waiting
+/// returns (`Interrupted`), so that who waits looks.
+pub(crate) fn watch_end() -> io::Result<()> {
+    // SAFETY: an all-zero sigaction is a valid one (no flags, an empty
+    // set of signals to hold back). No SA_RESTART: a wait is cut short.
+    let mut action: libc::sigaction = unsafe { std::mem::zeroed() };
+    action.sa_sigaction = end_asked_handler as usize;
+    for signal in [libc::SIGTERM, libc::SIGINT] {
+        // SAFETY: `action` is a valid sigaction that outlives the call;
+        // its handler only stores in an atomic, which is safe in a
+        // handler; the old action is not asked for.
+        if unsafe { libc::sigaction(signal, &action, std::ptr::null_mut()) } != 0 {
+            return Err(io::Error::last_os_error());
+        }
+    }
+    Ok(())
+}
+
+/// Whether SIGTERM or SIGINT came since `watch_end`.
+pub(crate) fn end_asked() -> bool {
+    END_ASKED.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 /// Bind the calling thread to one CPU.

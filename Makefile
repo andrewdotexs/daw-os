@@ -111,6 +111,14 @@ command-speed: $(ENGINE_VENDOR) ## Measure what a command costs before the disk,
 journal-speed: $(ENGINE_VENDOR) ## Measure what the journal costs on a disk of this PC (DIR=folder, default the temporary one)
 	$(ENGINE_CARGO) run --offline --locked --release -q -p dawos-journal --example journal-speed -- $(DIR)
 
+.PHONY: session-build
+session-build: $(ENGINE_VENDOR) ## Build dawos-session and dawos-ctl for this PC (crates/target/release)
+	$(ENGINE_CARGO) build --offline --locked --release -p dawos-session
+
+.PHONY: session-speed
+session-speed: $(ENGINE_VENDOR) ## Measure what a command costs through the session, and opening and closing a project (DIR=folder, default the temporary one)
+	$(ENGINE_CARGO) run --offline --locked --release -q -p dawos-session --example session-speed -- $(DIR)
+
 .PHONY: engine-lint
 engine-lint: $(ENGINE_VENDOR) ## Check the Rust code: formatting, and clippy without a single warning
 	cd $(CRATES_DIR) && cargo fmt --all --check

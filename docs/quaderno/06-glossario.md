@@ -49,6 +49,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **Durata** (_makespan_) | Quanto dura il ciclo con una certa assegnazione dei nodi ai thread | Cap. 2, Il grafo |
 | **E-core, P-core** | I core efficienti e quelli veloci del 285K | Cap. 2, Il tempo reale |
 | **EROFS** | Il file system compresso a sola lettura della radice | Cap. 2, La piattaforma |
+| **Evento** | Una notizia che la sessione manda ai client senza che la chiedano: il progetto è cambiato, una revisione è sicura, la sessione chiude | Cap. 4, P2.2e |
 | **Fair server** | La riserva di tempo del kernel per i processi normali; spenta sui processori live | Cap. 2, Il tempo reale |
 | **Fase di attesa, fase di calcolo** | Le due metà del ciclo: una chiamata bloccante, poi nessun ingresso nel kernel | Cap. 2, Il tempo reale |
 | **fcp-server** | Il programma che traduce i comandi della Scarlett di quarta generazione | Cap. 2, La scheda audio |
@@ -114,10 +115,12 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **Rifiuto** | La risposta a un comando che non si può fare, con un codice che dice perché. Un comando rifiutato non cambia nulla | Cap. 4, P2.2d |
 | **Segmento** | Una catena di nodi che va per intero su un thread. Nel journal: uno dei file in cui è diviso, 64 MiB già scritti a zero | Cap. 2, Il grafo; cap. 4, P2.2c |
 | **Segno** (_stamp_) | Il numero dell'ultimo ciclo per cui un nodo è stato eseguito: lo legge chi lo aspetta | Cap. 2, Il grafo |
+| **Sicuro** (di una revisione) | Arrivato davvero sul disco, non solo scritto nel file: sopravvive a uno spegnimento. La sessione lo dice con un evento, entro 100 ms dal comando | Cap. 4, P2.2e |
 | **Slittamento** (_slip_) | Il segnale che si sposta di qualche campione senza che nessuno segnali un errore | Cap. 2, L'audio come numeri |
 | **Slot** | Il posto di un thread live nel motore (lo slot 0 tiene la scheda); anche, uno dei due posti del sistema sul disco | Cap. 2 |
 | **SMI** | Un'interruzione del firmware che ferma tutti i processori all'insaputa del sistema | Cap. 2, Il tempo reale |
 | **snd-aloop** | La scheda di software usata nella macchina virtuale | Cap. 2, La scheda audio |
+| **Socket a pacchetti** (`SOCK_SEQPACKET`) | Un socket tra due processi della stessa macchina in cui ogni invio arriva intero e in ordine, o non arriva. Il kernel dice quale utente c'è all'altro capo | Cap. 4, P2.2e |
 | **Stadio** (_stage_) | Una sezione di filtro passata su tutto il blocco: l'unità di costo del carico | Cap. 2, Il calcolo |
 | **Syscall User Dispatch** | Il meccanismo con cui il motore ferma le proprie chiamate di sistema nel calcolo | Cap. 2, Il tempo reale |
 | **Thread** | Un filo di esecuzione di un programma. I thread live sono quelli del ciclo audio | Cap. 2, Il motore |
@@ -126,6 +129,7 @@ I termini inglesi sono quelli che si trovano nei manuali, nei messaggi del kerne
 | **TLB** | La cache in cui il processore tiene le traduzioni degli indirizzi di memoria. Quando un processo restituisce o sposta memoria, il kernel la fa svuotare ai processori su cui gira (A-75) | Cap. 2, Il tempo reale |
 | **Tono** | Una sinusoide di prova con un numero intero di cicli nel quanto | Cap. 3, strumenti nel motore |
 | **Traccia** (_trace_) | La registrazione che il kernel fa dei propri eventi, quando gli si chiede | Cap. 3, Il registro dei cicli |
+| **Trama** (_frame_) | Un pacchetto del socket della sessione: 16 byte che dicono che cos'è e a quale richiesta risponde, poi il contenuto | Cap. 4, P2.2e |
 | **Trappola** (`trap`) | Un nodo di prova che dopo un certo tempo non ritorna più, tenendo ciò su cui lavorava | Cap. 3, La prova audio |
 | **Transazione** | Più comandi che contano come un cambiamento solo: un record, una revisione, un annullamento; o niente, se viene abbandonata | Cap. 4, P2.2d |
 | **UKI** | Kernel e riga di comando in un solo file firmato | Cap. 2, La piattaforma |
