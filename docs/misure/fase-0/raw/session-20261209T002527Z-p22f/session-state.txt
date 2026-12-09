@@ -1,0 +1,8 @@
+session-speed in /var/lib/dawos/dawos-session-speed-2194
+command through the socket, safe within 100 ms (2000): median 8.2 us, 99% 11.3 us, worst 67.14 ms
+from a command to the news that it is safe (20): median 101.5 ms, worst 101.6 ms
+the project asked for by a client (160 KiB): 0.42 ms
+closing, with a restore point: 36.3 ms
+opening after a close as it should be: 36.2 ms
+command through the socket, safe before its answer (500): median 1.37 ms, 99% 1.51 ms, worst 1.73 ms
+opening with 2000 records to do again: 45.2 ms

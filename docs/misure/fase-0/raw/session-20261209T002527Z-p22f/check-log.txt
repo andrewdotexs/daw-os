@@ -1,0 +1,7 @@
+segments: 2  records: 6
+000001           0  checkpoint
+000001           0  session     opened  dawos-session 0.1.0
+000001           1  commit      user 0  track.add
+000001           2  commit      user 65534  track.add
+000002           2  checkpoint
+000002           2  session     closed  dawos-session 0.1.0

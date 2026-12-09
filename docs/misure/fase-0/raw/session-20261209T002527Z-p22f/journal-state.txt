@@ -1,0 +1,9 @@
+in /var/lib/dawos
+a new project, its first segment made in place      52.93 ms
+a spare segment of 64 MiB                            33.47 ms
+a record written, not yet safe                         788 ns
+ten thousand records made safe at once                1.67 ms
+a record written and made safe, 200 times             0.85 ms the quickest, 1.30 the middle one, 1.38 the slowest
+a restore point of 333252 bytes, spare ready         36.77 ms
+the same, no spare: the segment made in place        61.79 ms
+the project opened: a restore point and 1000 records    1.14 ms

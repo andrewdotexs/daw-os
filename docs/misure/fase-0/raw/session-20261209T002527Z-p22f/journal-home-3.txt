@@ -1,0 +1,9 @@
+in /run/dawos-home/home
+a new project, its first segment made in place      75.62 ms
+a spare segment of 64 MiB                            44.75 ms
+a record written, not yet safe                         885 ns
+ten thousand records made safe at once                5.26 ms
+a record written and made safe, 200 times             4.68 ms the quickest, 4.80 the middle one, 8.00 the slowest
+a restore point of 333252 bytes, spare ready         67.00 ms
+the same, no spare: the segment made in place        96.94 ms
+the project opened: a restore point and 1000 records    1.67 ms

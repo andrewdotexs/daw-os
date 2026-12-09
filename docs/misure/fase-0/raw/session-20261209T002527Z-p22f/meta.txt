@@ -1,0 +1,6 @@
+image: 0.0.1.20261209002358
+kernel: 6.18.64-dawos
+system_cpus: 16-19
+home:  in all,  free
+dm_crypt: 0 524255232 crypt aes-xts-plain64 0 7:0 32768 2 no_read_workqueue no_write_workqueue
+runs: 3
